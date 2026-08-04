@@ -117,7 +117,31 @@ function Rich({ text }: { text: string }) {
   )
 }
 
-function Checkpoint({ q, options, correct, explain }: { q: string; options: string[]; correct: number; explain: string }) {
+function MiniMatrix({ rows, highlightCol, augCol, label }: { rows: string[][]; highlightCol?: number; augCol?: number; label?: string }) {
+  return (
+    <div className={styles.matrixEqItem}>
+      {label && <p className={styles.matrixEqLabel}>{label}</p>}
+      <div className={styles.matrix}>
+        <span className={styles.bracket} aria-hidden="true" />
+        <div className={styles.mBody}>
+          {rows.map((row, r) => (
+            <div key={r} className={styles.mRow}>
+              {row.map((v, c) => (
+                <React.Fragment key={c}>
+                  {augCol !== undefined && c === augCol && <span className={styles.mAugBar} aria-hidden="true" />}
+                  <span className={`${styles.mCell} ${highlightCol === c ? styles.matrixEqHi : ''} ${augCol !== undefined && c >= augCol ? styles.mAugCell : ''}`}>{v}</span>
+                </React.Fragment>
+              ))}
+            </div>
+          ))}
+        </div>
+        <span className={styles.bracket} aria-hidden="true" />
+      </div>
+    </div>
+  )
+}
+
+function Checkpoint({ q, options, correct, explain }: { q: string; options: any[]; correct: number; explain: string }) {
   const [picked, setPicked] = useState<number | null>(null)
   const answered = picked !== null
   return (
@@ -129,9 +153,11 @@ function Checkpoint({ q, options, correct, explain }: { q: string; options: stri
           <button
             key={i}
             onClick={() => !answered && setPicked(i)}
-            className={`${styles.checkOpt} ${answered && i === correct ? styles.optRight : ''} ${answered && i === picked && i !== correct ? styles.optWrong : ''}`}
+            className={`${styles.checkOpt} ${typeof o === 'object' && o !== null ? styles.checkOptMatrix : ''} ${answered && i === correct ? styles.optRight : ''} ${answered && i === picked && i !== correct ? styles.optWrong : ''}`}
           >
-            {o}
+            {typeof o === 'object' && o !== null
+              ? <MiniMatrix rows={o.matrix} augCol={o.augCol} />
+              : o}
           </button>
         ))}
       </div>
@@ -140,6 +166,28 @@ function Checkpoint({ q, options, correct, explain }: { q: string; options: stri
           {picked === correct ? '✅ Exactly! ' : '❌ Not quite — '}
           <Rich text={explain} />
         </p>
+      )}
+    </div>
+  )
+}
+
+function CompareToggle({ block }: { block: any }) {
+  const [open, setOpen] = useState(false)
+  const t = useT()
+  return (
+    <div className={styles.compareWrap}>
+      <button className={styles.compareBtn} onClick={() => setOpen(o => !o)}>
+        {open ? '▾' : '▸'} {t(block.buttonLabel, block.buttonLabelBn)}
+      </button>
+      {open && (
+        <div className={styles.compareBody}>
+          <div className={styles.matrixEqRow}>
+            <MiniMatrix rows={block.left.rows} augCol={block.left.augCol} label={t(block.left.label, block.left.labelBn)} />
+            <span className={styles.matrixEqOp}>vs</span>
+            <MiniMatrix rows={block.right.rows} augCol={block.right.augCol} label={t(block.right.label, block.right.labelBn)} />
+          </div>
+          {block.note && <p className={styles.compareNote}><Rich text={t(block.note, block.noteBn)!} /></p>}
+        </div>
       )}
     </div>
   )
@@ -199,35 +247,38 @@ function ChapterBlock({ block }: { block: any }) {
         : <div className={styles.eq}>{eqText}</div>
     }
     // Real matrices — rendered as DOM rows with CSS-drawn brackets, never ASCII
-    // text alignment. parts: [{type:'matrix', label, rows, highlightCol?, det?}
-    // | {type:'op', text}]
+    // text alignment. parts: matrix parts {label, rows, highlightCol?, augCol?, det?}
+    // alternating with operator parts {op: "="}.
     case 'matrixeq': {
       return (
         <div className={styles.matrixEqRow}>
           {block.parts.map((p: any, i: number) => {
             if (p.op !== undefined) return <span key={i} className={styles.matrixEqOp}>{p.op}</span>
             return (
-              <div key={i} className={styles.matrixEqItem}>
-                {p.label && <p className={styles.matrixEqLabel}>{p.label}</p>}
-                <div className={styles.matrix}>
-                  <span className={styles.bracket} aria-hidden="true" />
-                  <div className={styles.mBody}>
-                    {p.rows.map((row: string[], r: number) => (
-                      <div key={r} className={styles.mRow}>
-                        {row.map((v: string, c: number) => (
-                          <span key={c} className={`${styles.mCell} ${p.highlightCol === c ? styles.matrixEqHi : ''}`}>{v}</span>
-                        ))}
-                      </div>
-                    ))}
-                  </div>
-                  <span className={styles.bracket} aria-hidden="true" />
-                </div>
+              <div key={i}>
+                <MiniMatrix rows={p.rows} highlightCol={p.highlightCol} augCol={p.augCol} label={p.label} />
                 {p.det !== undefined && <p className={styles.matrixEqDet}>det = {p.det}</p>}
               </div>
             )
           })}
         </div>
       )
+    }
+    // A row of several LABELLED matrices (A, B, C, D...) for "which of these
+    // is X" comparison questions — e.g. spot-the-echelon-form.
+    case 'matrixgrid': {
+      return (
+        <div className={styles.matrixGridRow}>
+          {block.items.map((it: any, i: number) => (
+            <MiniMatrix key={i} rows={it.rows} augCol={it.augCol} highlightCol={it.highlightCol} label={it.label} />
+          ))}
+        </div>
+      )
+    }
+    // A button that reveals two matrices side by side for direct comparison
+    // (e.g. "matrix form" vs "augmented form" of the same system).
+    case 'compareToggle': {
+      return <CompareToggle block={block} />
     }
     // Exam-style stacked fractions: x = det(A1)/det(A) = -2/-1 = 2
     case 'fraction': {

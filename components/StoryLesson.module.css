@@ -432,3 +432,30 @@
 .fracNum, .fracDen { padding: 0 6px; }
 .fracBar { display: block; width: 100%; min-width: 44px; height: 2px; background: var(--foreground); opacity: 0.6; margin: 1px 0; }
 .fracResult { font-size: 17px; font-weight: 900; color: var(--accent); }
+
+/* ── augmented-column divider inside a matrix (bar before that column) ── */
+.mAugBar {
+  align-self: stretch; width: 2px; background: var(--card-border); margin: 0 5px;
+  opacity: 0.8;
+}
+.mAugCell { color: var(--accent-2, #f6c945); }
+
+/* ── matrixgrid: several labelled matrices in a row (spot-the-echelon-form) ── */
+.matrixGridRow {
+  display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start;
+  margin: 14px 0; padding: 14px; background: var(--background);
+  border: 1px solid var(--card-border); border-radius: 12px; overflow-x: auto;
+}
+
+/* ── compareToggle: click to reveal two matrices side by side ── */
+.compareWrap { margin: 12px 0; }
+.compareBtn {
+  font-size: 12.5px; font-weight: 700; padding: 9px 16px; border-radius: 9px; cursor: pointer;
+  border: 1px solid var(--card-border); background: var(--card-bg); color: var(--foreground);
+}
+.compareBtn:hover { border-color: var(--accent); color: var(--accent); }
+.compareBody { margin-top: 10px; }
+.compareNote { font-size: 12.5px; opacity: 0.75; margin: 10px 0 0; line-height: 1.6; }
+
+/* ── matrix option inside a quick-check MCQ button ── */
+.checkOptMatrix { display: flex; justify-content: center; padding: 10px 8px; }
