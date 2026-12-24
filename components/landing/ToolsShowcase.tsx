@@ -13,7 +13,7 @@ const TOOLS = [
   { emoji: '🥞', name: 'Stack Machine', line: 'Push, pop, overflow!' },
   { emoji: '🚶', name: 'Queue Simulator', line: 'Why circular queues exist' },
   { emoji: '🔗', name: 'Linked List Lab', line: 'Nodes and pointers, visible' },
-  { emoji: '🧮', name: 'Infix ⇄ Postfix', line: 'The exam classic, automated' },
+  { emoji: '🧮', name: 'Infix ⇄ Postfix / Prefix', line: 'The exam classic, automated' },
   { emoji: '🗼', name: 'Tower of Hanoi', line: 'Recursion solves it live' },
 ]
 
@@ -32,7 +32,7 @@ export default function ToolsShowcase() {
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 26 }}>
         {TOOLS.map((t) => (
-          <Link key={t.name} href="/tools" style={{ textDecoration: 'none', color: 'var(--foreground)' }}>
+          <Link key={t.name} href={`/tools?tool=${encodeURIComponent(t.name)}`} style={{ textDecoration: 'none', color: 'var(--foreground)' }}>
             <div
               style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 14, padding: '16px 14px', textAlign: 'left', transition: 'transform 0.2s, border-color 0.2s', cursor: 'pointer' }}
               onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-3px)'; e.currentTarget.style.borderColor = 'var(--accent)' }}

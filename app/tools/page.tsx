@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import SiteHeader from '@/components/SiteHeader'
 import Footer from '@/components/Footer'
 import ArrayVisualizer from '@/components/interactive/ArrayVisualizer'
@@ -54,6 +54,15 @@ export default function ToolsPage() {
   const [subject, setSubject] = useState('All')
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState<string | null>(null)
+
+  // /tools?tool=Name opens that tool directly
+  useEffect(() => {
+    const name = new URLSearchParams(window.location.search).get('tool')
+    const match = name && TOOLS.find(t => t.title === name)
+    if (!match) return
+    setOpen(match.title)
+    requestAnimationFrame(() => document.getElementById(match.title)?.scrollIntoView({ block: 'start' }))
+  }, [])
 
   const shown = useMemo(() => {
     const q = query.trim().toLowerCase()
@@ -111,8 +120,9 @@ export default function ToolsPage() {
           {shown.map(({ emoji, title, subject: subj, desc, C }) => {
             const isOpen = open === title
             return (
-              <div key={title}
+              <div key={title} id={title}
                 style={{
+                  scrollMarginTop: 80,
                   gridColumn: isOpen ? '1 / -1' : 'auto',
                   border: '1px solid var(--card-border)', borderRadius: 16,
                   background: 'var(--card-bg)', overflow: 'hidden',

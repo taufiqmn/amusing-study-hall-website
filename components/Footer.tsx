@@ -20,23 +20,7 @@ export default function Footer() {
         <a href="https://www.youtube.com/@amusingstudyhall" target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: 'var(--accent)' }}>
           YouTube
         </a>
-        <a href="#" target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: 'var(--accent)' }}>
-          Facebook
-        </a>
       </div>
-
-      <button
-        style={{
-          fontSize: 12,
-          padding: '6px 14px',
-          background: 'var(--card-bg)',
-          border: '1px solid var(--card-border)',
-          borderRadius: 8,
-          cursor: 'pointer',
-        }}
-      >
-        Help / Query
-      </button>
     </footer>
   )
 }
