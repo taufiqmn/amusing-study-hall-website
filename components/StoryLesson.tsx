@@ -22,6 +22,7 @@ import SortVisualizer from '@/components/interactive/SortVisualizer'
 import SearchVisualizer from '@/components/interactive/SearchVisualizer'
 import StackVisualizer from '@/components/interactive/StackVisualizer'
 import StackPlayground from '@/components/interactive/StackPlayground'
+import QueuePlayground from '@/components/interactive/QueuePlayground'
 import SqlPlayground from '@/components/interactive/SqlPlayground'
 import SqlChallenge from '@/components/interactive/SqlChallenge'
 import GaussianSolver from '@/components/interactive/GaussianSolver'
@@ -51,6 +52,7 @@ const INTERACTIVE: Record<string, React.ComponentType<any>> = {
   'search-visualizer': SearchVisualizer,
   'stack-visualizer': StackVisualizer,
   'stack-playground': StackPlayground,
+  'queue-playground': QueuePlayground,
   'sql-playground': SqlPlayground,
   'sql-challenge': SqlChallenge,
   'gaussian-solver': GaussianSolver,

@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import SiteHeader from '@/components/SiteHeader'
+import GlassPage from '@/components/ui/GlassPage'
 import Footer from '@/components/Footer'
+import ui from '@/components/ui/Glass.module.css'
 import ExamQuiz from '@/components/ExamQuiz'
 import { supabase } from '@/lib/supabase'
 
@@ -53,12 +54,11 @@ export default function QuestionBankPage() {
   // ---- exam running ----
   if (exam) {
     return (
-      <div style={{ background: 'var(--background)', minHeight: '100vh' }}>
-        <SiteHeader />
+      <GlassPage>
         <div style={{ maxWidth: 760, margin: '0 auto', padding: '24px 20px 40px' }}>
           <ExamQuiz {...exam} onExit={() => { setExam(null); setDiffPick(null) }} />
         </div>
-      </div>
+      </GlassPage>
     )
   }
 
@@ -67,8 +67,7 @@ export default function QuestionBankPage() {
     const isCourse = diffPick.mode === 'course'
     const title = isCourse ? `${course.title} — Full Exam` : (diffPick as any).lesson.title
     return (
-      <div style={{ background: 'var(--background)', minHeight: '100vh' }}>
-        <SiteHeader />
+      <GlassPage>
         <div style={{ maxWidth: 640, margin: '0 auto', padding: '28px 20px' }}>
           <button onClick={() => setDiffPick(null)} style={{ fontSize: 12, background: 'none', border: 'none', color: 'var(--accent)', cursor: 'pointer', marginBottom: 16 }}>← Back</button>
           <div style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 16, padding: 24, textAlign: 'center' }}>
@@ -98,7 +97,7 @@ export default function QuestionBankPage() {
             </div>
           </div>
         </div>
-      </div>
+      </GlassPage>
     )
   }
 
@@ -108,8 +107,7 @@ export default function QuestionBankPage() {
     const courseLessons = lessons.filter((l) => String(l.course_id) === String(course.id) && counts[l.id])
     const total = courseLessons.reduce((s, l) => s + (counts[l.id] || 0), 0)
     return (
-      <div style={{ background: 'var(--background)', minHeight: '100vh' }}>
-        <SiteHeader />
+      <GlassPage>
         <div style={{ maxWidth: 760, margin: '0 auto', padding: '28px 20px' }}>
           <button onClick={() => setCourse(null)} style={{ fontSize: 12, background: 'none', border: 'none', color: 'var(--accent)', cursor: 'pointer', marginBottom: 16 }}>← All courses</button>
           <h1 style={{ fontSize: 24, fontWeight: 800, margin: '0 0 4px' }}>{t.emoji} {course.title}</h1>
@@ -135,34 +133,31 @@ export default function QuestionBankPage() {
           </div>
           <Footer />
         </div>
-      </div>
+      </GlassPage>
     )
   }
 
   // ---- course selection blocks ----
   return (
-    <div style={{ background: 'var(--background)', minHeight: '100vh' }}>
-      <SiteHeader />
-      <div style={{ maxWidth: 900, margin: '0 auto', padding: '32px 20px' }}>
-        <h1 style={{ fontSize: 28, fontWeight: 800, margin: '0 0 6px', letterSpacing: -0.5 }}>📚 Question Bank</h1>
-        <p style={{ fontSize: 14, opacity: 0.65, margin: '0 0 26px' }}>Pick a course, then practice a single lesson or take the full-course exam.</p>
+    <GlassPage>
+      <div className={ui.wrap}>
+        <h1 className={ui.title}>Question bank</h1>
+        <p className={ui.lead}>Pick a course, then practice a single lesson or take the full-course exam.</p>
 
         {loading && <p style={{ fontSize: 13, opacity: 0.6 }}>Loading…</p>}
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 14 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(250px, 100%), 1fr))', gap: 14 }}>
           {courses.map((c) => {
             const t = themeFor(c.title)
             const n = lessons.filter((l) => String(l.course_id) === String(c.id) && counts[l.id]).reduce((s, l) => s + counts[l.id], 0)
             if (n === 0) return null
             return (
               <button key={c.id} onClick={() => setCourse(c)}
-                style={{ position: 'relative', overflow: 'hidden', textAlign: 'left', border: '1px solid var(--card-border)', borderRadius: 18, padding: 0, cursor: 'pointer', background: 'var(--card-bg)', color: 'var(--foreground)' }}>
-                <span className="shine-overlay" aria-hidden="true" />
-                <div style={{ height: 4, background: `linear-gradient(135deg, ${t.from}, ${t.to})` }} />
+                data-glass className={ui.glass} style={{ display: 'flex', alignItems: 'flex-start', textAlign: 'left', cursor: 'pointer', color: 'var(--foreground)' }}>
                 <div style={{ padding: '18px 18px 16px' }}>
                   <div style={{ width: 44, height: 44, borderRadius: 12, background: `linear-gradient(135deg, ${t.from}, ${t.to})`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, marginBottom: 12 }}>{t.emoji}</div>
-                  <p style={{ fontSize: 15, fontWeight: 800, margin: '0 0 4px', lineHeight: 1.3 }}>{c.title}</p>
-                  <p style={{ fontSize: 12, opacity: 0.6, margin: 0 }}>{n} questions →</p>
+                  <p style={{ fontSize: 17, fontWeight: 700, margin: '0 0 4px', lineHeight: 1.3 }}>{c.title}</p>
+                  <p style={{ fontSize: 14, color: 'var(--foreground-muted)', margin: 0 }}>{n} questions</p>
                 </div>
               </button>
             )
@@ -170,6 +165,6 @@ export default function QuestionBankPage() {
         </div>
         <Footer />
       </div>
-    </div>
+    </GlassPage>
   )
 }

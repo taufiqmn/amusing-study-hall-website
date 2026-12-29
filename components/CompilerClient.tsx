@@ -1,0 +1,107 @@
+'use client'
+
+import { useState, type KeyboardEvent } from 'react'
+import { useSearchParams } from 'next/navigation'
+import Footer from '@/components/Footer'
+import ui from '@/components/ui/Glass.module.css'
+import { getProgram, type Style, type Topic } from '@/components/interactive/ds/snippets'
+import { RUN_LANGS, runCode, type RunLang, type RunResult } from '@/lib/run-code'
+import styles from './Compiler.module.css'
+
+const HELLO: Record<RunLang, string> = {
+  c: '#include <stdio.h>\n\nint main() {\n    printf("Hello, Amusing Study Hall!\\n");\n    return 0;\n}\n',
+  cpp: '#include <iostream>\nusing namespace std;\n\nint main() {\n    cout << "Hello, Amusing Study Hall!" << endl;\n    return 0;\n}\n',
+  java: 'class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello, Amusing Study Hall!");\n    }\n}\n',
+  python: 'print("Hello, Amusing Study Hall!")\n',
+}
+type Example = 'hello' | Topic
+const EXAMPLES: { id: Example; label: string }[] = [
+  { id: 'hello', label: 'Hello world' }, { id: 'stack', label: 'Stack' }, { id: 'queue', label: 'Queue' }, { id: 'circular', label: 'Circular queue' },
+]
+
+const sample = (ex: Example, lang: RunLang, style: Style, size: number) =>
+  ex === 'hello' ? HELLO[lang] : getProgram(ex, style, lang, size) ?? getProgram(ex, 'scratch', lang, size) ?? HELLO[lang]
+
+const HEADLINE: Record<RunResult['kind'], string> = {
+  ok: 'Output', compile: 'The code did not compile', runtime: 'The program stopped with an error', service: 'Nothing was run',
+}
+
+export default function CompilerClient() {
+  // /compiler?lang=c&example=stack opens that program
+  const q = useSearchParams()
+  const [lang, setLang] = useState<RunLang>(() => RUN_LANGS.find((l) => l.id === q.get('lang'))?.id ?? 'c')
+  const [example, setExample] = useState<Example>(() => EXAMPLES.find((e) => e.id === q.get('example'))?.id ?? 'hello')
+  const [style] = useState<Style>(() => (q.get('style') === 'builtin' ? 'builtin' : 'scratch'))
+  const [size] = useState(() => Math.max(2, Math.min(8, Number(q.get('size')) || 5)))
+  const [code, setCode] = useState(() => sample(example, lang, style, size))
+  const [stdin, setStdin] = useState('')
+  const [running, setRunning] = useState(false)
+  const [result, setResult] = useState<RunResult | null>(null)
+
+  const load = (ex: Example, l: RunLang) => {
+    const edited = code !== sample(example, lang, style, size)
+    if (edited && !window.confirm('Replace your code with a new example?')) return
+    setExample(ex); setLang(l); setCode(sample(ex, l, style, size)); setResult(null)
+  }
+
+  const run = async () => {
+    if (running) return
+    setRunning(true)
+    setResult(null)
+    setResult(await runCode(lang, code, stdin))
+    setRunning(false)
+  }
+
+  const onKey = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run(); return }
+    // Tab indents. Shift+Tab still moves focus out for keyboard users.
+    if (e.key === 'Tab' && !e.shiftKey) {
+      e.preventDefault()
+      const el = e.currentTarget
+      el.setRangeText('    ', el.selectionStart, el.selectionEnd, 'end')
+      setCode(el.value)
+    }
+  }
+
+  return (
+    <div className={ui.wrap}>
+      <h1 className={ui.title}>Compiler</h1>
+      <p className={ui.lead}>Write a program and run it here. Start from an example or paste your own.</p>
+
+      <div className={styles.bar}>
+        <div className={styles.group} role="group" aria-label="Language">
+          {RUN_LANGS.map((l) => (
+            <button key={l.id} type="button" aria-pressed={lang === l.id} className={`${ui.pill} ${lang === l.id ? ui.pillOn : ''}`} onClick={() => l.id !== lang && load(example, l.id)}>{l.label}</button>
+          ))}
+        </div>
+        <label className={styles.example}>
+          Example
+          <select value={example} onChange={(e) => load(e.target.value as Example, lang)}>
+            {EXAMPLES.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
+          </select>
+        </label>
+        <button type="button" className={styles.run} onClick={run} disabled={running}>{running ? 'Running…' : 'Run'}</button>
+      </div>
+
+      <div className={styles.split}>
+        <textarea className={styles.editor} value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={onKey} spellCheck={false} autoCapitalize="off" autoCorrect="off" aria-label="Code editor. Tab indents, Shift+Tab leaves." />
+        <div className={styles.side}>
+          <section className={`${ui.glass} ${styles.panel}`}>
+            <label htmlFor="stdin">Input for the program</label>
+            <textarea id="stdin" rows={3} value={stdin} onChange={(e) => setStdin(e.target.value)} spellCheck={false} placeholder="One value per line, only if your code reads input" />
+          </section>
+          <section className={`${ui.glass} ${styles.panel} ${styles.out} ${result && result.kind !== 'ok' ? styles.bad : ''}`} aria-live="polite">
+            <h2>{result ? HEADLINE[result.kind] : 'Output'}</h2>
+            {running && <p>Sending your code to the compiler…</p>}
+            {!running && !result && <p>Press Run, or Ctrl + Enter, to see what your program prints.</p>}
+            {result?.stdout && <pre>{result.stdout}</pre>}
+            {result?.errors && <pre className={styles.err}>{result.errors}</pre>}
+            {result && !result.stdout && !result.errors && <p>The program ran and printed nothing.</p>}
+          </section>
+        </div>
+      </div>
+      <p className={styles.fine}>Programs run on Wandbox, a free public service. Don&apos;t paste passwords or private code.</p>
+      <Footer />
+    </div>
+  )
+}

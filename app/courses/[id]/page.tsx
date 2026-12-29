@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
-import SiteHeader from '@/components/SiteHeader'
+import GlassPage from '@/components/ui/GlassPage'
 import CourseRoadmapPath from '@/components/CourseRoadmapPath'
 
 export default function CoursePage() {
@@ -46,8 +46,7 @@ export default function CoursePage() {
   const progressPct = totalLessons > 0 ? Math.round((completedLessonIds.length / totalLessons) * 100) : 0
 
   return (
-    <div style={{ background: 'var(--background)', minHeight: '100vh' }}>
-      <SiteHeader />
+    <GlassPage>
 
       <div style={{ position: 'relative', padding: '28px 20px 40px', maxWidth: 900, margin: '0 auto' }}>
         {loading ? (
@@ -87,6 +86,6 @@ export default function CoursePage() {
           </>
         )}
       </div>
-    </div>
+    </GlassPage>
   )
 }

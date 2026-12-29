@@ -3,7 +3,7 @@
 import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
-import SiteHeader from '@/components/SiteHeader'
+import GlassPage from '@/components/ui/GlassPage'
 import BlockRenderer from '@/components/BlockRenderer'
 import StoryLesson from '@/components/StoryLesson'
 import MatrixNotationContent from '@/components/lessons/MatrixNotationContent'
@@ -243,8 +243,7 @@ export default function LessonClient({
   const isInstallLesson = lesson.title.toLowerCase().includes('install')
 
   return (
-    <div style={{ background: 'var(--background)', minHeight: '100vh' }}>
-      <SiteHeader />
+    <GlassPage>
 
       <div style={{ padding: '28px 20px', maxWidth: 760, margin: '0 auto' }}>
         <button
@@ -373,6 +372,6 @@ export default function LessonClient({
             </button>
           </div>
       </div>
-    </div>
+    </GlassPage>
   )
 }

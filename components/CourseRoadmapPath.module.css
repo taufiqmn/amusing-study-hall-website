@@ -1,6 +1,8 @@
 .wrap {
   position: relative;
-  padding: 24px 0 30px;
+  padding: 24px 20px 30px;
+  margin: 0 -20px;
+  overflow-x: clip; /* cards slide in from the side; without this the page scrolls sideways */
 }
 
 /* central line that draws with scroll */
@@ -67,7 +69,8 @@
 
 .card_unlocked { border-color: var(--accent-2, #22d3ee); box-shadow: 0 8px 30px rgba(34, 211, 238, 0.14); }
 .card_completed { border-color: rgba(243, 203, 75, 0.6); box-shadow: 0 8px 30px rgba(243, 203, 75, 0.16); }
-.card_locked { opacity: 0.55; filter: saturate(0.5); }
+.card_locked { opacity: 0.8; filter: saturate(0.6); }
+.slotLeft .card { padding-top: 36px; } /* room for the bulb on the left corner */
 
 /* ---------- corner bulb ---------- */
 .corner {

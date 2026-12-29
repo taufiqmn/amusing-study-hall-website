@@ -1,16 +1,11 @@
 'use client'
 
 import { useState } from 'react'
+import { RUN_LANGS, runCode, type RunLang } from '@/lib/run-code'
 
 // Inline "Try it yourself" compiler for long questions.
 // Free-run (see output) + optional Check (compare stdout to `expected`).
-// Runs through the /api/run server route (Piston).
-
-const LANGS: Record<string, { label: string; language: string; version: string }> = {
-  c: { label: 'C', language: 'c', version: '10.2.0' },
-  cpp: { label: 'C++', language: 'c++', version: '10.2.0' },
-  java: { label: 'Java', language: 'java', version: '15.0.2' },
-}
+// Runs through the /api/run server route.
 
 export default function CodeTryBox({
   starter = '',
@@ -21,9 +16,9 @@ export default function CodeTryBox({
   starter?: string
   stdin?: string
   expected?: string
-  defaultLang?: keyof typeof LANGS
+  defaultLang?: RunLang
 }) {
-  const [lang, setLang] = useState<keyof typeof LANGS>(defaultLang)
+  const [lang, setLang] = useState<RunLang>(defaultLang)
   const [code, setCode] = useState(starter)
   const [output, setOutput] = useState('')
   const [status, setStatus] = useState<'idle' | 'running' | 'ok' | 'err' | 'pass' | 'fail'>('idle')
@@ -31,28 +26,13 @@ export default function CodeTryBox({
   const execute = async (check: boolean) => {
     setStatus('running')
     setOutput('')
-    try {
-      const res = await fetch('/api/run', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ language: LANGS[lang].language, version: LANGS[lang].version, files: [{ content: code }], stdin }),
-      })
-      const data = await res.json()
-      const compileErr = data.compile?.stderr || ''
-      const out = (data.run?.stdout || '').trim()
-      const runErr = data.run?.stderr || ''
-      const shown = [compileErr && `⚠ Compile:\n${compileErr}`, data.run?.stdout || '', runErr && `⚠ Runtime:\n${runErr}`].filter(Boolean).join('\n')
-      setOutput(shown || '(no output)')
-
-      if (check && expected !== undefined) {
-        const norm = (s: string) => s.replace(/\s+/g, ' ').trim()
-        setStatus(norm(out) === norm(expected) ? 'pass' : 'fail')
-      } else {
-        setStatus(compileErr || runErr ? 'err' : 'ok')
-      }
-    } catch {
-      setOutput('Could not reach the compiler service — check your connection.')
-      setStatus('err')
+    const r = await runCode(lang, code, stdin)
+    setOutput([r.stdout, r.errors].filter(Boolean).join('\n') || '(no output)')
+    if (r.kind === 'ok' && check && expected !== undefined) {
+      const norm = (s: string) => s.replace(/\s+/g, ' ').trim()
+      setStatus(norm(r.stdout) === norm(expected) ? 'pass' : 'fail')
+    } else {
+      setStatus(r.kind === 'ok' ? 'ok' : 'err')
     }
   }
 
@@ -63,8 +43,8 @@ export default function CodeTryBox({
       <p style={{ fontSize: 12, fontWeight: 800, margin: '0 0 8px', color: 'var(--accent-2, var(--accent))' }}>🧪 Try it yourself — write your answer and run it</p>
 
       <div style={{ display: 'flex', gap: 6, marginBottom: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-        {(Object.keys(LANGS) as (keyof typeof LANGS)[]).map((k) => (
-          <button key={k} onClick={() => setLang(k)} style={{ fontSize: 11.5, fontWeight: 800, padding: '5px 12px', borderRadius: 8, border: '1px solid var(--card-border)', background: lang === k ? 'var(--accent-gradient)' : 'transparent', color: lang === k ? 'white' : 'var(--foreground)', cursor: 'pointer' }}>{LANGS[k].label}</button>
+        {RUN_LANGS.map(({ id: k, label }) => (
+          <button key={k} onClick={() => setLang(k)} style={{ fontSize: 11.5, fontWeight: 800, padding: '5px 12px', borderRadius: 8, border: '1px solid var(--card-border)', background: lang === k ? 'var(--accent-gradient)' : 'transparent', color: lang === k ? 'white' : 'var(--foreground)', cursor: 'pointer' }}>{label}</button>
         ))}
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
           <button onClick={() => execute(false)} disabled={status === 'running'} style={{ fontSize: 12, fontWeight: 800, padding: '6px 14px', borderRadius: 8, border: 'none', background: '#4FC3A1', color: 'white', cursor: 'pointer' }}>▶ Run</button>
