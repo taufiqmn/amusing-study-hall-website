@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import AuthShell from '@/components/auth/AuthShell'
 import styles from '@/components/auth/auth.module.css'
+import GoogleButton from '@/components/auth/GoogleButton'
 
 // REAL signup: creates the account (auth.signUp) with name + level
 // metadata; the DB trigger turns it into a profiles row automatically.
@@ -55,6 +56,8 @@ export default function SignupPage() {
           Click it, then <a href="/login" style={{ color: 'var(--accent)', fontWeight: 800 }}>log in</a> to enter your dashboard.
         </p>
       ) : (
+        <>
+        <GoogleButton />
         <form onSubmit={handleSignup} className={styles.form}>
           <div>
             <label className={styles.label} htmlFor="name">Your name</label>
@@ -85,6 +88,7 @@ export default function SignupPage() {
             {loading ? 'Creating your account…' : 'Create account →'}
           </button>
         </form>
+        </>
       )}
       <p className={styles.swap}>Already have an account? <a href="/login">Log in</a></p>
     </AuthShell>

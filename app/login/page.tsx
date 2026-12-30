@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import AuthShell from '@/components/auth/AuthShell'
 import styles from '@/components/auth/auth.module.css'
+import GoogleButton from '@/components/auth/GoogleButton'
 
 export default function LoginPage() {
   const router = useRouter()
@@ -50,6 +51,7 @@ export default function LoginPage() {
 
   return (
     <AuthShell title="Welcome back" sub="Log in to continue your streak.">
+      <GoogleButton />
       <form onSubmit={handleLogin} className={styles.form}>
         <div>
           <label className={styles.label} htmlFor="email">Email</label>

@@ -153,3 +153,24 @@
 @media (max-width: 780px) {
   .brandPanel { display: none; }
 }
+
+.google {
+  width: 100%;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 14px;
+  border-radius: 99px;
+  border: 1.5px solid var(--card-border);
+  background: var(--background);
+  color: var(--foreground);
+  cursor: pointer;
+}
+.google:hover { border-color: var(--accent); }
+.google:disabled { opacity: 0.6; cursor: wait; }
+
+.or {
+  font-size: 14px;
+  text-align: center;
+  color: var(--foreground);
+  margin: 14px 0;
+}
