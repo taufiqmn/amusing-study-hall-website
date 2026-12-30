@@ -49,6 +49,9 @@
   --font-mono: var(--font-geist-mono);
 }
 
+/* the day and night switch spreads the new colours itself */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
 body {
   background: var(--background-gradient);
   color: var(--foreground);
@@ -129,3 +132,7 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .shine-overlay::after { animation: none; }
 }
+/* Text that lies straight on the star ribbons: a soft halo keeps the letters clear */
+.on-sky :is(p, li, h1, h2, h3), p.on-sky { text-shadow: 0 0 3px var(--halo), 0 0 6px var(--halo), 0 0 10px var(--halo), 0 0 16px var(--halo); }
+:root { --halo: #f3efff; }
+[data-theme='dark'] { --halo: #0d0b22; }

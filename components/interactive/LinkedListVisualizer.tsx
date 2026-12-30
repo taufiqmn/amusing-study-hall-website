@@ -1,94 +1,66 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useState } from 'react'
+import StepLab from './ds/StepLab'
+import CodePanel from './ds/CodePanel'
+import lab from './ds/Lab.module.css'
+import { freshList, listOp, type ListFrame, type ListOp } from './ds/basics'
+import css from './Basics.module.css'
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+// LINKED LIST: nodes joined by light. The code has a version without pointers,
+// and one with real pointers for C and C++.
+// In lessons:  { "b": "interactive", "name": "linkedlist-visualizer", "props": {} }
+
+const MAX = 6, START = [10, 20, 30]
+const make = (el: HTMLElement, theme: 'light' | 'dark') => import('./ds/ListScene').then(({ ListScene }) => new ListScene(el, theme))
 
 export default function LinkedListVisualizer() {
-  const [nodes, setNodes] = useState<number[]>([10, 20, 30])
-  const [input, setInput] = useState('5')
-  const [hl, setHl] = useState<number | null>(null)
-  const [msg, setMsg] = useState('Each node = [ data | next ]. START points to the first node; the last node points to NULL.')
-  const busyRef = useRef(false)
+  const [frames, setFrames] = useState<ListFrame[]>(() => [freshList(START)])
+  const [value, setValue] = useState('5')
+  const now = frames[frames.length - 1]
 
-  const insertFirst = () => {
-    if (busyRef.current) return
-    const v = parseInt(input); if (isNaN(v)) return
-    if (nodes.length >= 7) { setMsg('List is long enough for the demo — delete some nodes first 🙂'); return }
-    setNodes((n) => [v, ...n])
-    setHl(0)
-    setMsg(`✅ Insert ${v} at FRONT: new node's next → old START, then START → new node. No shifting — that's the magic of linked lists! O(1)`)
-    setTimeout(() => setHl(null), 800)
-  }
-
-  const insertLast = () => {
-    if (busyRef.current) return
-    const v = parseInt(input); if (isNaN(v)) return
-    if (nodes.length >= 7) { setMsg('List is long enough for the demo — delete some nodes first 🙂'); return }
-    setNodes((n) => [...n, v])
-    setHl(nodes.length)
-    setMsg(`✅ Insert ${v} at END: walk to the last node, set its next → new node, new node's next → NULL.`)
-    setTimeout(() => setHl(null), 800)
-  }
-
-  const deleteFirst = () => {
-    if (busyRef.current) return
-    if (nodes.length === 0) { setMsg('🚫 The list is empty (START = NULL) — nothing to delete.'); return }
-    const v = nodes[0]
-    setHl(0)
-    setTimeout(() => { setNodes((n) => n.slice(1)); setHl(null) }, 400)
-    setMsg(`✅ Delete first: START simply moves to the second node. Node with ${v} is gone. Again O(1)!`)
-  }
-
-  const search = async () => {
-    if (busyRef.current) return
-    const v = parseInt(input); if (isNaN(v)) return
-    busyRef.current = true
-    setMsg(`Searching for ${v}: PTR starts at START, follows the arrows one by one...`)
-    for (let i = 0; i < nodes.length; i++) {
-      setHl(i)
-      await sleep(650)
-      if (nodes[i] === v) {
-        setMsg(`✅ Found ${v} at node ${i + 1}! Notice: unlike arrays, there's no jumping to index — we HAD to walk the chain. Sequential access only.`)
-        busyRef.current = false
-        setTimeout(() => setHl(null), 900)
-        return
-      }
-    }
-    setHl(null)
-    setMsg(`❌ PTR reached NULL — ${v} is not in the list.`)
-    busyRef.current = false
+  const complain = (say: string) => setFrames([{ ...now, tags: [''], say, note: '', kind: 'bad', tone: {}, marks: [] }])
+  const run = (op: ListOp) => {
+    const v = Number(value)
+    if (op !== 'reverse' && (value.trim() === '' || !Number.isInteger(v) || v < -99 || v > 999)) return complain('Type a whole number first, from -99 to 999.')
+    if ((op === 'first' || op === 'last') && now.nodes.length >= MAX) return complain(`${MAX} nodes fill this screen. A real list could go on. Remove one first.`)
+    if (op === 'reverse' && now.nodes.length < 2) return complain('Add at least two nodes first.')
+    setFrames(listOp(op, { ...now, tone: {}, marks: [] }, v))
   }
 
   return (
-    <div style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 14, padding: 16 }}>
-      <p style={{ fontSize: 13, fontWeight: 800, margin: '0 0 10px' }}>🔗 Linked List Lab</p>
-
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
-        <input value={input} onChange={(e) => setInput(e.target.value)} style={{ width: 60, fontSize: 12, padding: '8px 10px', borderRadius: 8, border: '1px solid var(--card-border)', background: 'var(--background)', color: 'var(--foreground)' }} />
-        <button onClick={insertFirst} style={{ fontSize: 12, fontWeight: 700, padding: '8px 12px', borderRadius: 8, border: 'none', background: '#4FC3A1', color: 'white', cursor: 'pointer' }}>Insert first</button>
-        <button onClick={insertLast} style={{ fontSize: 12, fontWeight: 700, padding: '8px 12px', borderRadius: 8, border: 'none', background: 'var(--accent)', color: 'white', cursor: 'pointer' }}>Insert last</button>
-        <button onClick={deleteFirst} style={{ fontSize: 12, fontWeight: 700, padding: '8px 12px', borderRadius: 8, border: 'none', background: '#e25c5c', color: 'white', cursor: 'pointer' }}>Delete first</button>
-        <button onClick={search} style={{ fontSize: 12, fontWeight: 700, padding: '8px 12px', borderRadius: 8, border: '1px solid var(--card-border)', background: 'var(--background)', color: 'var(--foreground)', cursor: 'pointer' }}>🔍 Search</button>
-      </div>
-
-      <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap', marginBottom: 12 }}>
-        <span style={{ fontSize: 11, fontWeight: 800, color: 'var(--accent)' }}>START ➜</span>
-        {nodes.map((v, i) => (
-          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <div style={{ display: 'flex', border: `2px solid ${hl === i ? '#F3CB4B' : 'var(--card-border)'}`, borderRadius: 10, overflow: 'hidden', transition: 'all 0.3s', background: hl === i ? 'rgba(243,203,75,0.15)' : 'var(--background)' }}>
-              <div style={{ padding: '10px 12px', fontSize: 13, fontWeight: 800, color: 'var(--foreground)' }}>{v}</div>
-              <div style={{ padding: '10px 8px', fontSize: 11, borderLeft: '1.5px solid var(--card-border)', color: 'var(--accent)', display: 'flex', alignItems: 'center' }}>●</div>
+    <>
+      <p className={css.idea}>Each node holds a value and the way to the next node. Nodes can lie anywhere in memory, so adding one at the front moves nobody. The price: to reach a node you must follow the links from the start.</p>
+      <p className={css.bn} lang="bn">প্রতিটা node-এ একটা মান আর পরের node-এর ঠিকানা থাকে। তাই সামনে নতুন node বসাতে কাউকে সরাতে হয় না। তবে কোনো node খুঁজতে হলে শুরু থেকে একটা একটা করে যেতে হয়।</p>
+      <StepLab
+        frames={frames} start={frames.length > 1 ? 'play' : 'wait'} make={make}
+        controls={
+          <form className={css.ops} onSubmit={(e) => { e.preventDefault(); run('first') }}>
+            <label>Value<input value={value} inputMode="numeric" onChange={(e) => setValue(e.target.value)} /></label>
+            <button type="submit" className={css.main}>Add first</button>
+            <button type="button" onClick={() => run('last')}>Add last</button>
+            <button type="button" onClick={() => run('remove')}>Remove</button>
+            <button type="button" onClick={() => run('search')}>Search</button>
+            <button type="button" onClick={() => run('reverse')}>Reverse</button>
+            <button type="button" onClick={() => setFrames([freshList(START)])}>Start over</button>
+          </form>
+        }
+        corner={(f) => <><b>{f.nodes.length}</b> {f.nodes.length === 1 ? 'node' : 'nodes'}</>}
+        code={(f) => <CodePanel topic="list" size={5} active={f.tags} note={f.note} />}
+        below={(f) => {
+          const val = (id: number | null) => (id === null ? 'end' : f.nodes.find((n) => n.id === id)?.value)
+          return (
+            <div className={lab.memory}>
+              <p className={lab.memTitle}>In the order they were made: each node knows only the next one</p>
+              <div className={css.nodes}>
+                {f.nodes.map((n) => <div key={n.id} className={css.nodeCell} data-on={f.marks.some((m) => m[1] === n.id) || undefined}><b>{n.value}</b><span>next: {val(f.next[n.id])}</span></div>)}
+                {f.nodes.length === 0 && <p style={{ margin: 0 }}>No nodes yet.</p>}
+              </div>
+              <p className={lab.vars}>head = {val(f.head)}</p>
             </div>
-            <span style={{ fontSize: 14, opacity: 0.6 }}>➜</span>
-          </div>
-        ))}
-        <span style={{ fontSize: 11, fontWeight: 800, opacity: 0.5, border: '1.5px dashed var(--card-border)', padding: '8px 10px', borderRadius: 8 }}>NULL</span>
-      </div>
-
-      <div style={{ background: 'var(--background)', border: '1px solid var(--card-border)', borderRadius: 10, padding: 10 }}>
-        <p style={{ fontSize: 12, margin: 0, lineHeight: 1.6 }}>{msg}</p>
-      </div>
-    </div>
+          )
+        }}
+      />
+    </>
   )
 }

@@ -3,13 +3,14 @@
 import { createContext, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { usePathname } from 'next/navigation'
 import SiteHeader from '@/components/SiteHeader'
+import WishBox from '@/components/WishBox'
 import Ribbons from './Ribbons'
 import { display } from '@/lib/fonts'
 import styles from './Glass.module.css'
 
 // One menu and one background for the whole site. They live in app/layout.tsx and stay
-// alive when the page changes, so the glass drop can slide from tab to tab and the
-// ribbons can turn into stars on the way to the home page.
+// alive when the page changes, so the glass drop can slide from tab to tab, the stars
+// never jump, and the music never stops.
 
 export const Calm = createContext<(n: number) => void>(() => {})
 
@@ -49,9 +50,10 @@ export default function SiteShell({ children }: { children: ReactNode }) {
     <Calm.Provider value={setCalm}>
       <div className={`${styles.page} ${display.variable}`} onPointerMove={follow}>
         <div className={styles.light} aria-hidden="true" />
-        <Ribbons calm={calm} stars={path === '/'} />
+        <Ribbons calm={calm} />
         <SiteHeader />
         <div ref={stage}>{children}</div>
+        <WishBox />
       </div>
     </Calm.Provider>
   )

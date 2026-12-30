@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Space_Grotesk } from 'next/font/google'
 import styles from './Landing.module.css'
 import StudyHero from '@/components/three/StudyHero'
+import { WishLink } from '@/components/WishBox'
 import ToolsShowcase from './ToolsShowcase'
 import { TOOLS } from '@/components/tools/registry'
 
@@ -161,6 +162,8 @@ export default function Landing({
 
       <Marquee topics={topics} />
 
+      <ToolsShowcase />
+
       <CourseHighlights courses={courses} lessonCounts={lessonCounts} />
 
       {/* ---------- THE PATH ---------- */}
@@ -260,16 +263,15 @@ export default function Landing({
         </section>
       </div>
 
-      <ToolsShowcase />
-
       {/* ---------- FINALE ---------- */}
       <section className={styles.finale}>
         <h2 className={`${styles.finaleTitle} ${grotesk.className}`}>
-          The path is <span className={styles.gold}>lit</span> — and it keeps growing.
+          What should we build <span className={styles.gold}>next</span>?
         </h2>
-        <p className={styles.finaleSub}>Free forever. Made by a student, for students.</p>
+        <p className={styles.finaleSub}>This site is free and made by one student. The next lesson, tool or fix can be your idea.</p>
         <div className={styles.ctaRow} style={{ opacity: 1, animation: 'none' }}>
-          <Link href="/courses" className={styles.ctaPrimary}>Browse courses →</Link>
+          <Link href="/courses" className={styles.ctaGhost}>Browse courses</Link>
+          <WishLink className={styles.ctaPrimary}>Make a wish</WishLink>
         </div>
       </section>
     </div>

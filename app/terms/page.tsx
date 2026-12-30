@@ -9,7 +9,7 @@ const h2 = { fontSize: 20, fontWeight: 800, margin: '28px 0 8px' }
 
 export default function TermsPage() {
   return (
-    <main style={{ position: 'relative', zIndex: 1, maxWidth: 720, margin: '0 auto', padding: '32px 20px 64px', lineHeight: 1.7 }}>
+    <main className="on-sky" style={{ position: 'relative', zIndex: 1, maxWidth: 720, margin: '0 auto', padding: '32px 20px 64px', lineHeight: 1.7 }}>
       <h1 style={{ fontSize: 30, fontWeight: 800, margin: '0 0 6px' }}>Terms of Service</h1>
       <p>Last updated: 30 December 2026</p>
       <p>Amusing Study Hall is a free learning website made by a student. By using it, you agree to these terms.</p>

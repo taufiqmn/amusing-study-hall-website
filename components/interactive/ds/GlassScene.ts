@@ -382,6 +382,7 @@ export abstract class GlassScene {
     this.env.dispose()
     if (this.scene.background instanceof THREE.Texture) this.scene.background.dispose()
     this.renderer.dispose()
+    this.renderer.forceContextLoss() // a page may only hold a few 3D views, so give this one back
     this.renderer.domElement.remove()
   }
 }

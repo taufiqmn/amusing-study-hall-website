@@ -1,0 +1,12 @@
+.btn { position: relative; width: 48px; height: 48px; border: 0; border-radius: 50%; background: none; color: var(--foreground); display: grid; place-items: center; cursor: pointer; flex: none; transition: transform 0.4s cubic-bezier(0.3, 2, 0.5, 1); }
+.btn:active { transform: scale(1.08, 0.9); }
+.note, .bars { grid-area: 1 / 1; position: relative; transition: opacity 0.25s, transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.note { width: 21px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.bars { display: flex; gap: 3px; align-items: center; height: 20px; opacity: 0; transform: scale(0.4); }
+.bars i { width: 3.500px; height: 100%; border-radius: 9px; background: linear-gradient(180deg, var(--accent-2), var(--lg-ink)); transform: scaleY(0.25); }
+.btn[aria-pressed='true'] .note { opacity: 0; transform: scale(0.4) rotate(-30deg); }
+.btn[aria-pressed='true'] .bars { opacity: 1; transform: none; }
+.btn[aria-pressed='true'] .bars i { animation: beat 0.81s ease-in-out infinite alternate; }
+.bars i:nth-child(2) { animation-duration: 0.55s !important; } .bars i:nth-child(3) { animation-duration: 0.67s !important; } .bars i:nth-child(4) { animation-duration: 0.95s !important; }
+@keyframes beat { from { transform: scaleY(0.22); } to { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) { .btn[aria-pressed='true'] .bars i { animation: none; transform: scaleY(0.7); } }

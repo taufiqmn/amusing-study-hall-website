@@ -5,11 +5,12 @@
 // the screen. It links the line to the matching animation step, so the same
 // step lights up the right line in every language.
 
+import { ARRAY_NUMS, SORTED_NUMS, basicSource, isBasic, type Basic } from './basics'
 import { DEFAULT_NUMS, isAlgo, sortSource, type Algo } from './sorts'
 
 export type Lang = 'c' | 'cpp' | 'java' | 'python'
 export type Style = 'scratch' | 'builtin'
-export type Topic = 'stack' | 'queue' | 'circular' | Algo
+export type Topic = 'stack' | 'queue' | 'circular' | Algo | Basic
 export type CodeLine = { text: string; tag?: string }
 
 export const LANGS: { id: Lang; label: string }[] = [
@@ -452,7 +453,7 @@ if queue:                              #@deq.check
     print(queue[0])                    #@deq.read
     queue.popleft()                    #@deq.move #@deq.reset`
 
-const SOURCES: Record<Exclude<Topic, Algo>, Record<Style, Partial<Record<Lang, string>>>> = {
+const SOURCES: Record<Exclude<Topic, Algo | Basic>, Record<Style, Partial<Record<Lang, string>>>> = {
   stack: {
     scratch: { c: STACK_C, cpp: STACK_CPP, java: STACK_JAVA, python: STACK_PY },
     builtin: { cpp: STACK_CPP_LIB, java: STACK_JAVA_LIB, python: STACK_PY_LIB },
@@ -470,14 +471,15 @@ const SOURCES: Record<Exclude<Topic, Algo>, Record<Style, Partial<Record<Lang, s
 const TAG = /\s*(?:\/\/|#)@([\w.]+)/g
 
 /** Lines ready for the code panel. Returns null when a language has no ready-made version (C). */
-export function getLines(topic: Topic, style: Style, lang: Lang, size: number, nums: number[] = DEFAULT_NUMS): CodeLine[] | null {
+export function getLines(topic: Topic, style: Style, lang: Lang, size: number, given?: number[]): CodeLine[] | null {
   const sorting = isAlgo(topic)
-  const src = sorting ? sortSource(topic, style, lang) : SOURCES[topic][style][lang]
+  const nums = given ?? (topic === 'array' ? ARRAY_NUMS : isBasic(topic) ? SORTED_NUMS : DEFAULT_NUMS)
+  const src = sorting ? sortSource(topic, style, lang) : isBasic(topic) ? basicSource(topic, style, lang) : SOURCES[topic][style][lang]
   if (sorting) size = nums.length
   if (!src) return null
   return src.split('\n').map((raw) => {
     const tags = [...raw.matchAll(TAG)].map((m) => m[1])
-    return { text: raw.replace(TAG, '').replace('{{SIZE}}', String(size)).replace('{{ARR}}', nums.join(', ')).trimEnd(), tag: tags.join(' ') || undefined }
+    return { text: raw.replace(TAG, '').replace('{{SIZE}}', String(size)).replace('{{ARR}}', nums.join(', ')).replace('{{N}}', String(nums.length)).trimEnd(), tag: tags.join(' ') || undefined }
   })
 }
 

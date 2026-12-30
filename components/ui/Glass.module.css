@@ -65,7 +65,7 @@
 .wrap { max-width: 1140px; margin: 0 auto; padding: 44px 20px 32px; }
 .narrow { max-width: 920px; }
 .title { font-size: clamp(32px, 5vw, 46px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 700; margin: 0 0 10px; text-wrap: balance; }
-.lead { font-size: 16.5px; line-height: 1.6; color: var(--foreground-muted); margin: 0 0 28px; max-width: 60ch; }
+.lead { font-size: 16.5px; line-height: 1.6; color: var(--foreground-muted); margin: 0 0 28px; max-width: 60ch; text-shadow: 0 0 3px var(--halo), 0 0 6px var(--halo), 0 0 10px var(--halo), 0 0 16px var(--halo); }
 
 .pill {
   border: 1px solid var(--card-border); background: var(--card-bg); color: var(--foreground); border-radius: 14px;

@@ -610,3 +610,5 @@
 .hlTitle { font-size: 17px; font-weight: 700; } .hlMeta { font-size: 14px; } .hlGo { font-size: 15px; color: var(--lg-ink); }
 .ctaPrimary { border-radius: 99px; background: linear-gradient(180deg, #8a5cff, #6528d8); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.55), 0 16px 34px -16px rgba(101, 40, 216, 0.95); }
 .ctaGhost { border-radius: 99px; box-shadow: var(--glass-rim); }
+
+button.ctaPrimary { border: 0; font-family: inherit; cursor: pointer; }

@@ -1,0 +1,29 @@
+/* Controls of the Array, Linked list, Hanoi and Search tools */
+.ops { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ops label { display: inline-flex; align-items: center; gap: 7px; font-size: 13.5px; font-weight: 600; color: var(--foreground-muted); }
+.ops input { width: 62px; font-size: 16px; font-weight: 700; text-align: center; padding: 9px 6px; border-radius: 13px; border: 1px solid var(--line); background: var(--pane); color: var(--ink); box-shadow: var(--rim); }
+.ops button { border: 1px solid var(--line); background: var(--pane); color: var(--ink); box-shadow: var(--rim); border-radius: 13px; padding: 10px 15px; font-size: 14px; font-weight: 650; transition: transform 0.4s cubic-bezier(0.3, 2, 0.5, 1); }
+.ops button:active:not(:disabled) { transform: scale(1.07, 0.92); }
+.ops .main { background: linear-gradient(180deg, #8a5cff, #6528d8); border-color: transparent; color: #fff; }
+.idea { margin: 0; font-size: 17px; line-height: 1.55; max-width: 74ch; text-shadow: 0 0 3px var(--halo), 0 0 6px var(--halo), 0 0 10px var(--halo), 0 0 16px var(--halo); }
+.bn { margin: 6px 0 14px; font-size: 16px; line-height: 1.7; color: var(--foreground); max-width: 74ch; text-shadow: 0 0 3px var(--halo), 0 0 6px var(--halo), 0 0 10px var(--halo), 0 0 16px var(--halo); }
+
+/* the pile of waiting jobs in Tower of Hanoi */
+.calls { padding: 14px 18px 16px; border-radius: 18px; background: var(--pane); border: 1px solid var(--line); box-shadow: var(--rim); min-height: 124px; }
+.calls h3 { margin: 0 0 10px; font-size: 14px; font-weight: 650; }
+.calls ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.calls li { padding: 9px 14px; border-radius: 14px; border: 1px solid var(--line); font: 600 14px var(--font-geist-mono), ui-monospace, monospace; animation: drop 0.4s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.calls li:last-child { background: linear-gradient(180deg, #8a5cff, #6528d8); color: #fff; border-color: transparent; }
+.calls p { margin: 0; font-size: 15px; color: var(--foreground-muted); }
+@keyframes drop { from { transform: translateY(-16px) scale(0.9); opacity: 0; } }
+
+/* how nodes really lie in memory */
+.nodes { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+.nodeCell { flex: 0 0 auto; border-radius: 14px; border: 1px solid var(--line); overflow: hidden; text-align: center; font-variant-numeric: tabular-nums; }
+.nodeCell b { display: block; padding: 8px 16px; font-size: 16px; }
+.nodeCell span { display: block; padding: 5px 12px; font-size: 13.5px; border-top: 1px solid var(--line); color: var(--gold-ink); font-weight: 600; }
+.nodeCell[data-on] { background: linear-gradient(180deg, #8a5cff, #6528d8); color: #fff; }
+.nodeCell[data-on] span { color: #ffe2a0; }
+.race { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 0; font-size: 16px; line-height: 1.55; }
+@container (max-width: 819px) { .calls { order: -1; } }
+@media (prefers-reduced-motion: reduce) { .calls li { animation: none; } }

@@ -43,10 +43,10 @@ export default function ReviewQuiz({ tags, onClose }: { tags: string[]; onClose:
     else setStage('done')
   }
 
-  const box: React.CSSProperties = { background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 16, padding: 20, marginTop: 14 }
+  const box: React.CSSProperties = { background: 'var(--read)', border: '1px solid var(--card-border)', borderRadius: 28, padding: 24, marginTop: 14, boxShadow: 'var(--glass-rim)' }
 
-  if (stage === 'loading') return <div style={box}><p style={{ fontSize: 13, opacity: 0.6, margin: 0 }}>Building your review paper…</p></div>
-  if (stage === 'empty') return <div style={box}><p style={{ fontSize: 13, margin: 0 }}>No questions found for these topics yet. <button onClick={onClose} style={{ color: 'var(--accent)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 }}>Close</button></p></div>
+  if (stage === 'loading') return <div style={box}><p style={{ fontSize: 16, opacity: 0.6, margin: 0 }}>Building your review paper…</p></div>
+  if (stage === 'empty') return <div style={box}><p style={{ fontSize: 16, margin: 0 }}>No questions found for these topics yet. <button onClick={onClose} style={{ color: 'var(--accent)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 }}>Close</button></p></div>
 
   if (stage === 'done') {
     const score = results.filter((r) => r.correct).length
@@ -58,14 +58,14 @@ export default function ReviewQuiz({ tags, onClose }: { tags: string[]; onClose:
     })
     return (
       <div style={box}>
-        <p style={{ fontSize: 13, fontWeight: 800, margin: '0 0 4px' }}>Review complete 🎯</p>
+        <p style={{ fontSize: 16, fontWeight: 800, margin: '0 0 4px' }}>Review complete</p>
         <p style={{ fontSize: 26, fontWeight: 800, color: 'var(--accent)', margin: '0 0 12px' }}>{score}/{results.length}</p>
         {Object.entries(byTopic).map(([t, v]) => (
-          <p key={t} style={{ fontSize: 12.5, margin: '0 0 6px' }}>
-            {v.ok === v.total ? '✅' : '📌'} <b>{t}</b>: {v.ok}/{v.total} {v.ok === v.total ? '— fixed!' : '— keep reviewing this one'}
+          <p key={t} style={{ fontSize: 16, margin: '0 0 6px' }}>
+            <b>{t}</b>: {v.ok}/{v.total} {v.ok === v.total ? 'Fixed!' : 'Try this one again.'}
           </p>
         ))}
-        <button onClick={onClose} style={{ marginTop: 10, fontSize: 12.5, fontWeight: 800, padding: '9px 18px', borderRadius: 9, border: 'none', background: 'var(--accent)', color: 'white', cursor: 'pointer' }}>Done</button>
+        <button onClick={onClose} style={{ marginTop: 10, fontSize: 16, fontWeight: 800, padding: '13px 22px', borderRadius: 99, border: 'none', background: 'var(--accent)', color: 'white', cursor: 'pointer' }}>Done</button>
       </div>
     )
   }
@@ -73,8 +73,8 @@ export default function ReviewQuiz({ tags, onClose }: { tags: string[]; onClose:
   const q = questions![idx]
   return (
     <div style={box}>
-      <p style={{ fontSize: 11, opacity: 0.6, margin: '0 0 6px' }}>Review {idx + 1}/{questions!.length} · topic: {q.topic_tag} · {q.difficulty}</p>
-      <p style={{ fontSize: 14.5, fontWeight: 700, margin: '0 0 12px' }}>{q.question}</p>
+      <p style={{ fontSize: 14.5, margin: '0 0 6px' }}>Review {idx + 1}/{questions!.length}, {q.topic_tag}, {q.difficulty}</p>
+      <p style={{ fontSize: 19, fontWeight: 700, margin: '0 0 12px' }}>{q.question}</p>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {q.options.map((o, i) => {
           let border = 'var(--card-border)', bg = 'transparent'
@@ -84,7 +84,7 @@ export default function ReviewQuiz({ tags, onClose }: { tags: string[]; onClose:
           }
           return (
             <button key={i} onClick={() => choose(i)} disabled={picked !== null}
-              style={{ textAlign: 'left', fontSize: 13, padding: '10px 14px', borderRadius: 10, border: `1.5px solid ${border}`, background: bg, color: 'var(--foreground)', cursor: picked === null ? 'pointer' : 'default' }}>
+              style={{ textAlign: 'left', fontSize: 16, padding: '14px 18px', borderRadius: 16, border: `1.5px solid ${border}`, background: bg, color: 'var(--foreground)', cursor: picked === null ? 'pointer' : 'default' }}>
               {o}
             </button>
           )
@@ -92,11 +92,11 @@ export default function ReviewQuiz({ tags, onClose }: { tags: string[]; onClose:
       </div>
       {feedback && (
         <>
-          <p style={{ fontSize: 12.5, margin: '12px 0 12px', opacity: 0.85 }}>
-            {feedback.correct ? '✅ ' : '❌ '}{feedback.explanation}
+          <p style={{ fontSize: 16, margin: '12px 0 12px', opacity: 0.85 }}>
+            <b>{feedback.correct ? 'Correct. ' : 'Not quite. '}</b>{feedback.explanation}
           </p>
-          <button onClick={next} style={{ fontSize: 12.5, fontWeight: 800, padding: '9px 18px', borderRadius: 9, border: 'none', background: 'var(--accent)', color: 'white', cursor: 'pointer' }}>
-            {idx < questions!.length - 1 ? 'Next →' : 'See breakdown'}
+          <button onClick={next} style={{ fontSize: 16, fontWeight: 800, padding: '13px 22px', borderRadius: 99, border: 'none', background: 'var(--accent)', color: 'white', cursor: 'pointer' }}>
+            {idx < questions!.length - 1 ? 'Next question' : 'See breakdown'}
           </button>
         </>
       )}

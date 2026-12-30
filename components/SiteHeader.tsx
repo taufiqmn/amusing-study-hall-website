@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
-import { useTheme } from '@/lib/theme-context'
+import MusicButton from '@/components/MusicButton'
+import ThemeToggle from '@/components/ThemeToggle'
 import { LiquidLayer, LiquidTabs } from '@/components/ui/Liquid'
 import styles from './SiteHeader.module.css'
 
@@ -20,10 +21,14 @@ const TABS = [
 
 export default function SiteHeader() {
   const [user, setUser] = useState<{ email?: string } | null>(null)
-  const { theme, toggleTheme } = useTheme()
   const pathname = usePathname()
 
-  useEffect(() => { supabase.auth.getUser().then(({ data }) => setUser(data.user)) }, [])
+  // the menu stays while pages change, so it listens for login and logout
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setUser(data.user))
+    const { data } = supabase.auth.onAuthStateChange((_, session) => setUser(session?.user ?? null))
+    return () => data.subscription.unsubscribe()
+  }, [])
 
   // slide as soon as a tab is pressed, even if the page needs a moment to load
   const [aim, setAim] = useState<{ from: string; to: number } | null>(null)
@@ -51,14 +56,8 @@ export default function SiteHeader() {
       </LiquidTabs>
 
       <div className={styles.right}>
-        <button type="button" className={styles.round} onClick={toggleTheme} aria-label={theme === 'dark' ? 'Use light colours' : 'Use dark colours'}>
-          <LiquidLayer kind="button" />
-          <svg viewBox="0 0 24 24" aria-hidden="true" className={theme === 'dark' ? styles.moon : styles.sun}>
-            {theme === 'dark'
-              ? <path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z" />
-              : <path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400" />}
-          </svg>
-        </button>
+        <MusicButton />
+        <ThemeToggle />
         {user ? (
           <Link href="/dashboard" className={styles.avatar} aria-label="Your dashboard">{user.email?.[0]?.toUpperCase() || '?'}</Link>
         ) : (

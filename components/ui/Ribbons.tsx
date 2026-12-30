@@ -7,7 +7,7 @@ import styles from './Glass.module.css'
 // Flowing ribbons behind every page. They drift slowly, lean toward the pointer
 // and move a little when you scroll. Two small shaders, no library.
 //
-// With `stars` (home page) the same ribbons are drawn by thousands of small lights.
+// The ribbons are drawn by thousands of small lights.
 // They step aside for the pointer, and a click sends a wave of light through them.
 //
 // It is polite: 30 frames a second at most, stops in a hidden tab, stands still for
@@ -55,7 +55,7 @@ void main(){
 
 // the same curve as above, so the stars land exactly where the ribbons are
 const STAR_VERT = `precision highp float;
-attribute vec4 a; uniform vec2 res, mouse; uniform float t, scroll, dark, star, dpr; uniform vec3 wave;
+attribute vec4 a; uniform vec2 res, mouse; uniform float t, scroll, dark, star, dpr, calm; uniform vec3 wave;
 varying vec4 vc; varying float big;
 vec3 pick(float k, vec3 a, vec3 b, vec3 c, vec3 d){ return k<.5?a:k<1.5?b:k<2.5?c:d; }
 void main(){
@@ -92,7 +92,7 @@ void main(){
   float tw=.62+.38*sin(t*(.9+r3*2.6)+r*99.);
   big=smoothstep(.965,1.,r3);
   gl_PointSize=(1.25+r2*1.15+big*13.+ring*2.+push*1.5)*dpr;
-  float al=lit*tw*star*mix(.72,.8,dark);
+  float al=lit*tw*star*mix(.72,.8,dark)*(1.-calm*1.1); // quieter where people read
   vc=vec4(c,al);
   gl_Position=vec4(p.x*2.-1.,1.-p.y*2.,0.,1.);
 }`
@@ -106,7 +106,7 @@ void main(){
   gl_FragColor=vec4(c*a,a*(1.-dark)); // light adds up at night, and is ink by day
 }`
 
-export default function Ribbons({ calm = 0, stars = false }: { calm?: number; stars?: boolean }) {
+export default function Ribbons({ calm = 0, stars = true }: { calm?: number; /** false = solid ribbons */ stars?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const { theme } = useTheme()
   const want = useRef({ dark: 0, calm, star: stars ? 1 : 0 })
@@ -166,7 +166,7 @@ export default function Ribbons({ calm = 0, stars = false }: { calm?: number; st
       if (!sky || now.star < 0.01) return
       gl.enable(gl.BLEND)
       sky.use(); both(sky.u)
-      gl.uniform1f(sky.u.dpr, el.width / Math.max(1, el.clientWidth)); gl.uniform3f(sky.u.wave, wave.x, wave.y, wave.age)
+      gl.uniform1f(sky.u.calm, now.calm); gl.uniform1f(sky.u.dpr, el.width / Math.max(1, el.clientWidth)); gl.uniform3f(sky.u.wave, wave.x, wave.y, wave.age)
       gl.drawArrays(gl.POINTS, 0, many)
     }
     const frame = (ms: number) => {

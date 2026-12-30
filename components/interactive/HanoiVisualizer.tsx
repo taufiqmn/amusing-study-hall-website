@@ -1,96 +1,55 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useMemo, useState } from 'react'
+import StepLab from './ds/StepLab'
+import CodePanel from './ds/CodePanel'
+import lab from './ds/Lab.module.css'
+import { Segment, SizePicker } from './ds/LabParts'
+import { PEGS, freshTower, hanoiSteps, hanoiTurn, type HanoiFrame } from './ds/basics'
+import css from './Basics.module.css'
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
-const DISK_COLORS = ['#e25c5c', '#F3CB4B', '#4FC3A1', '#7c4dff', '#00b8d4', '#ff8a65']
+// TOWER OF HANOI: watch recursion solve it, or move the disks yourself.
+// In lessons:  { "b": "interactive", "name": "hanoi-visualizer", "props": {} }
 
-function solve(n: number, from: number, aux: number, to: number, moves: [number, number][]) {
-  if (n === 0) return
-  solve(n - 1, from, to, aux, moves)
-  moves.push([from, to])
-  solve(n - 1, aux, from, to, moves)
-}
+const make = (el: HTMLElement, theme: 'light' | 'dark') => import('./ds/HanoiScene').then(({ HanoiScene }) => new HanoiScene(el, theme))
+const HELLO = 'Your turn. Bring every disk to C. A big disk may never sit on a smaller one.'
 
-export default function HanoiVisualizer() {
-  const [n, setN] = useState(3)
-  const [pegs, setPegs] = useState<number[][]>([[3, 2, 1], [], []])
-  const [count, setCount] = useState(0)
-  const [playing, setPlaying] = useState(false)
-  const [msg, setMsg] = useState('Move all disks from A to C. Rule: never put a bigger disk on a smaller one!')
-  const stopRef = useRef(false)
+export default function HanoiVisualizer({ disks = 3 }: { disks?: number }) {
+  const [size, setSize] = useState(disks)
+  const [mode, setMode] = useState<'watch' | 'play'>('watch')
+  const [mine, setMine] = useState<HanoiFrame>(() => freshTower(disks, HELLO))
+  const solution = useMemo(() => hanoiSteps(size), [size])
+  const turn = useMemo(() => [mine], [mine])
+  const playing = mode === 'play', best = 2 ** size - 1
 
-  const reset = (disks: number) => {
-    stopRef.current = true
-    setN(disks)
-    setPegs([Array.from({ length: disks }, (_, i) => disks - i), [], []])
-    setCount(0)
-    setPlaying(false)
-    setMsg(`${disks} disks → minimum moves = 2^${disks} − 1 = ${2 ** disks - 1}`)
-  }
-
-  const play = async () => {
-    if (playing) { stopRef.current = true; setPlaying(false); return }
-    stopRef.current = false
-    setPlaying(true)
-    const p: number[][] = [Array.from({ length: n }, (_, i) => n - i), [], []]
-    setPegs(p.map((x) => [...x]))
-    setCount(0)
-    const moves: [number, number][] = []
-    solve(n, 0, 1, 2, moves)
-    const names = ['A', 'B', 'C']
-    let c = 0
-    for (const [from, to] of moves) {
-      if (stopRef.current) break
-      const disk = p[from].pop()!
-      p[to].push(disk)
-      c++
-      setPegs(p.map((x) => [...x]))
-      setCount(c)
-      setMsg(`Move #${c}: disk ${disk} from ${names[from]} → ${names[to]}`)
-      await sleep(Math.max(220, 900 - n * 110))
-    }
-    if (!stopRef.current) setMsg(`🎉 Solved in ${c} moves — exactly 2^${n} − 1! (With 64 disks, the priests need ~585 billion years…)`)
-    setPlaying(false)
-  }
+  const reset = (n: number) => { setSize(n); setMine(freshTower(n, HELLO)) }
+  const press = (peg: number) => { if (playing) setMine((f) => hanoiTurn(f, peg)) }
 
   return (
-    <div style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 14, padding: 16 }}>
-      <p style={{ fontSize: 13, fontWeight: 800, margin: '0 0 10px' }}>🗼 Tower of Hanoi</p>
-
-      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', marginBottom: 14 }}>
-        {[3, 4, 5, 6].map((d) => (
-          <button key={d} onClick={() => reset(d)} style={{ fontSize: 12, fontWeight: 700, padding: '7px 12px', borderRadius: 8, border: '1px solid var(--card-border)', background: n === d ? 'var(--accent)' : 'var(--background)', color: n === d ? 'white' : 'var(--foreground)', cursor: 'pointer' }}>
-            {d} disks
-          </button>
-        ))}
-        <button onClick={play} style={{ fontSize: 12, fontWeight: 700, padding: '7px 18px', borderRadius: 8, border: 'none', background: playing ? '#e25c5c' : '#4FC3A1', color: 'white', cursor: 'pointer' }}>
-          {playing ? '■ Stop' : '▶ Auto-solve'}
-        </button>
-        <span style={{ fontSize: 12, fontWeight: 800, color: 'var(--accent)' }}>Moves: {count} / {2 ** n - 1}</span>
-      </div>
-
-      <div style={{ display: 'flex', justifyContent: 'space-around', alignItems: 'flex-end', height: 150, marginBottom: 4 }}>
-        {pegs.map((peg, pi) => (
-          <div key={pi} style={{ display: 'flex', flexDirection: 'column-reverse', alignItems: 'center', width: '30%', position: 'relative', height: '100%', justifyContent: 'flex-start' }}>
-            <div style={{ position: 'absolute', bottom: 0, width: 6, height: '85%', background: 'var(--card-border)', borderRadius: 3 }} />
-            {peg.map((disk, di) => (
-              <div key={di} style={{ width: `${28 + disk * (60 / n)}%`, height: 18, borderRadius: 9, background: DISK_COLORS[disk - 1], margin: '2px 0', zIndex: 1, transition: 'all 0.2s', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 800, color: 'white' }}>
-                {disk}
-              </div>
-            ))}
+    <>
+      <p className={css.idea}>Move the whole tower to C, one disk at a time. The trick is to trust the function: to move 3 disks, first ask for 2, move the big one, then ask for 2 again.</p>
+      <p className={css.bn} lang="bn">পুরো টাওয়ারটা C-তে নিতে হবে, একবারে একটা করে। কৌশলটা হলো: ৩টা সরাতে আগে উপরের ২টা সরাও, বড়টা নাও, তারপর আবার সেই ২টা। এভাবে নিজেকেই ডাকাকে বলে recursion।</p>
+      <StepLab
+        frames={playing ? turn : solution} start="wait" make={make} pace={playing ? 1 : size > 4 ? 1.7 : 1} onPick={press}
+        controls={<>
+          <Segment label="Mode" value={mode} options={[{ id: 'watch', label: 'Watch it' }, { id: 'play', label: 'Play it myself' }]} onChange={(m) => { setMode(m); setMine(freshTower(size, HELLO)) }} />
+          <SizePicker value={size} min={1} max={6} onChange={reset} />
+        </>}
+        dock={playing ? <>
+          {PEGS.map((p, i) => <button key={p} type="button" className={mine.hand ? lab.primary : lab.glassBtn} onClick={() => press(i)} aria-label={mine.hand ? `Put the disk on ${p}` : `Take a disk from ${p}`}>{p}</button>)}
+          <button type="button" className={lab.glassBtn} onClick={() => reset(size)}>Restart</button>
+        </> : undefined}
+        corner={(f) => <><b>{f.moves}</b> of {best} {best === 1 ? 'move' : 'moves'}</>}
+        code={(f) => <CodePanel topic="hanoi" size={size} active={f.tags} note={f.note} />}
+        below={(f) => (
+          <div className={css.calls}>
+            <h3>{playing ? 'How many moves does it need?' : 'Jobs waiting on the stack'}</h3>
+            {playing ? <p>{size} {size === 1 ? 'disk needs' : 'disks need'} at least {best} {best === 1 ? 'move' : 'moves'}. Every extra disk doubles the work and adds one: 1, 3, 7, 15, 31, 63.</p>
+              : f.stack.length ? <ol>{f.stack.map((c, i) => <li key={`${i}-${c.n}-${c.from}-${c.to}`}>hanoi({c.n}, {PEGS[c.from]}, {PEGS[c.helper]}, {PEGS[c.to]})</li>)}</ol>
+              : <p>{f.moves ? 'Empty. Every job is finished.' : 'Each call waits here until the smaller job inside it is done.'}</p>}
           </div>
-        ))}
-      </div>
-      <div style={{ display: 'flex', justifyContent: 'space-around', marginBottom: 12 }}>
-        {['A (start)', 'B (helper)', 'C (goal)'].map((l) => (
-          <p key={l} style={{ fontSize: 11, fontWeight: 800, opacity: 0.6, margin: 0, width: '30%', textAlign: 'center' }}>{l}</p>
-        ))}
-      </div>
-
-      <div style={{ background: 'var(--background)', border: '1px solid var(--card-border)', borderRadius: 10, padding: 10 }}>
-        <p style={{ fontSize: 12, margin: 0, lineHeight: 1.6 }}>{msg}</p>
-      </div>
-    </div>
+        )}
+      />
+    </>
   )
 }

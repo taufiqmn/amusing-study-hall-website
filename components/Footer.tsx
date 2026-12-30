@@ -1,3 +1,5 @@
+import { WishLink } from '@/components/WishBox'
+
 export default function Footer() {
   return (
     <footer
@@ -12,18 +14,19 @@ export default function Footer() {
         gap: 12,
       }}
     >
-      <p style={{ fontSize: 12, opacity: 0.6, margin: 0 }}>
+      <p style={{ fontSize: 14, margin: 0 }}>
         © {new Date().getFullYear()} Amusing Study Hall
       </p>
 
-      <div style={{ display: 'flex', gap: 12 }}>
-        <a href="/privacy" style={{ fontSize: 12, color: 'var(--accent)' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18 }}>
+        <WishLink><span style={{ fontSize: 14, color: 'var(--accent)', cursor: 'pointer' }}>Make a wish</span></WishLink>
+        <a href="/privacy" style={{ fontSize: 14, color: 'var(--accent)' }}>
           Privacy Policy
         </a>
-        <a href="/terms" style={{ fontSize: 12, color: 'var(--accent)' }}>
+        <a href="/terms" style={{ fontSize: 14, color: 'var(--accent)' }}>
           Terms
         </a>
-        <a href="https://www.youtube.com/@amusingstudyhall" target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: 'var(--accent)' }}>
+        <a href="https://www.youtube.com/@amusingstudyhall" target="_blank" rel="noopener noreferrer" style={{ fontSize: 14, color: 'var(--accent)' }}>
           YouTube
         </a>
       </div>

@@ -6,6 +6,7 @@ import Footer from '@/components/Footer'
 import ui from '@/components/ui/Glass.module.css'
 import { LiquidTabs } from '@/components/ui/Liquid'
 import { getProgram, type Style, type Topic } from '@/components/interactive/ds/snippets'
+import { BASICS } from '@/components/interactive/ds/basics'
 import { ALGOS } from '@/components/interactive/ds/sorts'
 import { RUN_LANGS, runCode, type RunLang, type RunResult } from '@/lib/run-code'
 import styles from './Compiler.module.css'
@@ -19,11 +20,16 @@ const HELLO: Record<RunLang, string> = {
 type Example = 'hello' | Topic
 const EXAMPLES: { id: Example; label: string }[] = [
   { id: 'hello', label: 'Hello world' }, { id: 'stack', label: 'Stack' }, { id: 'queue', label: 'Queue' }, { id: 'circular', label: 'Circular queue' },
+  ...BASICS,
   ...ALGOS.map((a) => ({ id: a.id, label: `${a.label} sort` })),
 ]
 
-const sample = (ex: Example, lang: RunLang, style: Style, size: number, nums?: number[]) =>
-  ex === 'hello' ? HELLO[lang] : getProgram(ex, style, lang, size, nums) ?? getProgram(ex, 'scratch', lang, size, nums) ?? HELLO[lang]
+// size means something different in each example: places, disks, or the number to look for
+const fit = (ex: Example, n: number) => (ex === 'array' ? 8 : ex === 'linear' || ex === 'binary' ? (n > 8 || n === 4 ? n : 47) : ex === 'hanoi' ? Math.max(1, Math.min(6, n)) : Math.max(2, Math.min(8, n)))
+const sample = (ex: Example, lang: RunLang, style: Style, n: number, nums?: number[]) => {
+  const size = fit(ex, n)
+  return ex === 'hello' ? HELLO[lang] : getProgram(ex, style, lang, size, nums) ?? getProgram(ex, 'scratch', lang, size, nums) ?? HELLO[lang]
+}
 
 const HEADLINE: Record<RunResult['kind'], string> = {
   ok: 'Output', compile: 'The code did not compile', runtime: 'The program stopped with an error', service: 'Nothing was run',
@@ -35,7 +41,7 @@ export default function CompilerClient() {
   const [lang, setLang] = useState<RunLang>(() => RUN_LANGS.find((l) => l.id === q.get('lang'))?.id ?? 'c')
   const [example, setExample] = useState<Example>(() => EXAMPLES.find((e) => e.id === q.get('example'))?.id ?? 'hello')
   const [style] = useState<Style>(() => (q.get('style') === 'builtin' ? 'builtin' : 'scratch'))
-  const [size] = useState(() => Math.max(2, Math.min(8, Number(q.get('size')) || 5)))
+  const [size] = useState(() => Math.max(0, Math.min(99, Math.round(Number(q.get('size') ?? 5)) || 5)))
   const [nums] = useState(() => { const n = (q.get('nums') || '').split('-').map(Number).filter((x) => Number.isInteger(x) && x >= 0 && x <= 99).slice(0, 10); return n.length > 2 ? n : undefined })
   const [code, setCode] = useState(() => sample(example, lang, style, size, nums))
   const [stdin, setStdin] = useState('')

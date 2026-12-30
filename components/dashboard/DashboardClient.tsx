@@ -1,22 +1,27 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import ReviewQuiz from './ReviewQuiz'
-import RecommendedCourses from '@/components/RecommendedCourses'
+import StarMap, { type MapCourse, type MapLesson } from './StarMap'
+import GoogleButton from '@/components/auth/GoogleButton'
+import { WishLink } from '@/components/WishBox'
+import CourseEmblem, { emblemFor } from '@/components/three/CourseEmblem'
+import ui from '@/components/ui/Glass.module.css'
 import styles from './dashboard.module.css'
 
 // ============================================================
-// STUDY COCKPIT — every number is real:
+// DASHBOARD — every number is real:
 //   activity_logs → time, streak, weekly bars, continue card
 //   progress      → lessons done, course rings
 //   quiz_attempts → quizzes, avg score, weak topics
 // ============================================================
 
 const DAILY_GOAL_MIN = 30
-const RING_COLORS = ['var(--gold, #fbbf24)', 'var(--accent)', 'var(--accent-2, #22d3ee)']
+const FLAME = 'M12 21c-4 0-6.500-2.700-6.500-6.200 0-3.700 3-5.300 4-10.300 3.500 1.600 4.200 4 4.300 5.700.8-.5 1.300-1.300 1.500-2.300 2 1.900 3.200 4.200 3.200 6.900C18.500 18.300 16 21 12 21z'
+const none = new Set<string>()
 
 function useCountUp(target: number, ms = 1200) {
   const [val, setVal] = useState(0)
@@ -41,38 +46,51 @@ function fmtTime(totalSec: number) {
   return h > 0 ? `${h}h ${m}m` : `${m}m`
 }
 
-function Ring({ pct, color, label }: { pct: number; color: string; label: string }) {
-  const C = 2 * Math.PI * 26
+type Stats = { lessonsDone: number; quizzes: number; perfect: boolean; streak: number; totalSec: number; courseDone: boolean }
+// a badge: when it opens, what to do for it, and its drawing
+const BADGES: { name: string; todo: string; d: string; test: (s: Stats) => boolean }[] = [
+  { name: 'First light', todo: 'Finish one lesson', d: 'M9.500 18h5M10.500 21h3M12 3a6 6 0 0 1 3.600 10.800c-.8.6-1.100 1.200-1.100 2.200h-5c0-1-.3-1.600-1.100-2.200A6 6 0 0 1 12 3z', test: (s) => s.lessonsDone >= 1 },
+  { name: 'Bookworm', todo: 'Finish 5 lessons', d: 'M4 6.500c3-1.200 5.500-1 8 .8 2.500-1.800 5-2 8-.8v11.500c-3-1.200-5.500-1-8 .8-2.500-1.800-5-2-8-.8zM12 7.300v11.500', test: (s) => s.lessonsDone >= 5 },
+  { name: 'Brave', todo: 'Take your first quiz', d: 'M9 9.500a3 3 0 1 1 4.500 2.600c-1 .6-1.500 1.100-1.500 2.200M12 17.500v.1M12 3.500a8.500 8.500 0 1 1 0 17 8.500 8.500 0 0 1 0-17z', test: (s) => s.quizzes >= 1 },
+  { name: 'Bullseye', todo: 'Get every answer right', d: 'M12 3.500a8.500 8.500 0 1 1 0 17 8.500 8.500 0 0 1 0-17zM12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM12 11.900v.2', test: (s) => s.perfect },
+  { name: 'Warm', todo: 'Study 3 days in a row', d: FLAME, test: (s) => s.streak >= 3 },
+  { name: 'On fire', todo: 'Study 7 days in a row', d: FLAME, test: (s) => s.streak >= 7 },
+  { name: 'Ten hours', todo: 'Study for 10 hours', d: 'M12 3.500a8.500 8.500 0 1 1 0 17 8.500 8.500 0 0 1 0-17zM12 7.500V12l3 2', test: (s) => s.totalSec >= 36000 },
+  { name: 'Finisher', todo: 'Finish a whole course', d: 'M7.500 4h9v5a4.500 4.500 0 0 1-9 0zM7.500 5.500H4.500c0 3 1 4.500 3.300 4.700M16.500 5.500h3c0 3-1 4.500-3.300 4.700M12 13.500V17M8.500 20h7M10 20c0-2 .7-3 2-3s2 1 2 3', test: (s) => s.courseDone },
+]
+
+/** the ring that fills while you study today */
+function Goal({ min, goal }: { min: number; goal: number }) {
+  const C = 2 * Math.PI * 52, k = Math.min(1, min / goal)
   const [off, setOff] = useState(C)
-  useEffect(() => {
-    const t = setTimeout(() => setOff(C * (1 - Math.min(pct, 100) / 100)), 60)
-    return () => clearTimeout(t)
-  }, [pct, C])
+  useEffect(() => { const t = setTimeout(() => setOff(C * (1 - k)), 120); return () => clearTimeout(t) }, [C, k])
   return (
-    <div className={styles.ringBox}>
-      <div style={{ position: 'relative', width: 64, height: 64, margin: '0 auto' }}>
-        <svg width={64} height={64} viewBox="0 0 64 64" className={styles.ringSvg}>
-          <circle cx={32} cy={32} r={26} stroke="var(--pill-bg)" strokeWidth={7} fill="none" />
-          <circle cx={32} cy={32} r={26} stroke={color} strokeWidth={7} fill="none" strokeLinecap="round"
-            strokeDasharray={C} strokeDashoffset={off} transform="rotate(-90 32 32)" />
-        </svg>
-        <span className={styles.ringPct} style={{ color }}>{Math.round(pct)}%</span>
-      </div>
-      <p className={styles.ringLbl}>{label}</p>
+    <div className={styles.goal} role="img" aria-label={`${min} of ${goal} minutes today`}>
+      <svg viewBox="0 0 124 124" aria-hidden="true">
+        <defs><linearGradient id="goal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#8a5cff" /><stop offset="1" stopColor="#22d3ee" /></linearGradient></defs>
+        <circle cx="62" cy="62" r="52" className={styles.track} />
+        <circle cx="62" cy="62" r="52" stroke="url(#goal)" className={styles.fill} strokeDasharray={C} strokeDashoffset={off} transform="rotate(-90 62 62)" />
+      </svg>
+      <span><b>{min}</b>of {goal} min</span>
     </div>
   )
 }
 
-const BADGES = [
-  { emoji: '💡', name: 'First lesson', test: (s: any) => s.lessonsDone >= 1 },
-  { emoji: '📚', name: '5 lessons', test: (s: any) => s.lessonsDone >= 5 },
-  { emoji: '🧩', name: 'First quiz', test: (s: any) => s.quizzes >= 1 },
-  { emoji: '🎯', name: 'Perfect quiz', test: (s: any) => s.perfect },
-  { emoji: '🔥', name: '3-day streak', test: (s: any) => s.streak >= 3 },
-  { emoji: '🌋', name: '7-day streak', test: (s: any) => s.streak >= 7 },
-  { emoji: '⏰', name: '10 hours', test: (s: any) => s.totalSec >= 36000 },
-  { emoji: '🏆', name: 'Course done', test: (s: any) => s.courseDone },
-]
+function Week({ days }: { days: { label: string; min: number; isToday: boolean }[] }) {
+  const max = Math.max(30, ...days.map((d) => d.min))
+  return (
+    <div className={styles.week}>
+      {days.map((d, i) => (
+        <div key={i} data-today={d.isToday || undefined}>
+          <span className={styles.min}>{d.min || ''}</span>
+          <span className={styles.tube} title={`${d.min} minutes`}><i style={{ height: `${d.min ? Math.max(9, (d.min / max) * 100) : 0}%`, animationDelay: `${0.2 + i * 0.07}s` }} /></span>
+          <span>{d.label}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+const Flame = ({ on }: { on: boolean }) => <svg viewBox="0 0 24 24" className={on ? styles.flame : styles.cold} aria-hidden="true"><path d={FLAME} /><path d="M12 20c-2 0-3.200-1.400-3.200-3.100 0-1.700 1.600-2.500 3-5 1.900 1.700 3.400 3.200 3.400 5S14 20 12 20z" /></svg>
 
 export default function DashboardClient() {
   const router = useRouter()
@@ -81,18 +99,20 @@ export default function DashboardClient() {
   const [d, setD] = useState<any>(null)
   const [showReview, setShowReview] = useState(false)
   const [isGuest, setIsGuest] = useState(false)
-  const [recCourses, setRecCourses] = useState<any[]>([])
+  const [map, setMap] = useState<{ courses: MapCourse[]; lessons: MapLesson[]; done: Set<string> }>({ courses: [], lessons: [], done: none })
 
   useEffect(() => {
     const load = async () => {
       const { data: { user } } = await supabase.auth.getUser()
 
       if (!user) {
-        // GUEST MODE: no redirect — show the dashboard shell with
-        // recommended courses and locked progress sections instead.
+        // Guests see the same sky, with every star still waiting.
+        const [{ data: courses }, { data: lessons }] = await Promise.all([
+          supabase.from('courses').select('id, title'),
+          supabase.from('lessons').select('id, title, course_id, order_index'),
+        ])
+        setMap({ courses: courses || [], lessons: lessons || [], done: none })
         setIsGuest(true)
-        const { data: courses } = await supabase.from('courses').select('*').limit(4)
-        setRecCourses(courses || [])
         setLoading(false)
         return
       }
@@ -107,8 +127,8 @@ export default function DashboardClient() {
           supabase.from('courses').select('id, title'),
         ])
 
-      setProfile(profileData)
-      setRecCourses((courses || []).slice(0, 4))
+      // somebody who came with Google may not have typed a name here
+      setProfile({ ...profileData, name: profileData?.name || user.user_metadata?.full_name || user.user_metadata?.name })
 
       const L = logs || [], P = prog || [], A = attempts || [], LS = lessons || [], CS = courses || []
       const dayKey = (x: string | Date) => { const dt = new Date(x); return `${dt.getFullYear()}-${dt.getMonth()}-${dt.getDate()}` }
@@ -161,6 +181,8 @@ export default function DashboardClient() {
         .slice(0, 3)
       const courseDone = rings.some((r) => r.total > 0 && r.done >= r.total)
 
+      setMap({ courses: CS, lessons: LS, done: new Set(P.map((p) => p.lesson_id)) })
+
       // continue card
       const lastLog = L.find((r) => r.lesson_id)
       let cont: any = null
@@ -180,215 +202,128 @@ export default function DashboardClient() {
     load()
   }, [router])
 
-  const totalMin = useCountUp(d ? Math.round(d.totalSec / 60) : 0)
   const lessonsUp = useCountUp(d?.lessonsDone || 0)
   const quizzesUp = useCountUp(d?.quizzes || 0)
   const avgUp = useCountUp(d?.avgPct || 0)
+  const total = map.lessons.length
 
-  if (loading) {
-    return <div className={styles.wrap}><p style={{ fontSize: 13, opacity: 0.6 }}>Loading your cockpit…</p></div>
+  if (loading || (!isGuest && !d)) {
+    return <div className={`${ui.wrap} ${styles.wrap}`}><p className={styles.wait} role="status">Lighting your stars…</p></div>
   }
 
   if (isGuest) {
     return (
-      <div className={styles.wrap}>
-        <div className={`${styles.headRow} ${styles.enter}`}>
+      <div className={`${ui.wrap} ${styles.wrap}`}>
+        <section className={styles.welcome}>
           <div>
-            <h1 className={styles.hello}>Welcome to Amusing Study Hall! 👋</h1>
-            <p className={styles.helloSub}>Browse courses below, or log in to unlock your progress, streaks and badges.</p>
+            <h1 className={ui.title}>{total ? `${total} stars are waiting for you` : 'Your sky is waiting for you'}</h1>
+            <p className={ui.lead}>Every star below is a lesson. Open any of them now, no account needed. Log in, and each one you finish turns gold and stays gold.</p>
+            <Link href="/courses" className={styles.button}>Browse the courses</Link>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <Link href="/courses" className={styles.resumeBtn} style={{ padding: '8px 16px' }}>Browse courses</Link>
-            <Link href="/login" className={styles.resumeBtn} style={{ padding: '8px 16px' }}>Log in</Link>
+          <div className={`${ui.glass} ${styles.join}`}>
+            <h2>Keep your progress</h2>
+            <GoogleButton />
+            <div className={styles.two}><Link href="/login">Log in</Link><Link href="/signup">Create account</Link></div>
           </div>
-        </div>
+        </section>
 
-        <div className={`${styles.card} ${styles.enter}`} style={{ marginTop: 14 }}>
-          <p className={styles.cardTag}>Recommended courses</p>
-          {recCourses.length > 0 ? (
-            <RecommendedCourses courses={recCourses} />
-          ) : (
-            <p style={{ fontSize: 13, opacity: 0.6, margin: 0 }}>Courses are loading — check back in a moment.</p>
-          )}
-        </div>
+        <section className={styles.section}><h2>Pick a star</h2><StarMap courses={map.courses} lessons={map.lessons} done={map.done} guest /></section>
 
-        <div
-          className={`${styles.card} ${styles.enter}`}
-          style={{ marginTop: 14, textAlign: 'center', filter: 'blur(2.5px)', opacity: 0.6, pointerEvents: 'none', userSelect: 'none' }}
-        >
-          <p className={styles.cardTag}>Your progress</p>
-          <div className={styles.rings}>
-            <Ring pct={0} color={RING_COLORS[0]} label="Course" />
-            <Ring pct={0} color={RING_COLORS[1]} label="Course" />
-            <Ring pct={0} color={RING_COLORS[2]} label="Course" />
+        <section className={styles.section}>
+          <h2>What you get when you log in</h2>
+          <p className={styles.sample}>These three are examples, not your numbers.</p>
+          <div className={styles.three}>
+            <div className={`${ui.glass} ${styles.card}`}><h3>A goal for today</h3><Goal min={18} goal={DAILY_GOAL_MIN} /></div>
+            <div className={`${ui.glass} ${styles.card}`}><h3>Your week</h3><Week days={['Th', 'Fr', 'Sa', 'Su', 'Mo', 'Tu', 'We'].map((label, i) => ({ label, min: [12, 25, 0, 34, 28, 41, 18][i], isToday: i === 6 }))} /></div>
+            <div className={`${ui.glass} ${styles.card}`}><h3>Topics to fix</h3><p>Wrong quiz answers are remembered, and you get a short quiz made only from them.</p><div className={styles.chips}><span>Pointers</span><span>Recursion</span><span>Joins</span></div></div>
           </div>
-        </div>
-        <div style={{ textAlign: 'center', marginTop: -10 }}>
-          <Link
-            href="/login"
-            style={{ fontSize: 13, fontWeight: 700, color: 'var(--accent)', textDecoration: 'none' }}
-          >
-            🔒 Log in to see your full progress →
-          </Link>
-        </div>
+        </section>
       </div>
     )
   }
 
-  if (!d) {
-    return <div className={styles.wrap}><p style={{ fontSize: 13, opacity: 0.6 }}>Loading your cockpit…</p></div>
-  }
-
   const hour = new Date().getHours()
-  const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+  const greet = hour < 5 ? 'Still awake' : hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening'
+  const first = String(profile?.name || '').trim().split(/\s+/)[0]
   const todayMin = Math.round(d.todaySec / 60)
-  const todayPct = Math.min((todayMin / DAILY_GOAL_MIN) * 100, 100)
-  const CT = 2 * Math.PI * 18
-  const maxWeek = Math.max(...d.week.map((w: any) => w.min), 1)
-  const delay = (i: number) => ({ animationDelay: `${i * 90}ms` } as React.CSSProperties)
+  const left = DAILY_GOAL_MIN - todayMin
 
   return (
-    <div className={styles.wrap}>
-      {/* header */}
-      <div className={`${styles.headRow} ${styles.enter}`} style={delay(0)}>
+    <div className={`${ui.wrap} ${styles.wrap}`}>
+      <header className={styles.hello}>
         <div>
-          <h1 className={styles.hello}>{greet}, {profile?.name || 'student'}!</h1>
-          <p className={styles.helloSub}>
-            {todayMin > 0 ? `You studied ${todayMin} min today — goal ${DAILY_GOAL_MIN} min` : `Daily goal: ${DAILY_GOAL_MIN} min. The first minute is the hardest!`}
-          </p>
+          <h1 className={ui.title}>{greet}{first ? `, ${first}` : ''}</h1>
+          <p className={ui.lead}>{left <= 0 ? `Goal reached: ${todayMin} minutes today. Anything more is a bonus.` : todayMin > 0 ? `${todayMin} minutes done. ${left} more and today counts.` : 'One small lesson is enough to start the day.'}</p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <Link href="/courses" className={styles.streakChip} style={{ textDecoration: 'none' }}>
-            📚 Courses
-          </Link>
-          <div className={styles.streakChip}>
-            <span className={styles.flame}>🔥</span>
-            {d.streak > 0 ? `${d.streak}-day streak` : 'Start a streak today'}
-          </div>
-          <div style={{ position: 'relative', width: 46, height: 46 }} title={`Today: ${todayMin}/${DAILY_GOAL_MIN} min`}>
-            <svg width={46} height={46} viewBox="0 0 46 46" className={styles.ringSvg}>
-              <circle cx={23} cy={23} r={18} stroke="var(--pill-bg)" strokeWidth={6} fill="none" />
-              <circle cx={23} cy={23} r={18} stroke="var(--accent-2, #22d3ee)" strokeWidth={6} fill="none" strokeLinecap="round"
-                strokeDasharray={CT} strokeDashoffset={CT * (1 - todayPct / 100)} transform="rotate(-90 23 23)" />
-            </svg>
-            <span className={styles.ringPct} style={{ color: 'var(--accent-2, #22d3ee)', fontSize: 10 }}>{Math.round(todayPct)}%</span>
-          </div>
-        </div>
-      </div>
+        <div className={`${ui.glass} ${styles.streak}`}><Flame on={d.streak > 0} /><span><b>{d.streak}</b>{d.streak === 1 ? 'day in a row' : 'days in a row'}</span></div>
+      </header>
 
-      {/* continue + weekly */}
-      <div className={styles.grid}>
-        <div className={`${styles.card} ${styles.enter}`} style={{ flex: 1.4, minWidth: 260, ...delay(1) }}>
-          <span className="shine-overlay" aria-hidden="true" />
-          <p className={styles.cardTag}>Continue where you left off</p>
+      <div className={styles.top}>
+        <section className={`${ui.glass} ${styles.card} ${styles.go}`}>
           {d.cont ? (
             <>
-              <p style={{ fontSize: 16, fontWeight: 800, margin: '0 0 3px' }}>{d.cont.title}</p>
-              <p style={{ fontSize: 12, color: 'var(--foreground-muted)', margin: 0 }}>
-                {d.cont.course}{d.cont.total ? ` · lesson ${d.cont.idx} of ${d.cont.total}` : ''}
-              </p>
-              <div className={styles.pbar}><div className={styles.pfill} style={{ width: `${d.cont.pct}%` }} /></div>
-              <Link href={`/lessons/${d.cont.lessonId}`} className={styles.resumeBtn}>Resume lesson →</Link>
+              <div>
+                <h2>{d.cont.title}</h2>
+                <p>{d.cont.course}{d.cont.total ? `, lesson ${d.cont.idx} of ${d.cont.total}` : ''}</p>
+                <div className={styles.bar} role="img" aria-label={`${d.cont.pct} percent of the course finished`}><i style={{ width: `${d.cont.pct}%` }} /></div>
+                <Link href={`/lessons/${d.cont.lessonId}`} className={styles.button}>Continue this lesson</Link>
+              </div>
+              <CourseEmblem kind={emblemFor(d.cont.course)} className={styles.emblem} />
             </>
           ) : (
             <>
-              <p style={{ fontSize: 15, fontWeight: 800, margin: '0 0 10px' }}>Your journey starts here 🚀</p>
-              <Link href="/courses" className={styles.resumeBtn}>Pick a course →</Link>
+              <div><h2>Light your first star</h2><p>Pick any course. The first lesson takes a few minutes.</p><Link href="/courses" className={styles.button}>Pick a course</Link></div>
+              <CourseEmblem kind="code" className={styles.emblem} />
             </>
           )}
-        </div>
-
-        <div className={`${styles.card} ${styles.enter}`} style={{ flex: 1, minWidth: 230, ...delay(2) }}>
-          <p className={styles.cardTag} style={{ color: 'var(--foreground-muted)' }}>This week</p>
-          <div className={styles.bars}>
-            {d.week.map((w: any, i: number) => (
-              <div key={i} className={styles.barCol}>
-                <div
-                  className={w.isToday ? styles.barToday : styles.bar}
-                  style={{ height: Math.max((w.min / maxWeek) * 64, w.min > 0 ? 8 : 3), animationDelay: `${0.3 + i * 0.08}s` }}
-                  title={`${w.min} min`}
-                />
-                <p className={styles.barLbl} style={w.isToday ? { color: 'var(--accent-2)', fontWeight: 800 } : undefined}>{w.label}</p>
-              </div>
-            ))}
-          </div>
-        </div>
+        </section>
+        <section className={`${ui.glass} ${styles.card}`}><h2>Today</h2><Goal min={todayMin} goal={DAILY_GOAL_MIN} /></section>
+        <section className={`${ui.glass} ${styles.card}`}><h2>This week, in minutes</h2><Week days={d.week} /></section>
       </div>
 
-      {/* count-up stats */}
-      <div className={styles.grid}>
-        {[
-          { v: fmtTime(totalMin * 60), l: 'total study time', c: 'var(--gold, #fbbf24)' },
-          { v: String(lessonsUp), l: 'lessons completed', c: 'var(--accent-2, #22d3ee)' },
-          { v: String(quizzesUp), l: 'quizzes taken', c: 'var(--accent)' },
-          { v: `${avgUp}%`, l: 'avg quiz score', c: '#4FC3A1' },
-        ].map((s, i) => (
-          <div key={s.l} className={`${styles.card} ${styles.enter}`} style={{ flex: 1, minWidth: 130, ...delay(3 + i) }}>
-            <p className={styles.statVal} style={{ color: s.c }}>{s.v}</p>
-            <p className={styles.statLbl}>{s.l}</p>
-          </div>
-        ))}
-      </div>
+      <section className={styles.section}>
+        <h2>Your sky</h2>
+        <p className={styles.sample}>{d.lessonsDone ? `${d.lessonsDone} of ${total} stars are gold.` : `${total} stars, all waiting for you.`}</p>
+        <StarMap courses={map.courses} lessons={map.lessons} done={map.done} />
+      </section>
 
-      {/* rings + weak topics */}
-      <div className={styles.grid}>
-        <div className={`${styles.card} ${styles.enter}`} style={{ flex: 1.2, minWidth: 260, ...delay(7) }}>
-          <p className={styles.cardTag} style={{ color: 'var(--foreground-muted)' }}>Course progress</p>
-          {d.rings.length > 0 ? (
-            <div className={styles.rings}>
-              {d.rings.map((r: any, i: number) => <Ring key={r.label} pct={r.pct} color={RING_COLORS[i % 3]} label={r.label} />)}
-            </div>
-          ) : (
-            <p style={{ fontSize: 13, opacity: 0.6, margin: 0 }}>Complete your first lesson and rings appear here.</p>
-          )}
-        </div>
-
-        <div className={`${styles.card} ${styles.fixCard} ${styles.enter}`} style={{ flex: 1, minWidth: 240, ...delay(8) }}>
-          <p className={styles.cardTag} style={{ color: 'var(--gold, #fbbf24)' }}>🎯 Topics to fix</p>
+      <div className={styles.top}>
+        <section className={`${ui.glass} ${styles.card} ${styles.fix}`}>
+          <h2>Topics to fix</h2>
           {d.weakTopics.length > 0 ? (
             <>
-              <p style={{ fontSize: 12, color: 'var(--foreground-muted)', margin: '0 0 10px' }}>From your wrong quiz answers:</p>
-              <div className={styles.chipRow}>
-                {d.weakTopics.map((t: string) => <span key={t} className={styles.topicChip}>{t}</span>)}
-              </div>
-              <button className={styles.fixBtn} onClick={() => setShowReview(true)}>Start review quiz</button>
+              <p>From your wrong quiz answers. A short quiz made only from these:</p>
+              <div className={styles.chips}>{d.weakTopics.map((t: string) => <span key={t}>{t}</span>)}</div>
+              <button type="button" className={styles.button} onClick={() => setShowReview(true)}>Start the review quiz</button>
             </>
-          ) : (
-            <p style={{ fontSize: 13, opacity: 0.7, margin: 0 }}>No weak topics yet — take some quizzes and I&apos;ll track what to review. 💪</p>
-          )}
-        </div>
+          ) : <><p>Nothing here yet. Take a quiz, and the topics you miss will wait here for a second try.</p><Link href="/question-bank" className={styles.button}>Take a quiz</Link></>}
+        </section>
+        <section className={`${ui.glass} ${styles.card} ${styles.wide}`}>
+          <h2>All together</h2>
+          <dl className={styles.stats}>
+            <div><dt>studied</dt><dd>{fmtTime(d.totalSec)}</dd></div>
+            <div><dt>{d.lessonsDone === 1 ? 'lesson finished' : 'lessons finished'}</dt><dd>{lessonsUp}</dd></div>
+            <div><dt>{d.quizzes === 1 ? 'quiz taken' : 'quizzes taken'}</dt><dd>{quizzesUp}</dd></div>
+            <div><dt>average score</dt><dd>{d.quizzes ? `${avgUp}%` : 'none yet'}</dd></div>
+          </dl>
+        </section>
       </div>
-
       {showReview && <ReviewQuiz tags={d.weakTopics} onClose={() => setShowReview(false)} />}
 
-      {/* recommended courses */}
-      <div className={`${styles.card} ${styles.enter}`} style={{ marginTop: 14 }}>
-        <p className={styles.cardTag} style={{ color: 'var(--foreground-muted)' }}>Recommended for you</p>
-        {recCourses.length > 0 ? (
-          <RecommendedCourses courses={recCourses} />
-        ) : (
-          <p style={{ fontSize: 13, opacity: 0.6, margin: 0 }}>
-            <Link href="/courses" style={{ color: 'var(--accent)' }}>Browse all courses →</Link>
-          </p>
-        )}
-      </div>
-
-      {/* badges */}
-      <div className={`${styles.card} ${styles.enter}`} style={{ marginTop: 14, ...delay(9) }}>
-        <p className={styles.cardTag} style={{ color: 'var(--foreground-muted)' }}>Badges</p>
-        <div className={styles.badgeRow}>
-          {BADGES.map((b, i) => {
-            const unlocked = b.test(d)
-            return (
-              <div key={b.name} className={`${styles.badge} ${unlocked ? '' : styles.badgeLocked}`} style={{ animationDelay: `${0.5 + i * 0.07}s` }}>
-                {unlocked && <span className="shine-overlay" aria-hidden="true" />}
-                {b.emoji}
-                <span className={styles.badgeTip}>{b.name}{unlocked ? ' ✓' : ' 🔒'}</span>
-              </div>
-            )
+      <section className={styles.section}>
+        <h2>Badges</h2>
+        <ul className={styles.badges}>
+          {BADGES.map((b) => {
+            const ok = b.test(d)
+            return <li key={b.name} data-ok={ok || undefined}><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d={b.d} /></svg></span><strong>{b.name}</strong><small>{ok ? 'You have it' : b.todo}</small></li>
           })}
-        </div>
-      </div>
+        </ul>
+      </section>
+
+      <section className={`${ui.glass} ${styles.wish}`}>
+        <div><h2>What should come next?</h2><p>A lesson, a tool, a fix. Write one sentence and it goes straight to the student who builds this site.</p></div>
+        <WishLink className={styles.button}>Make a wish</WishLink>
+      </section>
     </div>
   )
 }

@@ -1,15 +1,12 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import GlassPage from '@/components/ui/GlassPage'
 import Footer from '@/components/Footer'
 import Landing from '@/components/landing/Landing'
 
 // ONE homepage for everyone: the cinematic landing.
-// Logged-in students see a floating "Continue in your dashboard" pill;
-// their real home base is /dashboard (login already redirects there).
 
 export default function HomeClient({
   courses,
@@ -30,29 +27,6 @@ export default function HomeClient({
 
   return (
     <GlassPage calm={0}>
-
-      {user && (
-        <div style={{ position: 'sticky', top: 74, zIndex: 20, display: 'flex', justifyContent: 'center', padding: '10px 16px 0' }}>
-          <Link
-            href="/dashboard"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-              fontSize: 13,
-              fontWeight: 800,
-              padding: '10px 20px',
-              borderRadius: 999,
-              background: 'var(--accent-gradient)',
-              color: 'white',
-              textDecoration: 'none',
-              boxShadow: '0 8px 26px var(--glow-color)',
-            }}
-          >
-            Continue in your dashboard
-          </Link>
-        </div>
-      )}
 
       <Landing courses={courses} stats={stats} topics={topics} lessonCounts={lessonCounts} isLoggedIn={!!user} />
 
