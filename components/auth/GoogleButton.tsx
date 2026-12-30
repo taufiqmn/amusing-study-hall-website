@@ -1,5 +1,6 @@
 'use client'
 
+import Tx from '@/components/ui/Tx'
 import { useEffect, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import styles from './auth.module.css'
@@ -34,10 +35,10 @@ export default function GoogleButton() {
   return (
     <>
       <button type="button" className={styles.google} onClick={signIn} disabled={loading}>
-        {loading ? 'Opening Google…' : 'Continue with Google'}
+        <Tx>{loading ? 'Opening Google…' : 'Continue with Google'}</Tx>
       </button>
       {error && <p className={styles.error}>{error}</p>}
-      <p className={styles.or}>or use your email</p>
+      <p className={styles.or}><Tx>or use your email</Tx></p>
     </>
   )
 }

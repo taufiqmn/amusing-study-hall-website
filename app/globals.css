@@ -135,4 +135,6 @@ body {
 /* Text that lies straight on the star ribbons: a soft halo keeps the letters clear */
 .on-sky :is(p, li, h1, h2, h3), p.on-sky { text-shadow: 0 0 3px var(--halo), 0 0 6px var(--halo), 0 0 10px var(--halo), 0 0 16px var(--halo); }
 :root { --halo: #f3efff; }
+/* a pair of paragraphs, one per language (see lib/lang.ts) */
+html[data-lang='bn'] .only-en, html:not([data-lang='bn']) .only-bn { display: none; }
 [data-theme='dark'] { --halo: #0d0b22; }

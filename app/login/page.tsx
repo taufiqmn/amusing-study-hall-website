@@ -1,5 +1,6 @@
 'use client'
 
+import Tx from '@/components/ui/Tx'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -54,11 +55,11 @@ export default function LoginPage() {
       <GoogleButton />
       <form onSubmit={handleLogin} className={styles.form}>
         <div>
-          <label className={styles.label} htmlFor="email">Email</label>
+          <label className={styles.label} htmlFor="email"><Tx>Email</Tx></label>
           <input id="email" className={styles.input} placeholder="you@example.com" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
         </div>
         <div>
-          <label className={styles.label} htmlFor="password">Password</label>
+          <label className={styles.label} htmlFor="password"><Tx>Password</Tx></label>
           <div className={styles.pwRow}>
             <input id="password" className={styles.input} placeholder="Your password" type={showPw ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} required />
             <button type="button" className={styles.pwToggle} onClick={() => setShowPw(!showPw)} aria-label="Show password">{showPw ? '🙈' : '👁'}</button>
@@ -66,10 +67,10 @@ export default function LoginPage() {
         </div>
         {error && <p className={styles.error}>{error}</p>}
         <button type="submit" className={styles.submit} disabled={loading}>
-          {loading ? 'Logging in…' : 'Log in →'}
+          <Tx>{loading ? 'Logging in…' : 'Log in →'}</Tx>
         </button>
       </form>
-      <p className={styles.swap}>New here? <a href="/signup">Create a free account</a></p>
+      <p className={styles.swap}><Tx>New here?</Tx>{' '}<a href="/signup"><Tx>Create a free account</Tx></a></p>
     </AuthShell>
   )
 }

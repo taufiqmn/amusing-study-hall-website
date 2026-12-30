@@ -1,5 +1,7 @@
 'use client'
 
+import { setLang, useLang } from '@/lib/lang'
+import Tx from '@/components/ui/Tx'
 import React from 'react'
 
 // ============================================================
@@ -152,7 +154,7 @@ function Checkpoint({ q, options, correct, explain }: { q: string; options: any[
   const answered = picked !== null
   return (
     <div className={styles.check}>
-      <p className={styles.checkTag}>Quick check</p>
+      <p className={styles.checkTag}><Tx>Quick check</Tx></p>
       <p className={styles.checkQ}><Rich text={q} /></p>
       <div className={styles.checkOpts}>
         {options.map((o, i) => (
@@ -169,7 +171,7 @@ function Checkpoint({ q, options, correct, explain }: { q: string; options: any[
       </div>
       {answered && (
         <p className={styles.checkExplain}>
-          <b>{picked === correct ? 'Yes. ' : 'Not this time. '}</b>
+          <b><Tx>{picked === correct ? 'Yes. ' : 'Not this time. '}</Tx></b>
           <Rich text={explain} />
         </p>
       )}
@@ -416,7 +418,7 @@ function LongQuestions({ items }: { items: any[] }) {
   const [open, setOpen] = useState<number | null>(null)
   const diffColor: Record<string, string> = { easy: '#4FC3A1', medium: '#F3CB4B', hard: '#e25c5c' }
   if (!items || items.length === 0) {
-    return <p className={styles.p} style={{ textAlign: 'center', opacity: 0.6 }}>Long questions for this lesson are coming soon.</p>
+    return <p className={styles.p} style={{ textAlign: 'center', opacity: 0.6 }}><Tx>Long questions for this lesson are coming soon.</Tx></p>
   }
   return (
     <div>
@@ -503,7 +505,7 @@ function ChapterRail({ titles }: { titles: string[] }) {
 const TABS = [['notes', 'Notes'], ['quiz', 'Quiz'], ['long', 'Practice']] as const
 
 export default function StoryLesson({ data, lessonId }: { data: any; lessonId: string }) {
-  const [lang, setLang] = useState<'en' | 'bn'>('en')
+  const lang = useLang()
   const [tab, setTab] = useState<'notes' | 'quiz' | 'long'>('notes')
   const top = useRef<HTMLDivElement>(null)
   const chapters: any[] = data.chapters || []
@@ -514,7 +516,7 @@ export default function StoryLesson({ data, lessonId }: { data: any; lessonId: s
   const show = (t: typeof tab, scroll = false) => { setTab(t); if (scroll) top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
   const tabs = (scroll: boolean) => (
     <LiquidTabs label="Lesson sections" active={TABS.findIndex(([k]) => k === tab)}>
-      {TABS.map(([k, name]) => <button key={k} type="button" data-tab aria-pressed={tab === k} onClick={() => show(k, scroll)}>{name}</button>)}
+      {TABS.map(([k, name]) => <button key={k} type="button" data-tab aria-pressed={tab === k} onClick={() => show(k, scroll)}><Tx>{name}</Tx></button>)}
     </LiquidTabs>
   )
 
@@ -525,7 +527,7 @@ export default function StoryLesson({ data, lessonId }: { data: any; lessonId: s
         <div className={styles.hero}>
           <div className={styles.heroTop}>
             {data.hero?.eyebrow && <span className={styles.eyebrow}>{data.hero.eyebrow}</span>}
-            {hasBn && <button type="button" className={styles.langBtn} onClick={() => setLang((l) => (l === 'en' ? 'bn' : 'en'))}>{lang === 'en' ? 'বাংলায় পড়ো' : 'Read in English'}</button>}
+            {hasBn && <button type="button" className={styles.langBtn} onClick={() => setLang(lang === 'en' ? 'bn' : 'en')}>{lang === 'en' ? 'বাংলায় পড়ো' : 'Read in English'}</button>}
           </div>
           <h1 className={styles.title}>{lang === 'bn' && data.hero?.titleBn ? data.hero.titleBn : data.hero?.title}</h1>
           {data.hero?.sub && <p className={styles.sub}><Rich text={data.hero.sub} /></p>}

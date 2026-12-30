@@ -1,5 +1,8 @@
 'use client'
 
+import { Tl } from '@/components/ui/Tl'
+import Say from '@/components/interactive/ds/Say'
+import Tx from '@/components/ui/Tx'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import ToolGlyph from '@/components/tools/ToolGlyph'
@@ -58,25 +61,25 @@ export default function ToolsShowcase() {
 
   return (
     <section className={styles.wrap}>
-      <h2 className={display.className}>See the code move</h2>
-      <p>{TOOLS.length} free tools that open algorithms up like a toy. This one is running right now.</p>
+      <h2 className={display.className}><Tx>See the code move</Tx></h2>
+      <p><Tl en={`${TOOLS.length} free tools that open algorithms up like a toy. This one is running right now. Press “Try it yourself” to do it with your own mouse.`} bn={`${TOOLS.length}টা ফ্রি টুল, যা অ্যালগরিদমকে খেলনার মতো খুলে দেখায়। এটা এখনই চলছে। “নিজে করে দেখো” চাপলে মাউস দিয়ে নিজেই করতে পারবে।`} /></p>
       <div className={styles.show}>
         <div className={styles.names} role="group" aria-label="Choose a tool to watch">
           {DEMOS.map((d, i) => (
             <button key={d.slug} type="button" aria-pressed={i === pick} onClick={() => { live.current.chosen = true; setPick(i) }}>
-              <ToolGlyph slug={d.slug} /><span><strong>{d.name}</strong><span>{d.hook}</span></span>
+              <ToolGlyph slug={d.slug} /><span><strong>{d.name}</strong><span><Tx>{d.hook}</Tx></span></span>
             </button>
           ))}
         </div>
         <div className={styles.stage}>
           <div ref={host} className={styles.canvas} role="img" aria-label={`${demo.name}, playing by itself`} />
           {flat && <div className={styles.flat}><ToolGlyph slug={demo.slug} /></div>}
-          <div className={styles.foot}><p>{say || demo.hook}</p><Link href={`/tools?tool=${demo.slug}`}>Try it yourself</Link></div>
+          <div className={styles.foot}><p>{say ? <Say>{say}</Say> : <Tx>{demo.hook}</Tx>}</p><Link href={`/tools?tool=${demo.slug}&try=1`}><Tx>Try it yourself</Tx></Link></div>
         </div>
       </div>
       <div className={styles.strip}>
         {list.map((t) => <Link key={t.slug} href={`/tools?tool=${t.slug}`}><ToolGlyph slug={t.slug} />{t.title}</Link>)}
-        <Link href="/tools" className={styles.all}>All {TOOLS.length} tools</Link>
+        <Link href="/tools" className={styles.all}><Tl en={`All ${TOOLS.length} tools`} bn={`সব ${TOOLS.length}টা টুল`} /></Link>
       </div>
     </section>
   )

@@ -1,5 +1,7 @@
 'use client'
 
+import Say from '@/components/interactive/ds/Say'
+import Tx from '@/components/ui/Tx'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTheme } from '@/lib/theme-context'
 import type { ThemeName } from './GlassScene'
@@ -94,20 +96,20 @@ export default function StepLab<F extends Step>({ frames, start = 'wait', make, 
           <div className={`${lab.stage} ${flat ? lab.stageFlat : ''}`}>
             <div ref={host} className={lab.canvas} />
             {flat && <p className={lab.flatNote}>This device can&apos;t show the 3D view. The text and the boxes below show every step.</p>}
-            {!flat && <button type="button" className={lab.view} onClick={() => scene.current?.resetView()}>Reset view</button>}
+            {!flat && <button type="button" className={lab.view} onClick={() => scene.current?.resetView()}><Tx>Reset view</Tx></button>}
             {corner && <p className={look.count}>{corner(frame)}</p>}
           </div>
           <div className={`${lab.dock} ${look.dock}`}>
             {dock ?? (<>
-              <button type="button" className={lab.glassBtn} disabled={at === 0} onClick={() => { stop(); void goTo(live.current.at - 1, 380) }}>Back</button>
-              <button type="button" className={lab.primary} disabled={last === 0} onClick={() => (playing ? stop() : void play())}>{playing ? 'Pause' : at >= last && last > 0 ? 'Play again' : 'Play'}</button>
-              <button type="button" className={lab.glassBtn} disabled={at >= last} onClick={() => { stop(); void goTo(live.current.at + 1, 460) }}>Next</button>
+              <button type="button" className={lab.glassBtn} disabled={at === 0} onClick={() => { stop(); void goTo(live.current.at - 1, 380) }}><Tx>Back</Tx></button>
+              <button type="button" className={lab.primary} disabled={last === 0} onClick={() => (playing ? stop() : void play())}><Tx>{playing ? 'Pause' : at >= last && last > 0 ? 'Play again' : 'Play'}</Tx></button>
+              <button type="button" className={lab.glassBtn} disabled={at >= last} onClick={() => { stop(); void goTo(live.current.at + 1, 460) }}><Tx>Next</Tx></button>
             </>)}
           </div>
         </div>
         {code(frame)}
       </div>
-      <div className={`${lab.msg} ${frame.kind === 'good' ? lab.msgGood : frame.kind === 'bad' ? lab.msgBad : ''}`}><p role="status" aria-live={playing ? 'off' : 'polite'}>{frame.say}</p></div>
+      <div className={`${lab.msg} ${frame.kind === 'good' ? lab.msgGood : frame.kind === 'bad' ? lab.msgBad : ''}`}><p role="status" aria-live={playing ? 'off' : 'polite'}><Say bn={frame.bn}>{frame.say}</Say></p></div>
       {!dock && last > 0 && (
         <label className={look.time}>
           <span>Step {Math.max(0, at)} of {last}</span>

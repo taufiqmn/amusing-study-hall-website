@@ -1,5 +1,7 @@
 'use client'
 
+import Say from '@/components/interactive/ds/Say'
+import Tx from '@/components/ui/Tx'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useTheme } from '@/lib/theme-context'
@@ -97,18 +99,18 @@ export default function SortPlayground({ algo: given, nums: start = DEFAULT_NUMS
           {ALGOS.map((a) => <button key={a.id} type="button" data-tab aria-pressed={a.id === algo} onClick={() => a.id !== algo && change(a.id, nums)}>{a.label}</button>)}
         </LiquidTabs>
       </div>
-      <div className={styles.idea}><p>{info.idea}</p><p lang="bn">{info.bn}</p></div>
+      <div className={styles.idea}><p className="only-en">{info.idea}</p><p className="only-bn" lang="bn">{info.bn}</p></div>
 
       <div className={lab.bar}>
         <form className={styles.own} onSubmit={(e) => { e.preventDefault(); applyTyped() }}>
-          <label htmlFor="sort-nums">Numbers</label>
+          <label htmlFor="sort-nums"><Tx>Numbers</Tx></label>
           <input id="sort-nums" value={typed} inputMode="text" autoComplete="off" onChange={(e) => { setTyped(e.target.value); setWrong('') }} aria-invalid={!!wrong} />
-          <button type="submit">Use these</button>
+          <button type="submit"><Tx>Use these</Tx></button>
         </form>
         <div className={styles.quick}>
-          <button type="button" onClick={() => change(algo, random(nums.length))}>Shuffle</button>
-          <button type="button" onClick={() => { const s = [...nums].sort((a, b) => a - b); const m = Math.floor(s.length / 2); [s[m - 1], s[m]] = [s[m], s[m - 1]]; change(algo, s) }}>Almost sorted</button>
-          <button type="button" onClick={() => change(algo, [...nums].sort((a, b) => b - a))}>Backwards</button>
+          <button type="button" onClick={() => change(algo, random(nums.length))}><Tx>Shuffle</Tx></button>
+          <button type="button" onClick={() => { const s = [...nums].sort((a, b) => a - b); const m = Math.floor(s.length / 2); [s[m - 1], s[m]] = [s[m], s[m - 1]]; change(algo, s) }}><Tx>Almost sorted</Tx></button>
+          <button type="button" onClick={() => change(algo, [...nums].sort((a, b) => b - a))}><Tx>Backwards</Tx></button>
         </div>
         <Segment label="Speed" value={speed} options={SPEEDS} onChange={setSpeed} />
       </div>
@@ -119,26 +121,26 @@ export default function SortPlayground({ algo: given, nums: start = DEFAULT_NUMS
           <div className={`${lab.stage} ${flat ? lab.stageFlat : ''}`}>
             <div ref={host} className={lab.canvas} />
             {flat && <p className={lab.flatNote}>This device can&apos;t show the 3D view. The boxes below show every step.</p>}
-            {!flat && <button type="button" className={lab.view} onClick={() => scene.current?.resetView()}>Reset view</button>}
+            {!flat && <button type="button" className={lab.view} onClick={() => scene.current?.resetView()}><Tx>Reset view</Tx></button>}
             <p className={styles.count}><b>{frame.cmp}</b> compared <b>{frame.mov}</b> {algo === 'insertion' || algo === 'merge' ? 'moved' : 'swapped'}</p>
           </div>
           <div className={`${lab.dock} ${styles.dock}`}>
-            <button type="button" className={lab.glassBtn} disabled={at === 0} onClick={() => { stop(); void goTo(live.current.at - 1, 380) }}>Back</button>
-            <button type="button" className={lab.primary} onClick={() => void play()}>{playing ? 'Pause' : at >= last ? 'Play again' : 'Play'}</button>
-            <button type="button" className={lab.glassBtn} disabled={at >= last} onClick={() => { stop(); void goTo(live.current.at + 1, 460) }}>Next</button>
+            <button type="button" className={lab.glassBtn} disabled={at === 0} onClick={() => { stop(); void goTo(live.current.at - 1, 380) }}><Tx>Back</Tx></button>
+            <button type="button" className={lab.primary} onClick={() => void play()}><Tx>{playing ? 'Pause' : at >= last ? 'Play again' : 'Play'}</Tx></button>
+            <button type="button" className={lab.glassBtn} disabled={at >= last} onClick={() => { stop(); void goTo(live.current.at + 1, 460) }}><Tx>Next</Tx></button>
           </div>
         </div>
         <CodePanel topic={algo} size={nums.length} nums={nums} active={frame.tags} note={frame.note} />
       </div>
 
-      <div className={`${lab.msg} ${frame.kind === 'good' ? lab.msgGood : ''}`}><p role="status" aria-live={playing ? 'off' : 'polite'}>{frame.say}</p></div>
+      <div className={`${lab.msg} ${frame.kind === 'good' ? lab.msgGood : ''}`}><p role="status" aria-live={playing ? 'off' : 'polite'}><Say>{frame.say}</Say></p></div>
       <label className={styles.time}>
         <span>Step {at} of {last}</span>
         <input type="range" min={0} max={last} value={at} style={{ ['--p' as string]: `${(at / last) * 100}%` }} onChange={(e) => { stop(); void goTo(Number(e.target.value), 220) }} aria-label="Step" />
       </label>
 
       <div className={lab.memory}>
-        <p className={lab.memTitle}>What the array looks like in memory</p>
+        <p className={lab.memTitle}><Tx>What the array looks like in memory</Tx></p>
         <div className={lab.memRow}>
           {frame.array.map((v, i) => (
             <div key={i} className={lab.cellWrap}>
@@ -151,7 +153,7 @@ export default function SortPlayground({ algo: given, nums: start = DEFAULT_NUMS
       </div>
 
       <section className={styles.race}>
-        <h2>The same numbers, all five ways</h2>
+        <h2><Tx>The same numbers, all five ways</Tx></h2>
         <div className={styles.rows}>
           {race.map((r) => (
             <button key={r.id} type="button" aria-pressed={r.id === algo} onClick={() => r.id !== algo && change(r.id, nums)}>
@@ -162,7 +164,7 @@ export default function SortPlayground({ algo: given, nums: start = DEFAULT_NUMS
             </button>
           ))}
         </div>
-        <p>With a handful of numbers they are close. With 1,000 numbers, n² means about a million steps and n log n about ten thousand.</p>
+        <p><Tx>With a handful of numbers they are close. With 1,000 numbers, n² means about a million steps and n log n about ten thousand.</Tx></p>
       </section>
     </div>
   )

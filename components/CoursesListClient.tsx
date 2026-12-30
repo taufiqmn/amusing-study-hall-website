@@ -1,3 +1,5 @@
+import { Tl } from '@/components/ui/Tl'
+import Tx from '@/components/ui/Tx'
 import Link from 'next/link'
 import Footer from '@/components/Footer'
 import ui from '@/components/ui/Glass.module.css'
@@ -25,8 +27,8 @@ export default function CoursesListClient({ courses, counts }: { courses: Course
     <div className={ui.wrap}>
       <div className={styles.top}>
         <div>
-          <h1 className={ui.title}>Pick a course and press Run</h1>
-          <p className={ui.lead}>Free lessons where the code really moves: step through programs, play with small animations, then test yourself.</p>
+          <h1 className={ui.title}><Tx>Pick a course and press Run</Tx></h1>
+          <p className={ui.lead}><Tx>Free lessons where the code really moves: step through programs, play with small animations, then test yourself.</Tx></p>
         </div>
         <CourseEmblem kind="code" className={styles.emblem} />
       </div>
@@ -42,14 +44,14 @@ export default function CoursesListClient({ courses, counts }: { courses: Course
               <strong>{c.title}</strong>
               <span className={styles.subject}>{c.subject || c.category}</span>
               <span className={styles.foot}>
-                <span>{n ? `${n} ${n === 1 ? 'lesson' : 'lessons'}` : 'Lessons coming soon'}</span>
-                <span className={styles.go}>{n ? 'Open course' : 'View course'}</span>
+                <span>{n ? <Tl en={`${n} ${n === 1 ? 'lesson' : 'lessons'}`} bn={`${n}টা লেসন`} /> : <Tx>Lessons coming soon</Tx>}</span>
+                <span className={styles.go}><Tx>{n ? 'Open course' : 'View course'}</Tx></span>
               </span>
             </Link>
           )
         })}
       </div>
-      {list.length === 0 && <p className={ui.lead}>Courses could not be loaded. Refresh the page to try again.</p>}
+      {list.length === 0 && <p className={ui.lead}><Tx>Courses could not be loaded. Refresh the page to try again.</Tx></p>}
       <Footer />
     </div>
   )

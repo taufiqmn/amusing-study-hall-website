@@ -15,6 +15,8 @@ const ART: Record<string, ReactNode> = {
   sorting: <>{[10, 17, 24, 33].map((h, i) => <g key={h}>{bar(6 + i * 10, 41 - h, 7, h, [v, c, v, g][i])}</g>)}</>,
   search: <>{bar(4, 12, 40, 7, l, 3.5)}{bar(18, 12, 12, 7, g, 3.5)}{ln('M24 24v5')}{bar(14, 32, 20, 7, v, 3.5)}</>,
   hanoi: <>{ln('M24 8v30M6 40h36')}{bar(17, 17, 14, 6, g)}{bar(13, 25, 22, 6, c)}{bar(9, 33, 30, 6, v)}</>,
+  'n-queens': <>{[0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((k) => (r + k) % 2 ? <g key={`${r}${k}`}>{bar(6 + k * 9, 6 + r * 9, 9, 9, v, 1)}</g> : null))}{bar(6, 6, 36, 36, 'color-mix(in srgb, var(--foreground) 10%, transparent)')}{dot(19.5, 10.5, 4, g)}{dot(37.5, 19.5, 4, g)}{dot(10.5, 28.5, 4, g)}{dot(28.5, 37.5, 4, g)}</>,
+  huffman: <>{ln('M24 12L13 25M24 12l11 13M35 25l-7 13M35 25l7 13')}{dot(24, 11, 5, c)}{dot(13, 26, 5, v)}{dot(35, 25, 5, c)}{dot(28, 39, 5, v)}{dot(41, 39, 5, g)}</>,
   'infix-postfix': <>{dot(8, 15, 5, v)}{ln('M17 15h6M20 12v6', g)}{dot(32, 15, 5, c)}{ln('M24 22v5')}{dot(8, 35, 5, v)}{dot(21, 35, 5, c)}{ln('M31 35h6M34 32v6', g)}</>,
   'postfix-machine': <>{ln('M12 10v30h24V10')}{bar(16, 31, 16, 6, v)}{bar(16, 23, 16, 6, c)}{bar(16, 9, 16, 6, g)}</>,
   'big-o': <>{ln('M7 7v34h34')}{ln('M10 38c14-2 20-8 24-28', v)}{ln('M10 38l28-12', c)}{ln('M10 36c8-5 18-6 28-6', g)}</>,

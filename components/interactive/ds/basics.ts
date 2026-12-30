@@ -4,18 +4,19 @@
 // pointer version for C and C++, because exams ask for it.
 
 import type { Lang, Style } from './snippets'
+import { HUFFMAN, QUEENS } from './extra'
 
-export type Basic = 'array' | 'list' | 'hanoi' | 'linear' | 'binary'
+export type Basic = 'array' | 'list' | 'hanoi' | 'linear' | 'binary' | 'queens' | 'huffman'
 export const BASICS: { id: Basic; label: string }[] = [
   { id: 'array', label: 'Array' }, { id: 'list', label: 'Linked list' }, { id: 'hanoi', label: 'Tower of Hanoi' },
-  { id: 'linear', label: 'Linear search' }, { id: 'binary', label: 'Binary search' },
+  { id: 'linear', label: 'Linear search' }, { id: 'binary', label: 'Binary search' }, { id: 'queens', label: 'N-Queens' }, { id: 'huffman', label: 'Huffman tree' },
 ]
 export const isBasic = (t: string): t is Basic => BASICS.some((b) => b.id === t)
 export const ARRAY_NUMS = [10, 20, 30, 40, 50]
 export const SORTED_NUMS = [4, 11, 18, 25, 33, 47, 52, 68, 74, 90]
 
 type Kind = 'info' | 'good' | 'move' | 'bad'
-export type Step = { tags: string[]; say: string; note: string; kind: Kind }
+export type Step = { tags: string[]; say: string; bn?: string; note: string; kind: Kind }
 export type Tone = 'plain' | 'look' | 'gold' | 'done' | 'far' | 'bad'
 
 /* ================================ CODE ================================ */
@@ -630,7 +631,7 @@ print("Index:", binary_search({{SIZE}}))`,
 export function basicSource(t: Basic, style: Style, lang: Lang): string | null {
   if (t === 'array') return style === 'scratch' ? ARRAY[lang] : ARRAY_LIB[lang] ?? null
   if (t === 'list') return style === 'scratch' ? LIST[lang] : LIST_LIB[lang]
-  return { hanoi: HANOI, linear: LINEAR, binary: BINARY }[t][lang]
+  return { hanoi: HANOI, linear: LINEAR, binary: BINARY, queens: QUEENS, huffman: HUFFMAN }[t][lang]
 }
 /** what the second code button says; null = this topic has only one version */
 export const secondStyle = (t: Basic, lang: Lang): string | null =>

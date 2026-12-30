@@ -1,5 +1,6 @@
 'use client'
 
+import Tx from '@/components/ui/Tx'
 import { useEffect, useState, type KeyboardEvent } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Footer from '@/components/Footer'
@@ -25,7 +26,7 @@ const EXAMPLES: { id: Example; label: string }[] = [
 ]
 
 // size means something different in each example: places, disks, or the number to look for
-const fit = (ex: Example, n: number) => (ex === 'array' ? 8 : ex === 'linear' || ex === 'binary' ? (n > 8 || n === 4 ? n : 47) : ex === 'hanoi' ? Math.max(1, Math.min(6, n)) : Math.max(2, Math.min(8, n)))
+const fit = (ex: Example, n: number) => (ex === 'array' ? 8 : ex === 'linear' || ex === 'binary' ? (n > 8 || n === 4 ? n : 47) : ex === 'huffman' ? n : ex === 'queens' ? Math.max(4, Math.min(6, n)) : ex === 'hanoi' ? Math.max(1, Math.min(6, n)) : Math.max(2, Math.min(8, n)))
 const sample = (ex: Example, lang: RunLang, style: Style, n: number, nums?: number[]) => {
   const size = fit(ex, n)
   return ex === 'hello' ? HELLO[lang] : getProgram(ex, style, lang, size, nums) ?? getProgram(ex, 'scratch', lang, size, nums) ?? HELLO[lang]
@@ -86,40 +87,40 @@ export default function CompilerClient() {
 
   return (
     <div className={ui.wrap}>
-      <h1 className={ui.title}>Compiler</h1>
-      <p className={ui.lead}>Write a program and run it here. Start from an example or paste your own.</p>
+      <h1 className={ui.title}><Tx>Compiler</Tx></h1>
+      <p className={ui.lead}><Tx>Write a program and run it here. Start from an example or paste your own.</Tx></p>
 
       <div className={styles.bar}>
         <LiquidTabs label="Language" active={RUN_LANGS.findIndex((l) => l.id === lang)}>
           {RUN_LANGS.map((l) => <button key={l.id} type="button" data-tab aria-pressed={lang === l.id} onClick={() => l.id !== lang && load(example, l.id)}>{l.label}</button>)}
         </LiquidTabs>
         <label className={styles.example}>
-          Example
+          <Tx>Example</Tx>
           <select value={example} onChange={(e) => load(e.target.value as Example, lang)}>
             {EXAMPLES.map((e) => <option key={e.id} value={e.id}>{e.label}</option>)}
           </select>
         </label>
-        <button type="button" className={styles.run} onClick={run} disabled={running}>{running ? 'Running…' : 'Run'}</button>
+        <button type="button" className={styles.run} onClick={run} disabled={running}><Tx>{running ? 'Running…' : 'Run'}</Tx></button>
       </div>
 
       <div className={styles.split}>
         <textarea className={styles.editor} value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={onKey} spellCheck={false} autoCapitalize="off" autoCorrect="off" aria-label="Code editor. Tab indents, Shift+Tab leaves." />
         <div className={styles.side}>
           <section className={`${ui.glass} ${styles.panel}`}>
-            <label htmlFor="stdin">Input for the program</label>
+            <label htmlFor="stdin"><Tx>Input for the program</Tx></label>
             <textarea id="stdin" rows={3} value={stdin} onChange={(e) => setStdin(e.target.value)} spellCheck={false} placeholder="One value per line, only if your code reads input" />
           </section>
           <section className={`${ui.glass} ${styles.panel} ${styles.out} ${result && result.kind !== 'ok' ? styles.bad : ''}`} aria-live="polite">
             <h2>{result ? HEADLINE[result.kind] : 'Output'}</h2>
-            {running && <p>Sending your code to the compiler…</p>}
-            {!running && !result && <p>Press Run, or Ctrl + Enter, to see what your program prints.</p>}
+            {running && <p><Tx>Sending your code to the compiler…</Tx></p>}
+            {!running && !result && <p><Tx>Press Run, or Ctrl + Enter, to see what your program prints.</Tx></p>}
             {result?.stdout && <pre>{result.stdout}</pre>}
             {result?.errors && <pre className={styles.err}>{result.errors}</pre>}
-            {result && !result.stdout && !result.errors && <p>The program ran and printed nothing.</p>}
+            {result && !result.stdout && !result.errors && <p><Tx>The program ran and printed nothing.</Tx></p>}
           </section>
         </div>
       </div>
-      <p className={styles.fine}>Programs run on Wandbox, a free public service. Don&apos;t paste passwords or private code.</p>
+      <p className={styles.fine}><Tx>Programs run on Wandbox, a free public service. Don&apos;t paste passwords or private code.</Tx></p>
       <Footer />
     </div>
   )

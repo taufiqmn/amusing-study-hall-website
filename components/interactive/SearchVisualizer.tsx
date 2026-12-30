@@ -1,5 +1,6 @@
 'use client'
 
+import Tx from '@/components/ui/Tx'
 import { useMemo, useState } from 'react'
 import StepLab from './ds/StepLab'
 import CodePanel from './ds/CodePanel'
@@ -29,16 +30,16 @@ export default function SearchVisualizer({ kind: first = 'binary' }: { kind?: Ki
 
   return (
     <>
-      <p className={css.idea}>Linear search looks at every number from the left. Binary search needs sorted numbers, jumps to the middle, and throws half of them away each time.</p>
-      <p className={css.bn} lang="bn">Linear search বাম দিক থেকে একটা একটা করে দেখে। Binary search সাজানো লিস্টের মাঝখানে যায়, আর প্রতিবার অর্ধেক বাদ দিয়ে দেয়।</p>
+      <p className={`${css.idea} only-en`}>Linear search looks at every number from the left. Binary search needs sorted numbers, jumps to the middle, and throws half of them away each time.</p>
+      <p className={`${css.bn} only-bn`} lang="bn">Linear search বাম দিক থেকে একটা একটা করে দেখে। Binary search সাজানো লিস্টের মাঝখানে যায়, আর প্রতিবার অর্ধেক বাদ দিয়ে দেয়।</p>
       <StepLab<RowFrame>
         frames={both[kind]} start={started ? 'play' : 'wait'} make={make}
         controls={<>
           <Segment label="Method" value={kind} options={[{ id: 'binary', label: 'Binary' }, { id: 'linear', label: 'Linear' }]} onChange={(k) => { setKind(k); setStarted(true) }} />
           <form className={css.ops} onSubmit={(e) => { e.preventDefault(); submit() }}>
-            <label>Find<input value={typed} inputMode="numeric" aria-invalid={wrong} onChange={(e) => { setTyped(e.target.value); setWrong(false) }} /></label>
-            <button type="submit" className={css.main}>Search</button>
-            <button type="button" onClick={() => go(50)}>One that isn&apos;t there</button>
+            <label><Tx>Find</Tx><input value={typed} inputMode="numeric" aria-invalid={wrong} onChange={(e) => { setTyped(e.target.value); setWrong(false) }} /></label>
+            <button type="submit" className={css.main}><Tx>Search</Tx></button>
+            <button type="button" onClick={() => go(50)}><Tx>One that isn&apos;t there</Tx></button>
           </form>
           {wrong && <span role="alert" style={{ color: 'var(--bad)', fontWeight: 600 }}>Type a whole number from 0 to 99.</span>}
         </>}

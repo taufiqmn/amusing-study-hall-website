@@ -1,5 +1,6 @@
 'use client'
 
+import Tx from '@/components/ui/Tx'
 import { useState } from 'react'
 import { supabase } from '@/lib/supabase'
 
@@ -45,8 +46,8 @@ export default function ReviewQuiz({ tags, onClose }: { tags: string[]; onClose:
 
   const box: React.CSSProperties = { background: 'var(--read)', border: '1px solid var(--card-border)', borderRadius: 28, padding: 24, marginTop: 14, boxShadow: 'var(--glass-rim)' }
 
-  if (stage === 'loading') return <div style={box}><p style={{ fontSize: 16, opacity: 0.6, margin: 0 }}>Building your review paper…</p></div>
-  if (stage === 'empty') return <div style={box}><p style={{ fontSize: 16, margin: 0 }}>No questions found for these topics yet. <button onClick={onClose} style={{ color: 'var(--accent)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 }}>Close</button></p></div>
+  if (stage === 'loading') return <div style={box}><p style={{ fontSize: 16, opacity: 0.6, margin: 0 }}><Tx>Building your review paper…</Tx></p></div>
+  if (stage === 'empty') return <div style={box}><p style={{ fontSize: 16, margin: 0 }}><Tx>No questions found for these topics yet.</Tx>{' '}<button onClick={onClose} style={{ color: 'var(--accent)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 }}><Tx>Close</Tx></button></p></div>
 
   if (stage === 'done') {
     const score = results.filter((r) => r.correct).length
@@ -58,14 +59,14 @@ export default function ReviewQuiz({ tags, onClose }: { tags: string[]; onClose:
     })
     return (
       <div style={box}>
-        <p style={{ fontSize: 16, fontWeight: 800, margin: '0 0 4px' }}>Review complete</p>
+        <p style={{ fontSize: 16, fontWeight: 800, margin: '0 0 4px' }}><Tx>Review complete</Tx></p>
         <p style={{ fontSize: 26, fontWeight: 800, color: 'var(--accent)', margin: '0 0 12px' }}>{score}/{results.length}</p>
         {Object.entries(byTopic).map(([t, v]) => (
           <p key={t} style={{ fontSize: 16, margin: '0 0 6px' }}>
             <b>{t}</b>: {v.ok}/{v.total} {v.ok === v.total ? 'Fixed!' : 'Try this one again.'}
           </p>
         ))}
-        <button onClick={onClose} style={{ marginTop: 10, fontSize: 16, fontWeight: 800, padding: '13px 22px', borderRadius: 99, border: 'none', background: 'var(--accent)', color: 'white', cursor: 'pointer' }}>Done</button>
+        <button onClick={onClose} style={{ marginTop: 10, fontSize: 16, fontWeight: 800, padding: '13px 22px', borderRadius: 99, border: 'none', background: 'var(--accent)', color: 'white', cursor: 'pointer' }}><Tx>Done</Tx></button>
       </div>
     )
   }
@@ -93,7 +94,7 @@ export default function ReviewQuiz({ tags, onClose }: { tags: string[]; onClose:
       {feedback && (
         <>
           <p style={{ fontSize: 16, margin: '12px 0 12px', opacity: 0.85 }}>
-            <b>{feedback.correct ? 'Correct. ' : 'Not quite. '}</b>{feedback.explanation}
+            <b><Tx>{feedback.correct ? 'Correct. ' : 'Not quite. '}</Tx></b>{feedback.explanation}
           </p>
           <button onClick={next} style={{ fontSize: 16, fontWeight: 800, padding: '13px 22px', borderRadius: 99, border: 'none', background: 'var(--accent)', color: 'white', cursor: 'pointer' }}>
             {idx < questions!.length - 1 ? 'Next question' : 'See breakdown'}

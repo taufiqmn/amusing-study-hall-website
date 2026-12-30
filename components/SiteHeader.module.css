@@ -1,6 +1,6 @@
 .header {
   position: sticky; top: 12px; z-index: 40; display: flex; justify-content: space-between; align-items: center; gap: 10px;
-  max-width: 1280px; margin: 0 auto; padding: 12px 20px 0; pointer-events: none;
+  max-width: 1420px; margin: 0 auto; padding: 12px 20px 0; pointer-events: none;
 }
 .header > * { pointer-events: auto; }
 .brand { position: relative; display: flex; align-items: center; gap: 10px; padding: 7px 18px 7px 7px; border-radius: 99px; text-decoration: none; color: var(--foreground); }
@@ -10,14 +10,14 @@
 
 .nav a { display: inline-flex; align-items: center; gap: 7px; }
 .nav svg { width: 18px; height: 18px; flex: none; }
-@media (min-width: 761px) and (max-width: 1000px) { .nav svg { display: none; } }
+@media (min-width: 931px) and (max-width: 1190px) { .nav svg { display: none; } .nav a { padding: 10px 13px !important; } }
 /* each icon moves in its own way when you point at it or arrive */
 .nav a:hover svg, .nav a[aria-current] svg { animation: 0.7s cubic-bezier(0.3, 1.5, 0.5, 1); }
-.nav a:nth-of-type(1):hover svg, .nav a:nth-of-type(1)[aria-current] svg { animation-name: hop; }
+.nav a:is(:nth-of-type(1), :nth-of-type(3)):hover svg, .nav a:is(:nth-of-type(1), :nth-of-type(3))[aria-current] svg { animation-name: hop; }
 .nav a:nth-of-type(2):hover svg, .nav a:nth-of-type(2)[aria-current] svg { animation-name: leaf; }
-.nav a:nth-of-type(3):hover svg, .nav a:nth-of-type(3)[aria-current] svg { animation-name: wonder; }
-.nav a:nth-of-type(4):hover svg, .nav a:nth-of-type(4)[aria-current] svg { animation-name: spin; }
-.nav a:nth-of-type(5):hover svg, .nav a:nth-of-type(5)[aria-current] svg { animation-name: open; }
+.nav a:nth-of-type(4):hover svg, .nav a:nth-of-type(4)[aria-current] svg { animation-name: wonder; }
+.nav a:nth-of-type(5):hover svg, .nav a:nth-of-type(5)[aria-current] svg { animation-name: spin; }
+.nav a:nth-of-type(6):hover svg, .nav a:nth-of-type(6)[aria-current] svg { animation-name: open; }
 @keyframes hop { 35% { transform: translateY(-6px) scale(1.12); } 70% { transform: translateY(1px) scaleY(0.88); } }
 @keyframes leaf { 40% { transform: perspective(60px) rotateY(-62deg); } }
 @keyframes wonder { 25% { transform: rotate(-22deg); } 60% { transform: rotate(18deg) scale(1.15); } }
@@ -31,9 +31,9 @@
 .signup, .avatar { background: linear-gradient(180deg, #8a5cff, #6528d8); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), inset 0 -6px 12px -8px rgba(255, 255, 255, 0.6), 0 12px 26px -14px rgba(101, 40, 216, 0.9); }
 .avatar { width: 48px; height: 48px; padding: 0; display: grid; place-items: center; }
 
-@media (max-width: 900px) { .login { display: none; } }
-@media (max-width: 1120px) { .brandText { display: none; } .brand { padding: 6px; } }
-@media (max-width: 760px) {
+@media (max-width: 1090px) { .login { display: none; } }
+@media (max-width: 1440px) { .brandText { display: none; } .brand { padding: 6px; } }
+@media (max-width: 930px) {
   .header { padding: 8px 14px 0; top: 8px; }
   .brandText { display: block; }
   .brand { padding: 6px 16px 6px 6px; }

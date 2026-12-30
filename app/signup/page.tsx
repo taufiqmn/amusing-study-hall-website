@@ -1,5 +1,6 @@
 'use client'
 
+import Tx from '@/components/ui/Tx'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -60,24 +61,24 @@ export default function SignupPage() {
         <GoogleButton />
         <form onSubmit={handleSignup} className={styles.form}>
           <div>
-            <label className={styles.label} htmlFor="name">Your name</label>
+            <label className={styles.label} htmlFor="name"><Tx>Your name</Tx></label>
             <input id="name" className={styles.input} placeholder="e.g. Taufiq" value={name} onChange={(e) => setName(e.target.value)} required />
           </div>
           <div>
-            <label className={styles.label} htmlFor="level">Study level</label>
+            <label className={styles.label} htmlFor="level"><Tx>Study level</Tx></label>
             <select id="level" className={styles.select} value={level} onChange={(e) => setLevel(e.target.value)}>
-              <option>University</option>
+              <option><Tx>University</Tx></option>
               <option>HSC</option>
-              <option>Admission</option>
-              <option>Other</option>
+              <option><Tx>Admission</Tx></option>
+              <option><Tx>Other</Tx></option>
             </select>
           </div>
           <div>
-            <label className={styles.label} htmlFor="email">Email</label>
+            <label className={styles.label} htmlFor="email"><Tx>Email</Tx></label>
             <input id="email" className={styles.input} placeholder="you@example.com" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </div>
           <div>
-            <label className={styles.label} htmlFor="password">Password</label>
+            <label className={styles.label} htmlFor="password"><Tx>Password</Tx></label>
             <div className={styles.pwRow}>
               <input id="password" className={styles.input} placeholder="At least 6 characters" type={showPw ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} required />
               <button type="button" className={styles.pwToggle} onClick={() => setShowPw(!showPw)} aria-label="Show password">{showPw ? '🙈' : '👁'}</button>
@@ -90,7 +91,7 @@ export default function SignupPage() {
         </form>
         </>
       )}
-      <p className={styles.swap}>Already have an account? <a href="/login">Log in</a></p>
+      <p className={styles.swap}><Tx>Already have an account?</Tx>{' '}<a href="/login"><Tx>Log in</Tx></a></p>
     </AuthShell>
   )
 }

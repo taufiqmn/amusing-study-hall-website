@@ -1,0 +1,29 @@
+'use client'
+
+import { useMemo, useState } from 'react'
+import { useLang } from '@/lib/lang'
+import StepLab from './ds/StepLab'
+import CodePanel from './ds/CodePanel'
+import lab from './ds/Lab.module.css'
+import { Segment } from './ds/LabParts'
+import { WORDS, huffmanSteps } from './ds/extra'
+import css from './Basics.module.css'
+
+// HUFFMAN TREE: frequent letters get short codes.
+const make = (el: HTMLElement, theme: 'light' | 'dark') => import('./ds/HuffScene').then(({ HuffScene }) => new HuffScene(el, theme))
+
+export default function HuffmanVisualizer() {
+  const bn = useLang() === 'bn'
+  const [w, setW] = useState<(typeof WORDS)[number]>('ABRACADABRA')
+  const frames = useMemo(() => huffmanSteps(w), [w])
+  return (
+    <>
+      <p className={bn ? css.bn : css.idea} lang={bn ? 'bn' : undefined}>{bn ? 'যে অক্ষর বেশি আসে, সে পায় ছোট কোড। যে কম আসে, সে পায় লম্বা কোড। তাই পুরো লেখাটা কম জায়গা নেয়। ZIP আর JPEG ফাইলেও এই বুদ্ধি কাজে লাগে।' : 'Letters that appear often get short codes, rare letters get long ones, so the whole text takes less space. ZIP and JPEG files use this idea too.'}</p>
+      <StepLab frames={frames} make={make}
+        controls={<Segment label={bn ? 'শব্দ' : 'Word'} value={w} options={WORDS.map((id) => ({ id, label: id[0] + id.slice(1).toLowerCase() }))} onChange={setW} />}
+        corner={(f) => { const left = f.nodes.length - 2 * f.nodes.filter((x) => x.zero !== null).length; return <><b>{left}</b> {bn ? 'টা tree বাকি' : left === 1 ? 'tree left' : 'trees left'}</> }}
+        code={(f) => <CodePanel topic="huffman" size={WORDS.indexOf(w)} active={f.tags} note={f.note} />}
+        below={(f) => <div className={lab.memory}><p className={lab.memTitle}>{bn ? 'অক্ষরগুলোর কোড' : 'The codes of the letters'}</p><div className={css.nodes}>{f.nodes.filter((x) => x.ch).map((x) => { const c = f.codes.find((k) => k[0] === x.ch)?.[1]; return <div key={x.id} className={css.nodeCell} data-on={f.pick.includes(x.id) || undefined}><b>{x.ch}</b><span>{c ?? (bn ? `${x.w} বার` : `${x.w} times`)}</span></div> })}</div></div>} />
+    </>
+  )
+}

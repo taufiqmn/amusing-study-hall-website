@@ -1,5 +1,6 @@
 'use client'
 
+import Tx from '@/components/ui/Tx'
 import { useState } from 'react'
 import StepLab from './ds/StepLab'
 import CodePanel from './ds/CodePanel'
@@ -30,19 +31,19 @@ export default function LinkedListVisualizer() {
 
   return (
     <>
-      <p className={css.idea}>Each node holds a value and the way to the next node. Nodes can lie anywhere in memory, so adding one at the front moves nobody. The price: to reach a node you must follow the links from the start.</p>
-      <p className={css.bn} lang="bn">প্রতিটা node-এ একটা মান আর পরের node-এর ঠিকানা থাকে। তাই সামনে নতুন node বসাতে কাউকে সরাতে হয় না। তবে কোনো node খুঁজতে হলে শুরু থেকে একটা একটা করে যেতে হয়।</p>
+      <p className={`${css.idea} only-en`}>Each node holds a value and the way to the next node. Nodes can lie anywhere in memory, so adding one at the front moves nobody. The price: to reach a node you must follow the links from the start.</p>
+      <p className={`${css.bn} only-bn`} lang="bn">প্রতিটা node-এ একটা মান আর পরের node-এর ঠিকানা থাকে। তাই সামনে নতুন node বসাতে কাউকে সরাতে হয় না। তবে কোনো node খুঁজতে হলে শুরু থেকে একটা একটা করে যেতে হয়।</p>
       <StepLab
         frames={frames} start={frames.length > 1 ? 'play' : 'wait'} make={make}
         controls={
           <form className={css.ops} onSubmit={(e) => { e.preventDefault(); run('first') }}>
-            <label>Value<input value={value} inputMode="numeric" onChange={(e) => setValue(e.target.value)} /></label>
-            <button type="submit" className={css.main}>Add first</button>
-            <button type="button" onClick={() => run('last')}>Add last</button>
-            <button type="button" onClick={() => run('remove')}>Remove</button>
-            <button type="button" onClick={() => run('search')}>Search</button>
-            <button type="button" onClick={() => run('reverse')}>Reverse</button>
-            <button type="button" onClick={() => setFrames([freshList(START)])}>Start over</button>
+            <label><Tx>Value</Tx><input value={value} inputMode="numeric" onChange={(e) => setValue(e.target.value)} /></label>
+            <button type="submit" className={css.main}><Tx>Add first</Tx></button>
+            <button type="button" onClick={() => run('last')}><Tx>Add last</Tx></button>
+            <button type="button" onClick={() => run('remove')}><Tx>Remove</Tx></button>
+            <button type="button" onClick={() => run('search')}><Tx>Search</Tx></button>
+            <button type="button" onClick={() => run('reverse')}><Tx>Reverse</Tx></button>
+            <button type="button" onClick={() => setFrames([freshList(START)])}><Tx>Start over</Tx></button>
           </form>
         }
         corner={(f) => <><b>{f.nodes.length}</b> {f.nodes.length === 1 ? 'node' : 'nodes'}</>}
@@ -51,7 +52,7 @@ export default function LinkedListVisualizer() {
           const val = (id: number | null) => (id === null ? 'end' : f.nodes.find((n) => n.id === id)?.value)
           return (
             <div className={lab.memory}>
-              <p className={lab.memTitle}>In the order they were made: each node knows only the next one</p>
+              <p className={lab.memTitle}><Tx>In the order they were made: each node knows only the next one</Tx></p>
               <div className={css.nodes}>
                 {f.nodes.map((n) => <div key={n.id} className={css.nodeCell} data-on={f.marks.some((m) => m[1] === n.id) || undefined}><b>{n.value}</b><span>next: {val(f.next[n.id])}</span></div>)}
                 {f.nodes.length === 0 && <p style={{ margin: 0 }}>No nodes yet.</p>}

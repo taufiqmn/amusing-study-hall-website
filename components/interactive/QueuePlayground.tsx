@@ -1,5 +1,6 @@
 'use client'
 
+import Tx from '@/components/ui/Tx'
 import { useEffect, useRef, useState } from 'react'
 import { useTheme } from '@/lib/theme-context'
 import type { QueueScene } from './ds/QueueScene'
@@ -205,8 +206,8 @@ export default function QueuePlayground({ defaultSize = 6, defaultMode = 'line',
         {!only && <Segment label="Shape" value={mode} disabled={busy} options={[{ id: 'line', label: 'Straight' }, { id: 'ring', label: 'Ring' }]} onChange={switchMode} />}
         <SizePicker value={size} min={MIN} max={MAX} disabled={busy} onChange={reset} />
         <Segment label="Speed" value={pace} options={PACES} onChange={setPace} />
-        {ring && <button type="button" className={styles.quiet} disabled={busy} onClick={demo}>Show me the whole idea</button>}
-        <button type="button" className={styles.quiet} style={ring ? { marginLeft: 0 } : undefined} disabled={busy} onClick={() => reset()}>Start over</button>
+        {ring && <button type="button" className={styles.quiet} disabled={busy} onClick={demo}><Tx>Show me the whole idea</Tx></button>}
+        <button type="button" className={styles.quiet} style={ring ? { marginLeft: 0 } : undefined} disabled={busy} onClick={() => reset()}><Tx>Start over</Tx></button>
       </div>
 
       <div className={styles.split}>
@@ -214,7 +215,7 @@ export default function QueuePlayground({ defaultSize = 6, defaultMode = 'line',
           <div className={`${styles.stage} ${flat ? styles.stageFlat : ''}`}>
             <div ref={host} className={styles.canvas} />
             {flat && <p className={styles.flatNote}>This device can&apos;t show the 3D view. The array below shows every step.</p>}
-            {!flat && <button type="button" className={styles.view} onClick={() => scene.current?.resetView()}>Reset view</button>}
+            {!flat && <button type="button" className={styles.view} onClick={() => scene.current?.resetView()}><Tx>Reset view</Tx></button>}
           </div>
           <form className={styles.dock} onSubmit={(e) => { e.preventDefault(); enqueue() }}>
             <input aria-label="Number to add" inputMode="numeric" maxLength={4} value={value} onChange={(e) => setValue(e.target.value.replace(/[^\d-]/g, ''))} />

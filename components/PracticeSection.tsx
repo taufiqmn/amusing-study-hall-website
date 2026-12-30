@@ -1,5 +1,6 @@
 'use client'
 
+import Tx from '@/components/ui/Tx'
 import { useState } from 'react'
 import Quiz from '@/components/Quiz'
 
@@ -37,7 +38,7 @@ export default function PracticeSection({
         <Quiz lessonId={lessonId} />
       ) : (
         <div style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 14, padding: 20 }}>
-          <p style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}>Choose difficulty</p>
+          <p style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}><Tx>Choose difficulty</Tx></p>
           <div style={{ display: 'flex', gap: 10, marginBottom: 16 }}>
             {(['easy', 'medium', 'hard'] as const).map((d) => (
               <button

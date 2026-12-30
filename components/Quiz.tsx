@@ -1,5 +1,6 @@
 'use client'
 
+import Tx from '@/components/ui/Tx'
 import { useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import MatrixDisplay from '@/components/MatrixDisplay'
@@ -119,7 +120,7 @@ export default function Quiz({ lessonId }: { lessonId: string }) {
   if (stage === 'select') {
     return (
       <div style={{ background: 'var(--read, var(--card-bg))', border: '1px solid var(--card-border)', borderRadius: 26, padding: 24, boxShadow: 'var(--glass-rim)' }}>
-        <p style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}>Choose difficulty</p>
+        <p style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}><Tx>Choose difficulty</Tx></p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           {(['easy', 'medium', 'hard'] as const).map((d) => (
             <button
@@ -143,7 +144,7 @@ export default function Quiz({ lessonId }: { lessonId: string }) {
             </button>
           ))}
         </div>
-        {loading && <p style={{ fontSize: 14.5, opacity: 0.85, marginTop: 10 }}>Loading questions...</p>}
+        {loading && <p style={{ fontSize: 14.5, opacity: 0.85, marginTop: 10 }}><Tx>Loading questions...</Tx></p>}
       </div>
     )
   }
@@ -242,7 +243,7 @@ export default function Quiz({ lessonId }: { lessonId: string }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
       <div style={{ background: 'var(--read, var(--card-bg))', border: '1px solid var(--card-border)', borderRadius: 26, padding: 24, boxShadow: 'var(--glass-rim)', textAlign: 'center' }}>
-        <p style={{ fontSize: 15.5, opacity: 0.6, marginBottom: 4 }}>Quiz complete</p>
+        <p style={{ fontSize: 15.5, opacity: 0.6, marginBottom: 4 }}><Tx>Quiz complete</Tx></p>
         <p style={{ fontSize: 32, fontWeight: 800, color: 'var(--accent)', margin: '0 0 8px' }}>{score}/{questions.length}</p>
         <p style={{ fontSize: 15.5, opacity: 0.7, marginBottom: 16 }}>{pct}% correct on {difficulty} difficulty</p>
 
@@ -252,7 +253,7 @@ export default function Quiz({ lessonId }: { lessonId: string }) {
             <p style={{ fontSize: 12, opacity: 0.8 }}>{weakTopics.join(', ')}</p>
           </div>
         ) : (
-          <p style={{ fontSize: 15.5, color: '#4FC3A1', fontWeight: 600, marginBottom: 16 }}>Perfect score — great work!</p>
+          <p style={{ fontSize: 15.5, color: '#4FC3A1', fontWeight: 600, marginBottom: 16 }}><Tx>Perfect score — great work!</Tx></p>
         )}
 
         <button
@@ -263,7 +264,7 @@ export default function Quiz({ lessonId }: { lessonId: string }) {
         </button>
       </div>
 
-      <p style={{ fontSize: 14.5, opacity: 0.85, margin: '4px 0 0' }}>Review — every question, with the correct answer:</p>
+      <p style={{ fontSize: 14.5, opacity: 0.85, margin: '4px 0 0' }}><Tx>Review — every question, with the correct answer:</Tx></p>
 
       {questions.map((current, qIndex) => {
         const feedback = feedbackMap[current.id]

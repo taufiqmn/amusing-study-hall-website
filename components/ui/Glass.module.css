@@ -77,6 +77,6 @@
 :global([data-theme='dark']) .pillOn { background: #7343ea; }
 .page :is(button, a, input, textarea):focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
 
-@media (max-width: 760px) { .page { padding-bottom: 92px; } }
+@media (max-width: 930px) { .page { padding-bottom: 92px; } }
 @media (max-width: 640px) { .wrap { padding: 26px 14px 24px; } .lead { font-size: 15.5px; margin-bottom: 20px; } }
 @media (prefers-reduced-motion: reduce) { .glass::before, .pill { transition: none; } }

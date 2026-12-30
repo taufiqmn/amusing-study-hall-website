@@ -19,6 +19,7 @@ export default function PrivacyPage() {
         <li>Account details: your name, email address and study level, plus anything you choose to add to your profile, such as a mobile number or your goal.</li>
         <li>If you use Continue with Google: your name, email address and profile picture from your Google account. We never see your Google password and we do not access your Gmail, Drive or contacts.</li>
         <li>Wishes and feedback you send: your message, the page you sent it from, your account if you are logged in, and a contact only if you add one.</li>
+        <li>The Python journey, the tools and the practice game: which steps you finished, how many tries you needed and your scores. If you choose a nickname for the leaderboard, everybody can see the nickname and your best score. You can take it off again after any game.</li>
         <li>Learning activity: lesson progress, quiz and challenge results, and time spent on lessons.</li>
       </ul>
 
@@ -34,7 +35,7 @@ export default function PrivacyPage() {
       </ul>
 
       <h2 style={h2}>Storage in your browser</h2>
-      <p>Your browser keeps your login session, theme, music choice, chosen programming language and code you are working on.</p>
+      <p>Your browser keeps your login session, theme, music choice, site language, finished steps and best scores, chosen programming language and code you are working on.</p>
 
       <h2 style={h2}>Deleting your data</h2>
       <p>Email <a href="mailto:tr325031@gmail.com" style={{ color: 'var(--accent)' }}>tr325031@gmail.com</a> from your account address to see, correct or delete your data.</p>

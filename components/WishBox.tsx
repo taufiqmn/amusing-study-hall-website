@@ -1,5 +1,7 @@
 'use client'
 
+import { useLang } from '@/lib/lang'
+import Tx from '@/components/ui/Tx'
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { usePathname } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -16,6 +18,7 @@ const KINDS: { id: Kind; tab: string; ask: string; hint: string; starts: string[
   { id: 'broken', tab: 'A problem', ask: 'What did not work?', hint: 'What did you press, and what happened?', starts: ['This button does nothing: ', 'On my phone ', 'The answer looks wrong in '] },
   { id: 'love', tab: 'Something nice', ask: 'What did you enjoy? It tells us what to make more of.', hint: 'The part that finally clicked…', starts: ['I finally understood ', 'My favourite part is ', 'More of this please: '] },
 ]
+const STARTS_BN: Record<Kind, string[]> = { idea: ['যদি এমন একটা টুল থাকত ', 'মজা হতো যদি ', 'এটা আরও সহজ করো: '], lesson: ['আমি কখনো বুঝিনি ', 'দয়া করে শেখাও ', 'পরীক্ষার আগে আমার দরকার '], broken: ['এই বোতামে কিছু হয় না: ', 'আমার ফোনে ', 'উত্তরটা ভুল মনে হচ্ছে: '], love: ['অবশেষে বুঝেছি ', 'আমার সবচেয়ে ভালো লেগেছে ', 'এরকম আরও চাই: '] }
 const MAIL = 'tr325031@gmail.com' // the same address as on the privacy page
 
 export const openWish = (kind: Kind = 'idea') => window.dispatchEvent(new CustomEvent('ash-wish', { detail: kind }))
@@ -27,7 +30,7 @@ export function WishLink({ className, kind, children }: { className?: string; ki
 const Star = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500c.9 5.300 2.900 8 9.500 9.500-6.600 1.500-8.600 4.200-9.500 9.500-.9-5.300-2.900-8-9.500-9.500 6.600-1.500 8.600-4.200 9.500-9.500z" /></svg>
 
 export default function WishBox() {
-  const path = usePathname()
+  const path = usePathname(), bn = useLang() === 'bn'
   const box = useRef<HTMLDialogElement>(null)
   const area = useRef<HTMLTextAreaElement>(null)
   const [kind, setKind] = useState<Kind>('idea')
@@ -55,13 +58,13 @@ export default function WishBox() {
     if (error) { console.warn('wish not saved:', error.message); setState('failed'); return }
     setState('sent'); setText('')
   }
-  const start = (s: string) => { setText((t) => (t.trim() && !KINDS.some((k) => k.starts.includes(t)) ? t : s)); area.current?.focus() }
+  const start = (s: string) => { setText((t) => (t.trim() && !(KINDS.some((k) => k.starts.includes(t)) || Object.values(STARTS_BN).flat().includes(t)) ? t : s)); area.current?.focus() }
 
   return (
     <>
-      <button type="button" className={styles.fab} onClick={() => openWish()}>
+      <button type="button" className={styles.fab} data-quiet={/^\/(tools|journey|practice|lessons)/.test(path) || undefined} onClick={() => openWish()}>
         <LiquidLayer kind="button" />
-        <Star /><span>Make a wish</span>
+        <Star /><span><Tx>Make a wish</Tx></span>
       </button>
 
       <dialog ref={box} className={styles.box} aria-labelledby="wish-title" onClick={(e) => { if (e.target === box.current) box.current?.close() }}>
@@ -70,31 +73,31 @@ export default function WishBox() {
           {state === 'sent' ? (
             <div className={styles.sent} role="status">
               <div className={styles.sky} aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 96 + 2}%`, top: `${(i * 53) % 88 + 4}%`, animationDelay: `${(i % 5) * 0.3}s` }} />)}<b><Star /></b></div>
-              <h2 id="wish-title">Your star is up there now</h2>
-              <p>It went straight to the student who builds this site. Thank you for making it better for everyone.</p>
+              <h2 id="wish-title"><Tx>Your star is up there now</Tx></h2>
+              <p><Tx>It went straight to the student who builds this site. Thank you for making it better for everyone.</Tx></p>
               <div className={styles.row}>
-                <button type="button" className={styles.send} onClick={() => box.current?.close()}>Back to studying</button>
-                <button type="button" className={styles.plain} onClick={() => setState('write')}>One more wish</button>
+                <button type="button" className={styles.send} onClick={() => box.current?.close()}><Tx>Back to studying</Tx></button>
+                <button type="button" className={styles.plain} onClick={() => setState('write')}><Tx>One more wish</Tx></button>
               </div>
             </div>
           ) : (
             <form onSubmit={send}>
-              <h2 id="wish-title">Make a wish</h2>
-              <p className={styles.sub}>One student builds this site, and your words decide what comes next.</p>
+              <h2 id="wish-title"><Tx>Make a wish</Tx></h2>
+              <p className={styles.sub}><Tx>One student builds this site, and your words decide what comes next.</Tx></p>
               <div className={styles.tabs}>
                 <LiquidTabs label="What is it about?" active={KINDS.findIndex((k) => k.id === kind)}>
-                  {KINDS.map((k) => <button key={k.id} type="button" data-tab aria-pressed={k.id === kind} onClick={() => setKind(k.id)}>{k.tab}</button>)}
+                  {KINDS.map((k) => <button key={k.id} type="button" data-tab aria-pressed={k.id === kind} onClick={() => setKind(k.id)}><Tx>{k.tab}</Tx></button>)}
                 </LiquidTabs>
               </div>
-              <label htmlFor="wish-text" className={styles.ask}>{now.ask}</label>
-              <textarea id="wish-text" ref={area} rows={4} maxLength={1000} value={text} placeholder={now.hint} onChange={(e) => { setText(e.target.value); if (state === 'failed') setState('write') }} />
-              <div className={styles.starts}>{now.starts.map((s) => <button key={s} type="button" onClick={() => start(s)}>{s.trim()}…</button>)}</div>
-              <label className={styles.contact}><span>Want an answer? Leave an email or Facebook name, or leave this empty.</span>
+              <label htmlFor="wish-text" className={styles.ask}><Tx>{now.ask}</Tx></label>
+              <textarea id="wish-text" ref={area} rows={4} maxLength={1000} value={text} placeholder={bn ? 'তোমার কথা লেখো…' : now.hint} onChange={(e) => { setText(e.target.value); if (state === 'failed') setState('write') }} />
+              <div className={styles.starts}>{(bn ? STARTS_BN[kind] : now.starts).map((s) => <button key={s} type="button" onClick={() => start(s)}>{s.trim()}…</button>)}</div>
+              <label className={styles.contact}><span><Tx>Want an answer? Leave an email or Facebook name, or leave this empty.</Tx></span>
                 <input value={contact} maxLength={120} autoComplete="email" onChange={(e) => setContact(e.target.value)} />
               </label>
               {state === 'failed' && <p className={styles.fail} role="alert">It could not be sent. Your words are still here. Try again, or <a href={`mailto:${MAIL}?subject=${encodeURIComponent('A wish for Amusing Study Hall')}&body=${encodeURIComponent(text)}`}>send it by email</a>.</p>}
               <div className={styles.row}>
-                <button type="submit" className={styles.send} disabled={text.trim().length < 3 || state === 'sending'}>{state === 'sending' ? 'Sending…' : 'Send it to the stars'}</button>
+                <button type="submit" className={styles.send} disabled={text.trim().length < 3 || state === 'sending'}><Tx>{state === 'sending' ? 'Sending…' : 'Send it to the stars'}</Tx></button>
                 {left < 200 && <span className={styles.left}>{left} letters left</span>}
               </div>
               <p className={styles.sub}>You can write in Bangla or English. বাংলায়ও লিখতে পারো।</p>

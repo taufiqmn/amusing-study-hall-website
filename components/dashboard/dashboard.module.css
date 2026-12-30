@@ -86,3 +86,4 @@
   .stats { grid-template-columns: 1fr 1fr; justify-content: stretch; } .card { padding: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .wrap * { animation: none !important; transition: none !important; } }
+.record b { font-size: 42px; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }

@@ -1,0 +1,86 @@
+'use client'
+
+import { useState } from 'react'
+import Rich from '@/components/ui/Rich'
+import { useT, type L } from '@/lib/lang'
+import styles from './Journey.module.css'
+
+type Task = { text: L; link?: [string, string] }
+const b = (en: string, bn: string): L => ({ en, bn })
+// Checked with python.org and code.visualstudio.com in December 2026.
+const PYTHON: Record<'win' | 'mac', Task[]> = {
+  win: [
+    { text: b('Open the Python page and download the Python install manager', 'Python-এর পাতা খুলে Python install manager ডাউনলোড করো'), link: ['https://www.python.org/downloads/', 'python.org/downloads'] },
+    { text: b('Open the downloaded file and press Install', 'ডাউনলোড করা ফাইলটা খুলে Install চাপো') },
+    { text: b('Open the Start menu, type `Terminal` and open it', 'Start মেনুতে `Terminal` লিখে সেটা খোলো') },
+    { text: b('Type `python` and press Enter. The first time, it downloads the newest Python by itself. If it asks a question, answer y', '`python` লিখে Enter চাপো। প্রথমবার সে নিজেই নতুন Python নামিয়ে নেয়। কিছু জিজ্ঞেস করলে y লেখো') },
+    { text: b('You see `>>>`. That is Python waiting for you. Type `exit()` to leave', '`>>>` দেখা যাবে। মানে Python তোমার অপেক্ষায়। বের হতে `exit()` লেখো') },
+  ],
+  mac: [
+    { text: b('Open the Python page and press the yellow download button', 'Python-এর পাতা খুলে হলুদ ডাউনলোড বোতামটা চাপো'), link: ['https://www.python.org/downloads/', 'python.org/downloads'] },
+    { text: b('Open the file and press Continue until it is installed', 'ফাইলটা খুলে ইনস্টল না হওয়া পর্যন্ত Continue চাপো') },
+    { text: b('Open the app called Terminal, type `python3 --version` and press Enter. You see a number', 'Terminal অ্যাপ খুলে `python3 --version` লিখে Enter চাপো। একটা নম্বর দেখা যাবে') },
+  ],
+}
+const EDITOR: Record<'vscode' | 'idle', (os: 'win' | 'mac') => Task[]> = {
+  vscode: () => [
+    { text: b('Download VS Code and install it', 'VS Code ডাউনলোড করে ইনস্টল করো'), link: ['https://code.visualstudio.com/download', 'code.visualstudio.com'] },
+    { text: b('In VS Code, press the four small squares on the left, search for `Python`, and install the one made by Microsoft', 'VS Code-এ বাম পাশের চারটা ছোট চারকোনা চিহ্নে চাপো, `Python` খোঁজো, Microsoft-এর বানানোটা ইনস্টল করো') },
+    { text: b('Choose File, New File, then save it as `test.py`', 'File, New File বেছে `test.py` নামে সেভ করো') },
+    { text: b('Write `print("ready")` and press the ▷ button at the top right. If you see ready, everything works', '`print("ready")` লিখে উপরে ডান দিকের ▷ বোতাম চাপো। ready দেখলে সব ঠিক আছে') },
+  ],
+  idle: (os) => [
+    { text: os === 'win' ? b('IDLE comes with Python. In the Terminal type `python -m idlelib` and press Enter', 'IDLE Python-এর সাথেই আসে। Terminal-এ `python -m idlelib` লিখে Enter চাপো') : b('IDLE comes with Python. Open Applications, then the Python folder, then IDLE', 'IDLE Python-এর সাথেই আসে। Applications, তারপর Python [folder], তারপর IDLE খোলো') },
+    { text: b('Choose File, New File. A white window opens: that is your editor', 'File, New File বেছে নাও। একটা সাদা জানালা খুলবে: সেটাই তোমার [editor]') },
+    { text: b('Write `print("ready")`, save it as `test.py` and press F5. If you see ready, everything works', '`print("ready")` লিখে `test.py` নামে সেভ করো, তারপর F5 চাপো। ready দেখলে সব ঠিক আছে') },
+  ],
+}
+
+function Choice<T extends string>({ ask, value, options, onPick }: { ask: string; value: T | null; options: { id: T; label: string; more?: string }[]; onPick: (v: T) => void }) {
+  return (
+    <fieldset className={styles.choice}><legend>{ask}</legend>
+      <div>{options.map((o) => <button key={o.id} type="button" aria-pressed={value === o.id} onClick={() => onPick(o.id)}><strong>{o.label}</strong>{o.more && <span>{o.more}</span>}</button>)}</div>
+    </fieldset>
+  )
+}
+
+export function Ticks({ tasks, onAll }: { tasks: Task[]; onAll: (all: boolean) => void }) {
+  const t = useT()
+  const [on, setOn] = useState<boolean[]>([])
+  const flip = (i: number) => { const n = tasks.map((_, k) => (k === i ? !on[k] : !!on[k])); setOn(n); onAll(n.every(Boolean)) }
+  return (
+    <ol className={styles.ticks}>
+      {tasks.map((x, i) => (
+        <li key={i} data-on={on[i] || undefined}>
+          <button type="button" role="checkbox" aria-checked={!!on[i]} onClick={() => flip(i)}>
+            <span className={styles.tick} aria-hidden="true">{on[i] ? <svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500" /></svg> : i + 1}</span>
+            <span><Rich>{t(x.text)}</Rich></span>
+          </button>
+          {x.link && <a href={x.link[0]} target="_blank" rel="noopener noreferrer">{t({ en: 'Open {x}', bn: '{x} খোলো' }, { x: x.link[1] })}</a>}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+export default function Install({ onReady }: { onReady: (ok: boolean) => void }) {
+  const t = useT()
+  const [have, setHave] = useState<'yes' | 'no' | 'phone' | null>(null)
+  const [os, setOs] = useState<'win' | 'mac' | null>(null)
+  const [ed, setEd] = useState<'vscode' | 'idle' | null>(null)
+  const tasks = os && ed ? [...PYTHON[os], ...EDITOR[ed](os)] : null
+  return (
+    <div className={styles.install}>
+      <Choice ask={t(b('Do you already have Python?', 'তোমার কি আগে থেকেই Python আছে?'))} value={have} onPick={(v) => { setHave(v); onReady(v !== 'no') }}
+        options={[{ id: 'no', label: t(b('No, show me how', 'না, দেখিয়ে দাও')) }, { id: 'yes', label: t(b('Yes, skip this', 'আছে, বাদ দাও')) }, { id: 'phone', label: t(b('I only have a phone', 'আমার শুধু ফোন আছে')) }]} />
+      {have === 'yes' && <p className={styles.fine}>{t(b('Good. Go on to the next step.', 'ভালো। পরের ধাপে যাও।'))}</p>}
+      {have === 'phone' && <p className={styles.fine}>{t(b('No problem. The editor on this website runs real Python code, so you can finish the whole journey here.', 'কোনো সমস্যা নেই। এই ওয়েবসাইটের [editor] সত্যিই Python কোড চালায়, তাই পুরো যাত্রা এখানেই শেষ করা যায়।'))}</p>}
+      {have === 'no' && <>
+        <Choice ask={t(b('Which computer?', 'কোন কম্পিউটার?'))} value={os} onPick={(v) => { setOs(v); onReady(false) }} options={[{ id: 'win', label: 'Windows' }, { id: 'mac', label: 'Mac' }]} />
+        <Choice ask={t(b('Where do you want to write code?', 'কোথায় কোড লিখতে চাও?'))} value={ed} onPick={(v) => { setEd(v); onReady(false) }}
+          options={[{ id: 'vscode', label: 'VS Code', more: t(b('Used by professionals', 'পেশাদাররা ব্যবহার করে')) }, { id: 'idle', label: 'IDLE', more: t(b('Small and simple, no extra download', 'ছোট ও সহজ, আলাদা ডাউনলোড লাগে না')) }]} />
+        {tasks && <Ticks key={`${os}-${ed}`} tasks={tasks} onAll={onReady} />}
+      </>}
+    </div>
+  )
+}

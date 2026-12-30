@@ -8,7 +8,7 @@ import type { ComponentType } from 'react'
 // `was` keeps older links working, such as the ones on the home page.
 
 export type Group = 'Data structures' | 'Algorithms' | 'Database' | 'Linear algebra'
-export type Tool = { slug: string; title: string; group: Group; line: string; was?: string[]; C: ComponentType }
+export type Tool = { slug: string; title: string; group: Group; line: string; bn: string; was?: string[]; C: ComponentType }
 
 const loading = () => <p style={{ padding: '60px 0', textAlign: 'center', color: 'var(--foreground-muted)' }}>Opening the tool…</p>
 const load = (f: () => Promise<{ default: ComponentType }>) => dynamic(f, { ssr: false, loading })
@@ -17,23 +17,31 @@ const load = (f: () => Promise<{ default: ComponentType }>) => dynamic(f, { ssr:
 export const GROUPS: Group[] = ['Data structures', 'Algorithms', 'Database', 'Linear algebra']
 
 export const TOOLS: Tool[] = [
-  { slug: 'stack', title: 'Stack', group: 'Data structures', line: 'Push, pop and peek inside a glass box. Watch the code run beside it in C, C++, Java or Python.', was: ['Stack Playground', 'Stack Machine'], C: load(() => import('@/components/interactive/StackPlayground')) },
-  { slug: 'queue', title: 'Queue', group: 'Data structures', line: 'Send blocks through a glass tube, and find the place it wastes.', was: ['Queue Simulator', 'Queue Playground'], C: load(() => import('@/components/interactive/QueuePlayground')) },
-  { slug: 'circular-queue', title: 'Circular queue', group: 'Data structures', line: 'A ring of glass. Follow rear through the gate, from the last index back to 0.', was: ['Circular Queue Ring', 'circular', 'ring-queue'], C: load(async () => { const { default: Q } = await import('@/components/interactive/QueuePlayground'); return { default: () => <Q defaultMode="ring" only /> } }) },
-  { slug: 'array', title: 'Array', group: 'Data structures', line: 'A glass tray with 8 places. Insert or delete, and watch everyone shift.', was: ['Array Playground'], C: load(() => import('@/components/interactive/ArrayVisualizer')) },
-  { slug: 'linked-list', title: 'Linked list', group: 'Data structures', line: 'Nodes joined by running light. Add, remove and turn every arrow around.', was: ['Linked List Lab', 'linkedlist'], C: load(() => import('@/components/interactive/LinkedListVisualizer')) },
-  { slug: 'sorting', title: 'Sorting', group: 'Algorithms', line: 'Bubble, selection, insertion, quick and merge sort in 3D, with simple code in four languages.', was: ['Sorting Visualizer', 'bubble-sort', 'selection-sort', 'insertion-sort', 'quick-sort', 'merge-sort'], C: load(() => import('@/components/interactive/SortVisualizer')) },
-  { slug: 'search', title: 'Search race', group: 'Algorithms', line: 'Linear against binary search on the same numbers. Guess who wins.', was: ['Search Race', 'binary-search', 'linear-search'], C: load(() => import('@/components/interactive/SearchVisualizer')) },
-  { slug: 'hanoi', title: 'Tower of Hanoi', group: 'Algorithms', line: 'Watch one function call itself, or move the disks yourself.', was: ['Tower of Hanoi', 'tower-of-hanoi'], C: load(() => import('@/components/interactive/HanoiVisualizer')) },
-  { slug: 'infix-postfix', title: 'Infix to postfix chart', group: 'Algorithms', line: 'Convert an expression one token at a time.', was: ['Infix ⇄ Postfix / Prefix'], C: load(() => import('@/components/interactive/InfixConvertLab')) },
-  { slug: 'postfix-machine', title: 'Postfix machine', group: 'Algorithms', line: 'Step through the stack method used in exams.', was: ['Infix ⇄ Postfix Machine'], C: load(() => import('@/components/interactive/InfixPostfixLab')) },
-  { slug: 'big-o', title: 'Big-O estimator', group: 'Algorithms', line: 'Paste code and see how its running time grows.', was: ['Complexity Lab'], C: load(() => import('@/components/interactive/ComplexityLab')) },
-  { slug: 'sql', title: 'SQL playground', group: 'Database', line: 'Write Oracle-style SQL and run it here.', was: ['SQL Playground'], C: load(() => import('@/components/interactive/SqlPlayground')) },
-  { slug: 'query-order', title: 'Query tracer', group: 'Database', line: 'See the real order SQL runs its clauses in.', was: ['Query Tracer'], C: load(() => import('@/components/interactive/QueryTracer')) },
-  { slug: 'gaussian', title: 'Gaussian elimination', group: 'Linear algebra', line: 'Solve 2×2 to 4×4 systems row by row.', was: ['Gaussian Solver'], C: load(() => import('@/components/interactive/GaussianSolver')) },
-  { slug: 'gauss-jordan', title: 'Gauss-Jordan', group: 'Linear algebra', line: 'Reduce all the way, then read off the answer.', was: ['Gauss-Jordan Solver'], C: load(async () => { const { default: G } = await import('@/components/interactive/GaussianSolver'); return { default: () => <G method="rref" /> } }) },
-  { slug: 'cramer', title: "Cramer's rule", group: 'Linear algebra', line: 'Every determinant worked out in full.', was: ["Cramer's Rule Solver"], C: load(() => import('@/components/interactive/CramersRule')) },
+  { slug: 'stack', title: 'Stack', group: 'Data structures', line: 'Push, pop and peek inside a glass box. Watch the code run beside it in C, C++, Java or Python.', bn: 'কাচের বাক্সে push, pop আর peek। পাশে C, C++, Java বা Python কোড চলতে দেখো।', was: ['Stack Playground', 'Stack Machine'], C: load(() => import('@/components/interactive/StackPlayground')) },
+  { slug: 'queue', title: 'Queue', group: 'Data structures', line: 'Send blocks through a glass tube, and find the place it wastes.', bn: 'কাচের নলে ব্লক পাঠাও, আর দেখো কোন ঘরটা নষ্ট হয়।', was: ['Queue Simulator', 'Queue Playground'], C: load(() => import('@/components/interactive/QueuePlayground')) },
+  { slug: 'circular-queue', title: 'Circular queue', group: 'Data structures', line: 'A ring of glass. Follow rear through the gate, from the last index back to 0.', bn: 'কাচের আংটি। শেষ index থেকে আবার 0-তে rear কীভাবে যায় দেখো।', was: ['Circular Queue Ring', 'circular', 'ring-queue'], C: load(async () => { const { default: Q } = await import('@/components/interactive/QueuePlayground'); return { default: () => <Q defaultMode="ring" only /> } }) },
+  { slug: 'array', title: 'Array', group: 'Data structures', line: 'A glass tray with 8 places. Insert or delete, and watch everyone shift.', bn: '৮ ঘরের কাচের ট্রে। বসাও বা মুছো, আর দেখো সবাই কীভাবে সরে।', was: ['Array Playground'], C: load(() => import('@/components/interactive/ArrayVisualizer')) },
+  { slug: 'linked-list', title: 'Linked list', group: 'Data structures', line: 'Nodes joined by running light. Add, remove and turn every arrow around.', bn: 'আলোর দাগে জোড়া node। যোগ করো, বাদ দাও, তীরগুলো উল্টে দাও।', was: ['Linked List Lab', 'linkedlist'], C: load(() => import('@/components/interactive/LinkedListVisualizer')) },
+  { slug: 'sorting', title: 'Sorting', group: 'Algorithms', line: 'Bubble, selection, insertion, quick and merge sort in 3D, with simple code in four languages.', bn: 'Bubble, selection, insertion, quick আর merge sort 3D-তে, চার ভাষায় সহজ কোডসহ।', was: ['Sorting Visualizer', 'bubble-sort', 'selection-sort', 'insertion-sort', 'quick-sort', 'merge-sort'], C: load(() => import('@/components/interactive/SortVisualizer')) },
+  { slug: 'search', title: 'Search race', group: 'Algorithms', line: 'Linear against binary search on the same numbers. Guess who wins.', bn: 'একই সংখ্যায় linear আর binary search। কে জিতবে বলো তো?', was: ['Search Race', 'binary-search', 'linear-search'], C: load(() => import('@/components/interactive/SearchVisualizer')) },
+  { slug: 'hanoi', title: 'Tower of Hanoi', group: 'Algorithms', line: 'Watch one function call itself, or move the disks yourself.', bn: 'একটা function নিজেকে কীভাবে ডাকে দেখো, বা নিজেই চাকতি সরাও।', was: ['Tower of Hanoi', 'tower-of-hanoi'], C: load(() => import('@/components/interactive/HanoiVisualizer')) },
+  { slug: 'n-queens', title: 'N-Queens', group: 'Algorithms', line: 'Watch the computer try, get stuck and go back. Then place the queens yourself.', bn: 'কম্পিউটার চেষ্টা করে, আটকায়, ফিরে যায়। তারপর নিজে রানি বসাও।', was: ['queens', 'nqueens', 'n-queen'], C: load(() => import('@/components/interactive/QueensVisualizer')) },
+  { slug: 'huffman', title: 'Huffman tree', group: 'Algorithms', line: 'Build a tree that gives short codes to the letters you use most.', bn: 'এমন tree বানাও, যেখানে বেশি আসা অক্ষর ছোট কোড পায়।', was: ['huffman-tree', 'huffman-coding'], C: load(() => import('@/components/interactive/HuffmanVisualizer')) },
+  { slug: 'infix-postfix', title: 'Infix to postfix chart', group: 'Algorithms', line: 'Convert an expression one token at a time.', bn: 'একটা একটা টুকরো ধরে রাশি বদলাও।', was: ['Infix ⇄ Postfix / Prefix'], C: load(() => import('@/components/interactive/InfixConvertLab')) },
+  { slug: 'postfix-machine', title: 'Postfix machine', group: 'Algorithms', line: 'Step through the stack method used in exams.', bn: 'পরীক্ষার stack পদ্ধতিটা ধাপে ধাপে দেখো।', was: ['Infix ⇄ Postfix Machine'], C: load(() => import('@/components/interactive/InfixPostfixLab')) },
+  { slug: 'big-o', title: 'Big-O estimator', group: 'Algorithms', line: 'Paste code and see how its running time grows.', bn: 'কোড দাও, দেখো সময় কীভাবে বাড়ে।', was: ['Complexity Lab'], C: load(() => import('@/components/interactive/ComplexityLab')) },
+  { slug: 'sql', title: 'SQL playground', group: 'Database', line: 'Write Oracle-style SQL and run it here.', bn: 'Oracle ধাঁচের SQL লিখে এখানেই চালাও।', was: ['SQL Playground'], C: load(() => import('@/components/interactive/SqlPlayground')) },
+  { slug: 'query-order', title: 'Query tracer', group: 'Database', line: 'See the real order SQL runs its clauses in.', bn: 'SQL আসলে কোন ক্রমে কাজ করে দেখো।', was: ['Query Tracer'], C: load(() => import('@/components/interactive/QueryTracer')) },
+  { slug: 'gaussian', title: 'Gaussian elimination', group: 'Linear algebra', line: 'Solve 2×2 to 4×4 systems row by row.', bn: '2×2 থেকে 4×4 সমীকরণ সারি ধরে সমাধান করো।', was: ['Gaussian Solver'], C: load(() => import('@/components/interactive/GaussianSolver')) },
+  { slug: 'gauss-jordan', title: 'Gauss-Jordan', group: 'Linear algebra', line: 'Reduce all the way, then read off the answer.', bn: 'শেষ পর্যন্ত কমাও, তারপর উত্তর পড়ে নাও।', was: ['Gauss-Jordan Solver'], C: load(async () => { const { default: G } = await import('@/components/interactive/GaussianSolver'); return { default: () => <G method="rref" /> } }) },
+  { slug: 'cramer', title: "Cramer's rule", group: 'Linear algebra', line: 'Every determinant worked out in full.', bn: 'প্রতিটা নির্ণায়ক পুরো হিসাব করে দেখানো।', was: ["Cramer's Rule Solver"], C: load(() => import('@/components/interactive/CramersRule')) },
 ]
+
+/** tools with a "Try it yourself", and the names of their games (see components/challenge) */
+export const TRY: Record<string, string[] | undefined> = {
+  stack: ['stack'], queue: ['queue'], 'circular-queue': ['circular-queue'], array: ['array'], 'linked-list': ['linked-list'], sorting: ['bubble', 'selection', 'insertion', 'quick', 'merge'],
+  search: ['search'], hanoi: ['hanoi'], 'n-queens': ['n-queens'], huffman: ['huffman'], 'infix-postfix': ['infix-postfix'],
+}
 
 export const findTool = (key: string | null) =>
   key ? TOOLS.find((t) => t.slug === key.toLowerCase() || t.was?.includes(key)) : undefined

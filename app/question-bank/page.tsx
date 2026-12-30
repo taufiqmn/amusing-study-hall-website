@@ -1,5 +1,7 @@
 'use client'
 
+import { Tl } from '@/components/ui/Tl'
+import Tx from '@/components/ui/Tx'
 import { useEffect, useState } from 'react'
 import GlassPage from '@/components/ui/GlassPage'
 import Footer from '@/components/Footer'
@@ -47,6 +49,9 @@ export default function QuestionBankPage() {
       setCourses(cs || [])
       setLessons(ls || [])
       setCounts(map)
+      // the Quiz tab of a course leads straight to it
+      const want = new URLSearchParams(window.location.search).get('course')
+      if (want) setCourse((cs || []).find((c) => String(c.id) === want || c.title?.toLowerCase().includes(want.toLowerCase())) ?? null)
       setLoading(false)
     }
     load()
@@ -70,11 +75,11 @@ export default function QuestionBankPage() {
     return (
       <GlassPage>
         <div style={{ maxWidth: 640, margin: '0 auto', padding: '28px 20px' }}>
-          <button onClick={() => setDiffPick(null)} style={{ fontSize: 12, background: 'none', border: 'none', color: 'var(--accent)', cursor: 'pointer', marginBottom: 16 }}>← Back</button>
+          <button onClick={() => setDiffPick(null)} style={{ fontSize: 15.5, background: 'none', border: 'none', color: 'var(--lg-ink)', fontWeight: 650, cursor: 'pointer', marginBottom: 16 }}><Tx>← Back</Tx></button>
           <div style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 16, padding: 24, textAlign: 'center' }}>
-            <p style={{ fontSize: 12, opacity: 0.6, margin: '0 0 4px' }}>{isCourse ? 'Full-course exam' : 'Lesson quiz'}</p>
+            <p style={{ fontSize: 15.5, opacity: 0.6, margin: '0 0 4px' }}><Tx>{isCourse ? 'Full-course exam' : 'Lesson quiz'}</Tx></p>
             <h2 style={{ fontSize: 19, fontWeight: 800, margin: '0 0 6px' }}>{title}</h2>
-            <p style={{ fontSize: 13, opacity: 0.65, margin: '0 0 20px' }}>
+            <p style={{ fontSize: 16, opacity: 0.65, margin: '0 0 20px' }}>
               {isCourse ? '30 random questions from across the whole course.' : 'Random questions from this lesson.'} Choose your difficulty:
             </p>
             <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -91,7 +96,7 @@ export default function QuestionBankPage() {
                   count: isCourse ? 30 : 12,
                   title,
                 })}
-                  style={{ fontSize: 13, fontWeight: 800, padding: '11px 22px', borderRadius: 10, border: 'none', background: c, color: 'white', cursor: 'pointer', textTransform: 'capitalize' }}>
+                  style={{ fontSize: 16, fontWeight: 800, padding: '11px 22px', borderRadius: 10, border: 'none', background: c, color: 'white', cursor: 'pointer', textTransform: 'capitalize' }}>
                   {d === 'all' ? 'Mixed' : d}
                 </button>
               ))}
@@ -110,25 +115,25 @@ export default function QuestionBankPage() {
     return (
       <GlassPage>
         <div style={{ maxWidth: 760, margin: '0 auto', padding: '28px 20px' }}>
-          <button onClick={() => setCourse(null)} style={{ fontSize: 12, background: 'none', border: 'none', color: 'var(--accent)', cursor: 'pointer', marginBottom: 16 }}>← All courses</button>
+          <button onClick={() => setCourse(null)} style={{ fontSize: 15.5, background: 'none', border: 'none', color: 'var(--lg-ink)', fontWeight: 650, cursor: 'pointer', marginBottom: 16 }}><Tx>← All courses</Tx></button>
           <h1 style={{ fontSize: 24, fontWeight: 800, margin: '0 0 4px' }}>{t.emoji} {course.title}</h1>
-          <p style={{ fontSize: 13, opacity: 0.6, margin: '0 0 20px' }}>{total} questions available</p>
+          <p style={{ fontSize: 16, opacity: 0.6, margin: '0 0 20px' }}><Tl en={`${total} questions`} bn={`${total}টা প্রশ্ন`} /></p>
 
           <button onClick={() => setDiffPick({ mode: 'course' })}
             style={{ position: 'relative', overflow: 'hidden', width: '100%', textAlign: 'left', border: 'none', borderRadius: 16, padding: '18px 20px', marginBottom: 20, cursor: 'pointer', color: 'white', background: `linear-gradient(135deg, ${t.from}, ${t.to})` }}>
             <span className="shine-overlay" aria-hidden="true" />
-            <p style={{ fontSize: 16, fontWeight: 800, margin: '0 0 3px' }}>🎯 Take the Full Course Exam</p>
-            <p style={{ fontSize: 12.5, opacity: 0.9, margin: 0 }}>30 random questions from every lesson · timed · graded · saved</p>
+            <p style={{ fontSize: 16, fontWeight: 800, margin: '0 0 3px' }}><Tx>🎯 Take the Full Course Exam</Tx></p>
+            <p style={{ fontSize: 15.5, opacity: 0.9, margin: 0 }}><Tx>30 random questions from every lesson · timed · graded · saved</Tx></p>
           </button>
 
-          <p style={{ fontSize: 12, fontWeight: 800, opacity: 0.6, textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 10px' }}>Or practice one lesson</p>
+          <p style={{ fontSize: 15.5, fontWeight: 800, opacity: 0.6, margin: '0 0 10px' }}><Tx>Or practice one lesson</Tx></p>
           <div style={{ display: 'grid', gap: 8 }}>
             {courseLessons.map((l) => (
               <button key={l.id} onClick={() => setDiffPick({ mode: 'lesson', lesson: l })}
                 style={{ position: 'relative', overflow: 'hidden', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, textAlign: 'left', background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 12, padding: '13px 16px', cursor: 'pointer', color: 'var(--foreground)' }}>
                 <span className="shine-overlay" aria-hidden="true" />
-                <span style={{ fontSize: 13.5, fontWeight: 700 }}>{l.title}</span>
-                <span style={{ fontSize: 11, fontWeight: 800, color: t.from, whiteSpace: 'nowrap' }}>{counts[l.id]} Qs →</span>
+                <span style={{ fontSize: 17, fontWeight: 700 }}>{l.title}</span>
+                <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--lg-ink)', whiteSpace: 'nowrap' }}><Tl en={`${counts[l.id]} questions`} bn={`${counts[l.id]}টা প্রশ্ন`} /></span>
               </button>
             ))}
           </div>
@@ -142,10 +147,10 @@ export default function QuestionBankPage() {
   return (
     <GlassPage>
       <div className={ui.wrap}>
-        <h1 className={ui.title}>Question bank</h1>
-        <p className={ui.lead}>Pick a course, then practice a single lesson or take the full-course exam.</p>
+        <h1 className={ui.title}><Tx>Question bank</Tx></h1>
+        <p className={ui.lead}><Tx>Pick a course, then practice a single lesson or take the full-course exam.</Tx></p>
 
-        {loading && <p style={{ fontSize: 13, opacity: 0.6 }}>Loading…</p>}
+        {loading && <p style={{ fontSize: 16, opacity: 0.6 }}><Tx>Loading…</Tx></p>}
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(250px, 100%), 1fr))', gap: 14 }}>
           {courses.map((c) => {
@@ -158,7 +163,7 @@ export default function QuestionBankPage() {
                 <div style={{ padding: '18px 18px 16px' }}>
                   <div style={{ width: 44, height: 44, borderRadius: 12, background: `linear-gradient(135deg, ${t.from}, ${t.to})`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, marginBottom: 12 }}>{t.emoji}</div>
                   <p style={{ fontSize: 17, fontWeight: 700, margin: '0 0 4px', lineHeight: 1.3 }}>{c.title}</p>
-                  <p style={{ fontSize: 14, color: 'var(--foreground-muted)', margin: 0 }}>{n} questions</p>
+                  <p style={{ fontSize: 14, color: 'var(--foreground-muted)', margin: 0 }}><Tl en={`${n} questions`} bn={`${n}টা প্রশ্ন`} /></p>
                 </div>
               </button>
             )

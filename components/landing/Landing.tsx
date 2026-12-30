@@ -1,11 +1,14 @@
 'use client'
 
+import { Tl } from '@/components/ui/Tl'
+import Tx from '@/components/ui/Tx'
 import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { Space_Grotesk } from 'next/font/google'
 import styles from './Landing.module.css'
 import StudyHero from '@/components/three/StudyHero'
 import { WishLink } from '@/components/WishBox'
+import JourneyBanner from './JourneyBanner'
 import ToolsShowcase from './ToolsShowcase'
 import { TOOLS } from '@/components/tools/registry'
 
@@ -49,11 +52,11 @@ export function CourseHighlights({ courses, lessonCounts }: { courses: any[]; le
   if (!courses || courses.length === 0) return null
   return (
     <section className={styles.highlights}>
-      <p className={styles.stopTag} style={{ textAlign: 'center' }}>Pick your path</p>
+      <p className={styles.stopTag} style={{ textAlign: 'center' }}><Tx>Pick your path</Tx></p>
       <h2 className={`${styles.chapterTitle} ${grotesk.className}`} style={{ textAlign: 'center', margin: '0 auto 8px' }}>
-        {courses.length} course{courses.length === 1 ? '' : 's'} — and growing
+        <Tl en={`${courses.length} courses — and growing`} bn={`${courses.length}টা কোর্স, আরও আসছে`} />
       </h2>
-      <p className={styles.highlightsSub}>Every course: interactive lessons, three-level quizzes, and live tools.</p>
+      <p className={styles.highlightsSub}><Tx>Every course: interactive lessons, three-level quizzes, and live tools.</Tx></p>
       <div className={styles.highlightGrid}>
         {courses.map((c) => (
           <Link key={c.id} href={`/courses/${c.id}`} className={styles.highlightCard}>
@@ -62,9 +65,9 @@ export function CourseHighlights({ courses, lessonCounts }: { courses: any[]; le
             <span className={styles.hlCat}>{c.category || c.subject || 'Course'}</span>
             <span className={styles.hlTitle}>{c.title}</span>
             <span className={styles.hlMeta}>
-              {lessonCounts[c.id] ? `${lessonCounts[c.id]} lessons` : 'New'} · Free
+              <Tl en={`${lessonCounts[c.id] ? `${lessonCounts[c.id]} lessons` : 'New'}, free`} bn={`${lessonCounts[c.id] ? `${lessonCounts[c.id]}টা লেসন` : 'নতুন'}, ফ্রি`} />
             </span>
-            <span className={styles.hlGo}>Start →</span>
+            <span className={styles.hlGo}><Tx>Start →</Tx></span>
           </Link>
         ))}
       </div>
@@ -128,32 +131,31 @@ export default function Landing({
       <section className={styles.heroSplit}>
         <div className={styles.heroLeft}>
           <h1 className={`${styles.headline} ${styles.headlineLeft} ${grotesk.className}`}>
-            <span className={styles.line}><span>Study like</span></span>
-            <span className={styles.line}><span>it&apos;s a <em className={styles.gold} style={{ fontStyle: 'normal' }}>game</em>,</span></span>
-            <span className={styles.line}><span>learn like a <em className={styles.accentText} style={{ fontStyle: 'normal' }}>pro</em>.</span></span>
+            <span className={styles.line}><span><Tx>Study like</Tx></span></span>
+            <span className={styles.line}><span><Tx>it&apos;s a</Tx>{' '}<em className={styles.gold} style={{ fontStyle: 'normal' }}><Tx>game</Tx></em>,</span></span>
+            <span className={styles.line}><span><Tx>learn like a</Tx>{' '}<em className={styles.accentText} style={{ fontStyle: 'normal' }}><Tx>pro</Tx></em>.</span></span>
           </h1>
           <p className={styles.subLeft}>
-            Interactive lessons, live algorithm machines, and quizzes at three levels —
-            across math, programming, databases and more. No fees. No ads. Just study.
+            <Tx>Interactive lessons, live algorithm machines, and quizzes at three levels — across math, programming, databases and more. No fees. No ads. Just study.</Tx>
           </p>
           <div className={styles.ctaRowLeft}>
             {isLoggedIn ? (
               <>
-                <Link href="/dashboard" className={styles.ctaPrimary}>Continue in your dashboard →</Link>
-                <Link href="/courses" className={styles.ctaGhost}>Browse courses</Link>
+                <Link href="/dashboard" className={styles.ctaPrimary}><Tx>Continue in your dashboard →</Tx></Link>
+                <Link href="/courses" className={styles.ctaGhost}><Tx>Browse courses</Tx></Link>
               </>
             ) : (
               <>
-                <Link href="/courses" className={styles.ctaPrimary}>Start learning free →</Link>
-                <Link href="/signup" className={styles.ctaGhost}>Create account</Link>
+                <Link href="/courses" className={styles.ctaPrimary}><Tx>Start learning free →</Tx></Link>
+                <Link href="/signup" className={styles.ctaGhost}><Tx>Create account</Tx></Link>
               </>
             )}
           </div>
           <div className={styles.statChips}>
-            <div className={styles.statChip}><b>{stats.courses}</b><span>courses</span></div>
-            <div className={styles.statChip}><b>{stats.lessons}</b><span>lessons</span></div>
-            <div className={styles.statChip}><b>{stats.quizzes}+</b><span>quiz questions</span></div>
-            <div className={styles.statChip}><b>{TOOLS.length}</b><span>live tools</span></div>
+            <div className={styles.statChip}><b>{stats.courses}</b><span><Tx>courses</Tx></span></div>
+            <div className={styles.statChip}><b>{stats.lessons}</b><span><Tx>lessons</Tx></span></div>
+            <div className={styles.statChip}><b>{stats.quizzes}+</b><span><Tx>quiz questions</Tx></span></div>
+            <div className={styles.statChip}><b>{TOOLS.length}</b><span><Tx>live tools</Tx></span></div>
           </div>
         </div>
 
@@ -164,6 +166,8 @@ export default function Landing({
 
       <ToolsShowcase />
 
+      <JourneyBanner />
+
       <CourseHighlights courses={courses} lessonCounts={lessonCounts} />
 
       {/* ---------- THE PATH ---------- */}
@@ -173,11 +177,10 @@ export default function Landing({
 
         <section className={styles.chapter}>
           <div className={`${styles.panel} ${styles.fromLeft}`}>
-            <p className={styles.stopTag}>Stop 1 — Learn</p>
-            <h2 className={`${styles.chapterTitle} ${grotesk.className}`}>Lessons you can touch</h2>
+            <p className={styles.stopTag}><Tx>Stop 1 — Learn</Tx></p>
+            <h2 className={`${styles.chapterTitle} ${grotesk.className}`}><Tx>Lessons you can touch</Tx></h2>
             <p className={styles.chapterText}>
-              Every topic is a story with expandable steps, click-to-reveal answers,
-              and quick checkpoints that clear confusion before you scroll on.
+              <Tx>Every topic is a story with expandable steps, click-to-reveal answers, and quick checkpoints that clear confusion before you scroll on.</Tx>
             </p>
           </div>
           <div className={styles.stopCol}><div className={styles.bulb}><div className={styles.bulbGlow} /><Stop d="M9.5 18h5M10.500 21h3M12 3a6 6 0 0 1 3.600 10.800c-.8.6-1.100 1.200-1.100 2.200h-5c0-1-.3-1.600-1.100-2.200A6 6 0 0 1 12 3z" /></div></div>
@@ -203,22 +206,20 @@ export default function Landing({
           </div>
           <div className={styles.stopCol}><div className={styles.bulb}><div className={styles.bulbGlow} /><Stop d="M5 12.500l4.500 4.500L19 7.500" /></div></div>
           <div className={`${styles.panel} ${styles.fromRight}`}>
-            <p className={styles.stopTag}>Stop 2 — Practice</p>
-            <h2 className={`${styles.chapterTitle} ${grotesk.className}`}>Easy. Medium. Hard.</h2>
+            <p className={styles.stopTag}><Tx>Stop 2 — Practice</Tx></p>
+            <h2 className={`${styles.chapterTitle} ${grotesk.className}`}><Tx>Easy. Medium. Hard.</Tx></h2>
             <p className={styles.chapterText}>
-              Quizzes on every lesson at three levels, plus long questions with
-              step-by-step solutions — covering normal cases, tricky cases and exceptions.
+              <Tx>Quizzes on every lesson at three levels, plus long questions with step-by-step solutions — covering normal cases, tricky cases and exceptions.</Tx>
             </p>
           </div>
         </section>
 
         <section className={styles.chapter}>
           <div className={`${styles.panel} ${styles.fromLeft}`}>
-            <p className={styles.stopTag}>Stop 3 — Play</p>
-            <h2 className={`${styles.chapterTitle} ${grotesk.className}`}>Machines, not just pages</h2>
+            <p className={styles.stopTag}><Tx>Stop 3 — Play</Tx></p>
+            <h2 className={`${styles.chapterTitle} ${grotesk.className}`}><Tx>Machines, not just pages</Tx></h2>
             <p className={styles.chapterText}>
-              Watch algorithms run line by line, race searches, overflow a stack on
-              purpose. {TOOLS.length} live tools, and more arriving with every course.
+              <Tl en={`Watch algorithms run line by line, then sort, search and build trees with your own mouse and see your score. ${TOOLS.length} live tools, and more arriving with every course.`} bn={`অ্যালগরিদমকে লাইন ধরে চলতে দেখো, তারপর মাউস দিয়ে নিজে সাজাও, খোঁজো, গাছ বানাও আর স্কোর দেখো। ${TOOLS.length}টা টুল, আরও আসছে।`} />
             </p>
           </div>
           <div className={styles.stopCol}><div className={styles.bulb}><div className={styles.bulbGlow} /><Stop d="M8.500 8 4 12l4.500 4M15.500 8l4.500 4-4.500 4M13.500 5.500l-3 13" /></div></div>
@@ -252,12 +253,10 @@ export default function Landing({
           </div>
           <div className={styles.stopCol}><div className={styles.bulb}><div className={styles.bulbGlow} /><Stop d="M4 19V5M4 19h16M7.500 15l3.500-4 3 2.500L19 7.500" /></div></div>
           <div className={`${styles.panel} ${styles.fromRight}`}>
-            <p className={styles.stopTag}>Stop 4 — Track</p>
-            <h2 className={`${styles.chapterTitle} ${grotesk.className}`}>Your progress, lit up</h2>
+            <p className={styles.stopTag}><Tx>Stop 4 — Track</Tx></p>
+            <h2 className={`${styles.chapterTitle} ${grotesk.className}`}><Tx>Your progress, lit up</Tx></h2>
             <p className={styles.chapterText}>
-              Every finished lesson lights a bulb on your roadmap — across{' '}
-              {stats.courses > 0 ? `all ${stats.courses} courses` : 'every course'}, with more bulbs
-              appearing as new lessons arrive. The path never ends; it grows.
+              <Tl en={`Every finished lesson lights a star on your road map, across ${stats.courses > 0 ? `all ${stats.courses} courses` : 'every course'}, with more stars appearing as new lessons arrive.`} bn={`প্রতিটা শেষ করা লেসন তোমার রোড ম্যাপে একটা তারা জ্বালায়, ${stats.courses > 0 ? `${stats.courses}টা কোর্স জুড়ে` : 'সব কোর্সে'}। নতুন লেসন এলে তারাও বাড়ে।`} />
             </p>
           </div>
         </section>
@@ -266,12 +265,12 @@ export default function Landing({
       {/* ---------- FINALE ---------- */}
       <section className={styles.finale}>
         <h2 className={`${styles.finaleTitle} ${grotesk.className}`}>
-          What should we build <span className={styles.gold}>next</span>?
+          <Tl en="What should we build" bn="এরপর কী" /> <span className={styles.gold}><Tl en="next" bn="বানাব" /></span>?
         </h2>
-        <p className={styles.finaleSub}>This site is free and made by one student. The next lesson, tool or fix can be your idea.</p>
+        <p className={styles.finaleSub}><Tx>This site is free and made by one student. The next lesson, tool or fix can be your idea.</Tx></p>
         <div className={styles.ctaRow} style={{ opacity: 1, animation: 'none' }}>
-          <Link href="/courses" className={styles.ctaGhost}>Browse courses</Link>
-          <WishLink className={styles.ctaPrimary}>Make a wish</WishLink>
+          <Link href="/courses" className={styles.ctaGhost}><Tx>Browse courses</Tx></Link>
+          <WishLink className={styles.ctaPrimary}><Tx>Make a wish</Tx></WishLink>
         </div>
       </section>
     </div>

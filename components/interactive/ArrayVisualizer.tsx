@@ -1,5 +1,6 @@
 'use client'
 
+import Tx from '@/components/ui/Tx'
 import { useState } from 'react'
 import StepLab from './ds/StepLab'
 import CodePanel from './ds/CodePanel'
@@ -36,19 +37,19 @@ export default function ArrayVisualizer() {
 
   return (
     <>
-      <p className={css.idea}>An array is a row of places next to each other. Reading any place is instant, but adding or removing in the middle means everyone after it has to move.</p>
-      <p className={css.bn} lang="bn">Array হলো পাশাপাশি সাজানো কয়েকটা ঘর। যেকোনো ঘর সাথে সাথে পড়া যায়, কিন্তু মাঝখানে কিছু ঢোকাতে বা মুছতে গেলে পরের সবাইকে সরতে হয়।</p>
+      <p className={`${css.idea} only-en`}>An array is a row of places next to each other. Reading any place is instant, but adding or removing in the middle means everyone after it has to move.</p>
+      <p className={`${css.bn} only-bn`} lang="bn">Array হলো পাশাপাশি সাজানো কয়েকটা ঘর। যেকোনো ঘর সাথে সাথে পড়া যায়, কিন্তু মাঝখানে কিছু ঢোকাতে বা মুছতে গেলে পরের সবাইকে সরতে হয়।</p>
       <StepLab
         frames={frames} start={frames.length > 1 ? 'play' : 'wait'} make={make}
         controls={
           <form className={css.ops} onSubmit={(e) => { e.preventDefault(); run('insert') }}>
-            <label>Value<input value={value} inputMode="numeric" onChange={(e) => setValue(e.target.value)} /></label>
-            <label>Index<input value={index} inputMode="numeric" onChange={(e) => setIndex(e.target.value)} /></label>
-            <button type="submit" className={css.main}>Insert</button>
-            <button type="button" onClick={() => run('delete')}>Delete</button>
-            <button type="button" onClick={() => run('search')}>Search</button>
-            <button type="button" onClick={() => run('reverse')}>Reverse</button>
-            <button type="button" onClick={() => { setFrames([freshRow(ARRAY_NUMS, SIZE)]); setNums(ARRAY_NUMS) }}>Start over</button>
+            <label><Tx>Value</Tx><input value={value} inputMode="numeric" onChange={(e) => setValue(e.target.value)} /></label>
+            <label><Tx>Index</Tx><input value={index} inputMode="numeric" onChange={(e) => setIndex(e.target.value)} /></label>
+            <button type="submit" className={css.main}><Tx>Insert</Tx></button>
+            <button type="button" onClick={() => run('delete')}><Tx>Delete</Tx></button>
+            <button type="button" onClick={() => run('search')}><Tx>Search</Tx></button>
+            <button type="button" onClick={() => run('reverse')}><Tx>Reverse</Tx></button>
+            <button type="button" onClick={() => { setFrames([freshRow(ARRAY_NUMS, SIZE)]); setNums(ARRAY_NUMS) }}><Tx>Start over</Tx></button>
           </form>
         }
         corner={(f) => <><b>{f.n}</b> of {SIZE} places used</>}

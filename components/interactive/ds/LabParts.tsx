@@ -1,5 +1,7 @@
 'use client'
 
+import Say from '@/components/interactive/ds/Say'
+import Tx from '@/components/ui/Tx'
 import type { ReactNode } from 'react'
 import type { Pace } from './useStepper'
 import styles from './Lab.module.css'
@@ -11,10 +13,10 @@ export function Segment<T extends string>({ label, value, options, onChange, dis
 }) {
   return (
     <div className={styles.field}>
-      <span>{label}</span>
+      <span><Tx>{label}</Tx></span>
       <div className={styles.seg} role="group" aria-label={label}>
         {options.map((o) => (
-          <button key={o.id} type="button" disabled={disabled} aria-pressed={value === o.id} className={value === o.id ? styles.segOn : ''} onClick={() => onChange(o.id)}>{o.label}</button>
+          <button key={o.id} type="button" disabled={disabled} aria-pressed={value === o.id} className={value === o.id ? styles.segOn : ''} onClick={() => onChange(o.id)}><Tx>{o.label}</Tx></button>
         ))}
       </div>
     </div>
@@ -28,7 +30,7 @@ export const PACES: { id: Pace; label: string }[] = [
 export function SizePicker({ value, min, max, onChange, disabled }: { value: number; min: number; max: number; onChange: (n: number) => void; disabled?: boolean }) {
   return (
     <div className={styles.field}>
-      <span>Size</span>
+      <span><Tx>Size</Tx></span>
       <div className={styles.sizer}>
         <button type="button" aria-label="Smaller" disabled={disabled || value <= min} onClick={() => onChange(value - 1)}>−</button>
         <output>{value}</output>
@@ -46,7 +48,7 @@ export function Missions({ items, done }: { items: { id: string; text: string }[
         return (
           <li key={m.id} className={ok ? styles.missionDone : ''}>
             <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5" />{ok && <path d="M6 10.4l2.7 2.7L14.2 7.4" />}</svg>
-            <span>{m.text}{ok && <span className={styles.sr}> (done)</span>}</span>
+            <span><Tx>{m.text}</Tx>{ok && <span className={styles.sr}> (done)</span>}</span>
           </li>
         )
       })}
@@ -60,7 +62,7 @@ export type Cell = { value: number | null; state: 'live' | 'old' | 'empty'; mark
 export function MemoryStrip({ name, cells, vars }: { name: string; cells: Cell[]; vars: ReactNode }) {
   return (
     <div className={styles.memory}>
-      <p className={styles.memTitle}>What the array looks like in memory</p>
+      <p className={styles.memTitle}><Tx>What the array looks like in memory</Tx></p>
       <div className={styles.memRow}>
         {cells.map((c, i) => (
           <div key={i} className={styles.cellWrap}>
@@ -78,8 +80,8 @@ export function MemoryStrip({ name, cells, vars }: { name: string; cells: Cell[]
 export function Message({ tone, children, waiting, onNext }: { tone: Tone; children: ReactNode; waiting: boolean; onNext: () => void }) {
   return (
     <div className={`${styles.msg} ${tone === 'bad' ? styles.msgBad : tone === 'good' ? styles.msgGood : ''}`}>
-      <p role="status">{children}</p>
-      {waiting && <button type="button" className={styles.next} onClick={onNext} autoFocus>Next step</button>}
+      <p role="status">{typeof children === 'string' ? <Say>{children}</Say> : children}</p>
+      {waiting && <button type="button" className={styles.next} onClick={onNext} autoFocus><Tx>Next step</Tx></button>}
     </div>
   )
 }

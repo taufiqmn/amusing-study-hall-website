@@ -14,9 +14,9 @@ import styles from './Glass.module.css'
 
 export const Calm = createContext<(n: number) => void>(() => {})
 
-const ORDER = ['/dashboard', '/courses', '/question-bank', '/tools', '/compiler', '/login', '/signup']
-const place = (p: string) => (p === '/' ? -1 : ORDER.findIndex((o) => p.startsWith(o === '/courses' && p.startsWith('/lessons') ? '/lessons' : o)))
-const depth = (p: string) => (p.startsWith('/lessons') ? 3 : p.split('/').filter(Boolean).length)
+const ORDER = ['/dashboard', '/courses', '/practice', '/question-bank', '/tools', '/compiler', '/login', '/signup']
+const place = (p: string) => (p === '/' ? -1 : ORDER.findIndex((o) => p.startsWith(o === '/courses' && /^\/(lessons|journey)/.test(p) ? p : o)))
+const depth = (p: string) => (p.startsWith('/lessons') || p.startsWith('/journey/') ? 3 : p.split('/').filter(Boolean).length)
 
 export default function SiteShell({ children }: { children: ReactNode }) {
   const path = usePathname()

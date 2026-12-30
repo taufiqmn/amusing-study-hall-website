@@ -1,3 +1,4 @@
+import Tx from '@/components/ui/Tx'
 import { WishLink } from '@/components/WishBox'
 
 export default function Footer() {
@@ -19,12 +20,12 @@ export default function Footer() {
       </p>
 
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18 }}>
-        <WishLink><span style={{ fontSize: 14, color: 'var(--accent)', cursor: 'pointer' }}>Make a wish</span></WishLink>
+        <WishLink><span style={{ fontSize: 14, color: 'var(--accent)', cursor: 'pointer' }}><Tx>Make a wish</Tx></span></WishLink>
         <a href="/privacy" style={{ fontSize: 14, color: 'var(--accent)' }}>
-          Privacy Policy
+          <Tx>Privacy Policy</Tx>
         </a>
         <a href="/terms" style={{ fontSize: 14, color: 'var(--accent)' }}>
-          Terms
+          <Tx>Terms</Tx>
         </a>
         <a href="https://www.youtube.com/@amusingstudyhall" target="_blank" rel="noopener noreferrer" style={{ fontSize: 14, color: 'var(--accent)' }}>
           YouTube

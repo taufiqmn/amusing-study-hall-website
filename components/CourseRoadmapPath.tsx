@@ -1,5 +1,7 @@
 'use client'
 
+import { Tl } from '@/components/ui/Tl'
+import Tx from '@/components/ui/Tx'
 import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import styles from './CourseRoadmapPath.module.css'
@@ -93,11 +95,11 @@ export default function CourseRoadmapPath({ lessons, completedIds }: { lessons: 
             <span className="shine-overlay" aria-hidden="true" />
             <CornerBulb status={status} />
             <p className={`${styles.tag} ${styles['tag_' + status]}`}>
-              Lesson {i + 1}, {STATUS_TEXT[status].toLowerCase()}
+              <Tl en={`Lesson ${i + 1}`} bn={`লেসন ${i + 1}`} />, <Tx>{STATUS_TEXT[status].toLowerCase()}</Tx>
             </p>
             <h3 className={styles.title}>{lesson.title}</h3>
             {lesson.explanation && <p className={styles.desc}>{lesson.explanation}</p>}
-            <span className={styles.go}>{status === 'completed' ? 'Read again' : status === 'unlocked' ? 'Start lesson' : 'Open lesson'}</span>
+            <span className={styles.go}><Tx>{status === 'completed' ? 'Read again' : status === 'unlocked' ? 'Start lesson' : 'Open lesson'}</Tx></span>
           </div>
         )
         return (

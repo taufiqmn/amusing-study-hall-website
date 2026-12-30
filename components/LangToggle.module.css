@@ -1,0 +1,8 @@
+.btn { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 86px; height: 42px; padding: 4px; border: 0; background: none; border-radius: 99px; color: var(--foreground); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; flex: none; }
+.btn > span { position: relative; display: grid; place-items: center; transition: color 0.3s; line-height: 1; }
+.btn > span:first-child { position: absolute; } .btn [data-on] { color: #fff; }
+.knob { position: absolute !important; top: 4px; bottom: 4px; left: 4px; width: 39px; border-radius: 99px; background: linear-gradient(180deg, #8a5cff, #6528d8); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.55), 0 6px 14px -6px rgba(101, 40, 216, 0.9); transition: transform 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.btn[aria-checked='true'] .knob { transform: translateX(39px); }
+.btn:active .knob { width: 44px; } .btn[aria-checked='true']:active .knob { transform: translateX(34px); }
+@media (max-width: 760px) { .btn { width: 70px; height: 40px; font-size: 14px; } .knob { width: 31px; } .btn[aria-checked='true'] .knob { transform: translateX(31px); } }
+@media (prefers-reduced-motion: reduce) { .knob { transition: none; } }

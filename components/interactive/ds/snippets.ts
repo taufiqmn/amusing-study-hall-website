@@ -5,6 +5,7 @@
 // the screen. It links the line to the matching animation step, so the same
 // step lights up the right line in every language.
 
+import { WORDS } from './extra'
 import { ARRAY_NUMS, SORTED_NUMS, basicSource, isBasic, type Basic } from './basics'
 import { DEFAULT_NUMS, isAlgo, sortSource, type Algo } from './sorts'
 
@@ -479,7 +480,7 @@ export function getLines(topic: Topic, style: Style, lang: Lang, size: number, g
   if (!src) return null
   return src.split('\n').map((raw) => {
     const tags = [...raw.matchAll(TAG)].map((m) => m[1])
-    return { text: raw.replace(TAG, '').replace('{{SIZE}}', String(size)).replace('{{ARR}}', nums.join(', ')).replace('{{N}}', String(nums.length)).trimEnd(), tag: tags.join(' ') || undefined }
+    return { text: raw.replace(TAG, '').replace('{{SIZE}}', String(size)).replace('{{WORD}}', WORDS[size] ?? WORDS[0]).replace('{{ARR}}', nums.join(', ')).replace('{{N}}', String(nums.length)).trimEnd(), tag: tags.join(' ') || undefined }
   })
 }
 

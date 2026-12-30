@@ -1,5 +1,6 @@
 'use client'
 
+import Tx from '@/components/ui/Tx'
 import { useEffect, useRef, useState } from 'react'
 import { useTheme } from '@/lib/theme-context'
 import type { StackScene } from './ds/StackScene'
@@ -158,7 +159,7 @@ export default function StackPlayground({ defaultSize = 5, initial = [] }: { def
       <div className={styles.bar}>
         <SizePicker value={size} min={MIN} max={MAX} disabled={busy} onChange={reset} />
         <Segment label="Speed" value={pace} options={PACES} onChange={setPace} />
-        <button type="button" className={styles.quiet} disabled={busy} onClick={() => reset()}>Start over</button>
+        <button type="button" className={styles.quiet} disabled={busy} onClick={() => reset()}><Tx>Start over</Tx></button>
       </div>
 
       <div className={styles.split}>
@@ -166,7 +167,7 @@ export default function StackPlayground({ defaultSize = 5, initial = [] }: { def
           <div className={`${styles.stage} ${flat ? styles.stageFlat : ''}`}>
             <div ref={host} className={styles.canvas} />
             {flat && <p className={styles.flatNote}>This device can&apos;t show the 3D box. The array below shows every step.</p>}
-            {!flat && <button type="button" className={styles.view} onClick={() => scene.current?.resetView()}>Reset view</button>}
+            {!flat && <button type="button" className={styles.view} onClick={() => scene.current?.resetView()}><Tx>Reset view</Tx></button>}
           </div>
           <form className={styles.dock} onSubmit={(e) => { e.preventDefault(); push() }}>
             <input aria-label="Number to push" inputMode="numeric" maxLength={4} value={value} onChange={(e) => setValue(e.target.value.replace(/[^\d-]/g, ''))} />

@@ -1,5 +1,6 @@
 'use client'
 
+import Tx from '@/components/ui/Tx'
 import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
@@ -233,7 +234,7 @@ export default function LessonClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lesson?.id])
 
-  if (!lesson) return <p style={{ padding: 20 }}>Lesson not found.</p>
+  if (!lesson) return <p style={{ padding: 20 }}><Tx>Lesson not found.</Tx></p>
 
   const currentIndex = siblings.findIndex((l) => l.id === lesson.id)
   const prevLesson = currentIndex > 0 ? siblings[currentIndex - 1] : null
@@ -250,7 +251,7 @@ export default function LessonClient({
           onClick={() => router.push(`/courses/${lesson.course_id}`)}
           style={{ fontSize: 15, fontWeight: 650, background: 'none', border: 'none', color: 'var(--lg-ink)', cursor: 'pointer', marginBottom: 10, padding: '8px 4px' }}
         >
-          ‹ Back to course
+          <Tx>‹ Back to course</Tx>
         </button>
 
         {isStory(lesson) ? (
@@ -307,7 +308,7 @@ export default function LessonClient({
 
           {lesson.practice && (
             <div style={{ marginBottom: 24 }}>
-              <h2 style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>Practice</h2>
+              <h2 style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}><Tx>Practice</Tx></h2>
               <div style={{ background: 'var(--background)', border: '1px solid var(--card-border)', borderRadius: 12, padding: 16 }}>
                 <p style={{ fontSize: 13, opacity: 0.85 }}>{lesson.practice}</p>
               </div>
@@ -315,7 +316,7 @@ export default function LessonClient({
           )}
 
           <div style={{ marginBottom: 24 }}>
-            <h2 style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>Practice</h2>
+            <h2 style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}><Tx>Practice</Tx></h2>
             <PracticeSection
               lessonId={lesson.id}
               longQuestions={
@@ -332,7 +333,7 @@ export default function LessonClient({
 
           {!user && (
             <p style={{ fontSize: 14.5, color: 'var(--foreground-muted)', textAlign: 'center', margin: '14px 0 8px' }}>
-              <a href="/signup" style={{ color: 'var(--lg-ink)', fontWeight: 650 }}>Sign up</a> to save your progress and track time spent
+              <a href="/signup" style={{ color: 'var(--lg-ink)', fontWeight: 650 }}><Tx>Sign up</Tx></a> to save your progress and track time spent
             </p>
           )}
 
@@ -353,7 +354,7 @@ export default function LessonClient({
                 cursor: prevLesson ? 'pointer' : 'not-allowed',
               }}
             >
-              Previous
+              <Tx>Previous</Tx>
             </button>
 
             <button

@@ -1,5 +1,6 @@
 'use client'
 
+import Tx from '@/components/ui/Tx'
 import { useMemo, useState } from 'react'
 import StepLab from './ds/StepLab'
 import CodePanel from './ds/CodePanel'
@@ -27,8 +28,8 @@ export default function HanoiVisualizer({ disks = 3 }: { disks?: number }) {
 
   return (
     <>
-      <p className={css.idea}>Move the whole tower to C, one disk at a time. The trick is to trust the function: to move 3 disks, first ask for 2, move the big one, then ask for 2 again.</p>
-      <p className={css.bn} lang="bn">পুরো টাওয়ারটা C-তে নিতে হবে, একবারে একটা করে। কৌশলটা হলো: ৩টা সরাতে আগে উপরের ২টা সরাও, বড়টা নাও, তারপর আবার সেই ২টা। এভাবে নিজেকেই ডাকাকে বলে recursion।</p>
+      <p className={`${css.idea} only-en`}>Move the whole tower to C, one disk at a time. The trick is to trust the function: to move 3 disks, first ask for 2, move the big one, then ask for 2 again.</p>
+      <p className={`${css.bn} only-bn`} lang="bn">পুরো টাওয়ারটা C-তে নিতে হবে, একবারে একটা করে। কৌশলটা হলো: ৩টা সরাতে আগে উপরের ২টা সরাও, বড়টা নাও, তারপর আবার সেই ২টা। এভাবে নিজেকেই ডাকাকে বলে recursion।</p>
       <StepLab
         frames={playing ? turn : solution} start="wait" make={make} pace={playing ? 1 : size > 4 ? 1.7 : 1} onPick={press}
         controls={<>
@@ -37,13 +38,13 @@ export default function HanoiVisualizer({ disks = 3 }: { disks?: number }) {
         </>}
         dock={playing ? <>
           {PEGS.map((p, i) => <button key={p} type="button" className={mine.hand ? lab.primary : lab.glassBtn} onClick={() => press(i)} aria-label={mine.hand ? `Put the disk on ${p}` : `Take a disk from ${p}`}>{p}</button>)}
-          <button type="button" className={lab.glassBtn} onClick={() => reset(size)}>Restart</button>
+          <button type="button" className={lab.glassBtn} onClick={() => reset(size)}><Tx>Restart</Tx></button>
         </> : undefined}
         corner={(f) => <><b>{f.moves}</b> of {best} {best === 1 ? 'move' : 'moves'}</>}
         code={(f) => <CodePanel topic="hanoi" size={size} active={f.tags} note={f.note} />}
         below={(f) => (
           <div className={css.calls}>
-            <h3>{playing ? 'How many moves does it need?' : 'Jobs waiting on the stack'}</h3>
+            <h3><Tx>{playing ? 'How many moves does it need?' : 'Jobs waiting on the stack'}</Tx></h3>
             {playing ? <p>{size} {size === 1 ? 'disk needs' : 'disks need'} at least {best} {best === 1 ? 'move' : 'moves'}. Every extra disk doubles the work and adds one: 1, 3, 7, 15, 31, 63.</p>
               : f.stack.length ? <ol>{f.stack.map((c, i) => <li key={`${i}-${c.n}-${c.from}-${c.to}`}>hanoi({c.n}, {PEGS[c.from]}, {PEGS[c.helper]}, {PEGS[c.to]})</li>)}</ol>
               : <p>{f.moves ? 'Empty. Every job is finished.' : 'Each call waits here until the smaller job inside it is done.'}</p>}

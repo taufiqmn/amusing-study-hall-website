@@ -1,5 +1,6 @@
 'use client'
 
+import Tx from '@/components/ui/Tx'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 
@@ -107,8 +108,8 @@ export default function ExamQuiz({
 
   const box: React.CSSProperties = { background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 16, padding: 20 }
 
-  if (stage === 'loading') return <div style={box}><p style={{ fontSize: 13, opacity: 0.6, margin: 0 }}>Preparing your exam…</p></div>
-  if (stage === 'empty') return <div style={box}><p style={{ fontSize: 13, margin: 0 }}>No {difficulty !== 'all' ? difficulty + ' ' : ''}questions available here yet. <button onClick={onExit} style={{ color: 'var(--accent)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 }}>← Back</button></p></div>
+  if (stage === 'loading') return <div style={box}><p style={{ fontSize: 13, opacity: 0.6, margin: 0 }}><Tx>Preparing your exam…</Tx></p></div>
+  if (stage === 'empty') return <div style={box}><p style={{ fontSize: 13, margin: 0 }}>No {difficulty !== 'all' ? difficulty + ' ' : ''}questions available here yet. <button onClick={onExit} style={{ color: 'var(--accent)', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 700 }}><Tx>← Back</Tx></button></p></div>
 
   if (stage === 'done' && result) {
     return (
@@ -125,10 +126,10 @@ export default function ExamQuiz({
           ) : (
             <p style={{ fontSize: 13, color: '#4FC3A1', fontWeight: 700, margin: '0 0 12px' }}>Flawless — every topic solid! 🎉</p>
           )}
-          <button onClick={onExit} style={{ fontSize: 13, fontWeight: 800, padding: '10px 22px', borderRadius: 10, border: 'none', background: 'var(--accent)', color: 'white', cursor: 'pointer' }}>Done</button>
+          <button onClick={onExit} style={{ fontSize: 13, fontWeight: 800, padding: '10px 22px', borderRadius: 10, border: 'none', background: 'var(--accent)', color: 'white', cursor: 'pointer' }}><Tx>Done</Tx></button>
         </div>
 
-        <p style={{ fontSize: 12, fontWeight: 800, opacity: 0.6, textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 10px' }}>Review answers</p>
+        <p style={{ fontSize: 12, fontWeight: 800, opacity: 0.6, textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 10px' }}><Tx>Review answers</Tx></p>
         {result.perQ.map((r: any, i: number) => (
           <div key={r.q.id} style={{ ...box, marginBottom: 10 }}>
             <p style={{ fontSize: 13.5, fontWeight: 700, margin: '0 0 8px' }}>{i + 1}. {r.q.question}</p>

@@ -1,5 +1,6 @@
 'use client'
 
+import Tx from '@/components/ui/Tx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { LANGS, getLines, getProgram, type Lang, type Style, type Topic } from './snippets'
@@ -58,8 +59,8 @@ export default function CodePanel({ topic, size, active, note, nums }: { topic: 
           ))}
         </div>
         {second && <div className={styles.seg} role="group" aria-label="Code style">
-          <button type="button" aria-pressed={style === 'scratch'} className={style === 'scratch' ? styles.segOn : ''} onClick={() => setStyle('scratch')}>Build it</button>
-          <button type="button" aria-pressed={style === 'builtin'} className={style === 'builtin' ? styles.segOn : ''} onClick={() => setStyle('builtin')}>{second}</button>
+          <button type="button" aria-pressed={style === 'scratch'} className={style === 'scratch' ? styles.segOn : ''} onClick={() => setStyle('scratch')}><Tx>Build it</Tx></button>
+          <button type="button" aria-pressed={style === 'builtin'} className={style === 'builtin' ? styles.segOn : ''} onClick={() => setStyle('builtin')}><Tx>{second}</Tx></button>
         </div>}
       </div>
 
@@ -83,11 +84,11 @@ export default function CodePanel({ topic, size, active, note, nums }: { topic: 
       </div>
 
       <div className={styles.codeFoot}>
-        <span>{shown === 'builtin' && lines ? isBasic(topic) ? second === 'With pointers' ? 'Same steps, but each link is a real memory address.' : 'The library does these steps for you.' : nums ? 'One line does all the work. The steps on the left are hidden inside it.' : 'A ready-made version grows by itself, so it has no fixed size.' : 'The lit line is the one running now.'}</span>
+        <span><Tx>{shown === 'builtin' && lines ? isBasic(topic) ? second === 'With pointers' ? 'Same steps, but each link is a real memory address.' : 'The library does these steps for you.' : nums ? 'One line does all the work. The steps on the left are hidden inside it.' : 'A ready-made version grows by itself, so it has no fixed size.' : 'The lit line is the one running now.'}</Tx></span>
         {lines && (
           <span className={styles.codeActions}>
-            <button type="button" className={styles.textBtn} onClick={copy}>{copied ? 'Copied' : 'Copy code'}</button>
-            <Link className={styles.textBtn} href={`/compiler?lang=${lang}&example=${topic}&style=${shown}&size=${size}${nums ? `&nums=${nums.join('-')}` : ''}`}>Open in compiler</Link>
+            <button type="button" className={styles.textBtn} onClick={copy}><Tx>{copied ? 'Copied' : 'Copy code'}</Tx></button>
+            <Link className={styles.textBtn} href={`/compiler?lang=${lang}&example=${topic}&style=${shown}&size=${size}${nums ? `&nums=${nums.join('-')}` : ''}`}><Tx>Open in compiler</Tx></Link>
           </span>
         )}
       </div>
