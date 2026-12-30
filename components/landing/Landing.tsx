@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { Space_Grotesk } from 'next/font/google'
 import styles from './Landing.module.css'
+import StudyHero from '@/components/three/StudyHero'
 import ToolsShowcase from './ToolsShowcase'
 import { TOOLS } from '@/components/tools/registry'
 
@@ -70,6 +71,8 @@ export function CourseHighlights({ courses, lessonCounts }: { courses: any[]; le
   )
 }
 
+const Stop = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path pathLength={1} d={d} /></svg>
+
 export default function Landing({
   courses = [],
   stats = { courses: 0, lessons: 0, quizzes: 0 },
@@ -84,7 +87,6 @@ export default function Landing({
   isLoggedIn?: boolean
 }) {
   const pathRef = useRef<HTMLDivElement>(null)
-  const videoRef = useRef<HTMLVideoElement>(null)
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -113,23 +115,9 @@ export default function Landing({
       pathRef.current.style.setProperty('--path-progress', '1')
     }
 
-    const vid = videoRef.current
-    let vObs: IntersectionObserver | null = null
-    if (vid) {
-      if (reduce) vid.pause()
-      else {
-        vObs = new IntersectionObserver(
-          ([entry]) => { if (entry.isIntersecting) vid.play().catch(() => {}); else vid.pause() },
-          { threshold: 0.2 }
-        )
-        vObs.observe(vid)
-      }
-    }
-
     return () => {
       window.removeEventListener('scroll', onScroll)
       observer.disconnect()
-      if (vObs) vObs.disconnect()
     }
   }, [])
 
@@ -138,7 +126,6 @@ export default function Landing({
       {/* ---------- SPLIT HERO ---------- */}
       <section className={styles.heroSplit}>
         <div className={styles.heroLeft}>
-          <span className={styles.eyebrow}>Free · Interactive · Built for students</span>
           <h1 className={`${styles.headline} ${styles.headlineLeft} ${grotesk.className}`}>
             <span className={styles.line}><span>Study like</span></span>
             <span className={styles.line}><span>it&apos;s a <em className={styles.gold} style={{ fontStyle: 'normal' }}>game</em>,</span></span>
@@ -169,24 +156,7 @@ export default function Landing({
           </div>
         </div>
 
-        <div className={styles.heroRight}>
-          <div className={styles.videoFrame} style={{ margin: 0 }}>
-            <video
-              ref={videoRef}
-              className={styles.videoEl}
-              autoPlay
-              muted
-              loop
-              playsInline
-              preload="metadata"
-              poster="/hero-poster.jpg"
-              aria-label="Amusing Study Hall preview video"
-            >
-              <source src="/hero.mp4" type="video/mp4" />
-            </video>
-            <div className={styles.videoGlow} aria-hidden="true" />
-          </div>
-        </div>
+        <div className={styles.heroRight}><StudyHero /></div>
       </section>
 
       <Marquee topics={topics} />
@@ -207,7 +177,7 @@ export default function Landing({
               and quick checkpoints that clear confusion before you scroll on.
             </p>
           </div>
-          <div className={styles.stopCol}><div className={styles.bulb}><div className={styles.bulbGlow} />💡</div></div>
+          <div className={styles.stopCol}><div className={styles.bulb}><div className={styles.bulbGlow} /><Stop d="M9.5 18h5M10.500 21h3M12 3a6 6 0 0 1 3.600 10.800c-.8.6-1.100 1.200-1.100 2.200h-5c0-1-.3-1.600-1.100-2.200A6 6 0 0 1 12 3z" /></div></div>
           <div className={`${styles.mock} ${styles.mockRight}`}>
             <div className={styles.card}>
               <div className={styles.mockRow}>▸ 1. The hook</div>
@@ -228,7 +198,7 @@ export default function Landing({
               <p style={{ fontSize: 11.5, margin: '10px 0 0', opacity: 0.7 }}>📌 Weak topics are saved for review</p>
             </div>
           </div>
-          <div className={styles.stopCol}><div className={styles.bulb}><div className={styles.bulbGlow} />🧩</div></div>
+          <div className={styles.stopCol}><div className={styles.bulb}><div className={styles.bulbGlow} /><Stop d="M5 12.500l4.500 4.500L19 7.500" /></div></div>
           <div className={`${styles.panel} ${styles.fromRight}`}>
             <p className={styles.stopTag}>Stop 2 — Practice</p>
             <h2 className={`${styles.chapterTitle} ${grotesk.className}`}>Easy. Medium. Hard.</h2>
@@ -248,7 +218,7 @@ export default function Landing({
               purpose. {TOOLS.length} live tools, and more arriving with every course.
             </p>
           </div>
-          <div className={styles.stopCol}><div className={styles.bulb}><div className={styles.bulbGlow} />⚙️</div></div>
+          <div className={styles.stopCol}><div className={styles.bulb}><div className={styles.bulbGlow} /><Stop d="M8.500 8 4 12l4.500 4M15.500 8l4.500 4-4.500 4M13.500 5.500l-3 13" /></div></div>
           <div className={`${styles.mock} ${styles.mockRight}`}>
             <div className={styles.terminal}>
               <div style={{ marginBottom: 10 }}>
@@ -277,7 +247,7 @@ export default function Landing({
               <p style={{ fontSize: 11.5, margin: '10px 0 0', opacity: 0.7 }}>⏱ Study time tracked automatically</p>
             </div>
           </div>
-          <div className={styles.stopCol}><div className={styles.bulb}><div className={styles.bulbGlow} />📈</div></div>
+          <div className={styles.stopCol}><div className={styles.bulb}><div className={styles.bulbGlow} /><Stop d="M4 19V5M4 19h16M7.500 15l3.500-4 3 2.500L19 7.500" /></div></div>
           <div className={`${styles.panel} ${styles.fromRight}`}>
             <p className={styles.stopTag}>Stop 4 — Track</p>
             <h2 className={`${styles.chapterTitle} ${grotesk.className}`}>Your progress, lit up</h2>

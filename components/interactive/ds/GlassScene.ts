@@ -45,8 +45,8 @@ export abstract class GlassScene {
   protected glass: THREE.MeshPhysicalMaterial
   /** px at the bottom covered by the button dock */
   protected dock = DOCK
-  private camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100)
-  private renderer: THREE.WebGLRenderer
+  protected camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100)
+  protected renderer: THREE.WebGLRenderer
   private host: HTMLElement
   private tweens: Tween[] = []
   private frame = 0
@@ -58,6 +58,8 @@ export abstract class GlassScene {
   private reduced: boolean
   private dead = false
   private env: THREE.Texture
+  protected key: THREE.DirectionalLight
+  protected fill: THREE.DirectionalLight
   onPick: (index: number) => void = () => {}
 
   /** clear: no backdrop of its own, the page shows through */
@@ -86,9 +88,9 @@ export abstract class GlassScene {
     this.scene.environment = this.env
     this.scene.add(this.world)
 
-    const key = new THREE.DirectionalLight('#ffffff', 1.5)
+    const key = (this.key = new THREE.DirectionalLight('#ffffff', 1.5))
     key.position.set(3, 6, 5)
-    const fill = new THREE.DirectionalLight('#8fdcff', 0.7)
+    const fill = (this.fill = new THREE.DirectionalLight('#8fdcff', 0.7))
     fill.position.set(-5, 2, 3)
     this.scene.add(key, fill)
 

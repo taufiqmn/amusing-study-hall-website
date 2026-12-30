@@ -5,9 +5,11 @@
 // the screen. It links the line to the matching animation step, so the same
 // step lights up the right line in every language.
 
+import { DEFAULT_NUMS, isAlgo, sortSource, type Algo } from './sorts'
+
 export type Lang = 'c' | 'cpp' | 'java' | 'python'
 export type Style = 'scratch' | 'builtin'
-export type Topic = 'stack' | 'queue' | 'circular'
+export type Topic = 'stack' | 'queue' | 'circular' | Algo
 export type CodeLine = { text: string; tag?: string }
 
 export const LANGS: { id: Lang; label: string }[] = [
@@ -450,7 +452,7 @@ if queue:                              #@deq.check
     print(queue[0])                    #@deq.read
     queue.popleft()                    #@deq.move #@deq.reset`
 
-const SOURCES: Record<Topic, Record<Style, Partial<Record<Lang, string>>>> = {
+const SOURCES: Record<Exclude<Topic, Algo>, Record<Style, Partial<Record<Lang, string>>>> = {
   stack: {
     scratch: { c: STACK_C, cpp: STACK_CPP, java: STACK_JAVA, python: STACK_PY },
     builtin: { cpp: STACK_CPP_LIB, java: STACK_JAVA_LIB, python: STACK_PY_LIB },
@@ -468,17 +470,19 @@ const SOURCES: Record<Topic, Record<Style, Partial<Record<Lang, string>>>> = {
 const TAG = /\s*(?:\/\/|#)@([\w.]+)/g
 
 /** Lines ready for the code panel. Returns null when a language has no ready-made version (C). */
-export function getLines(topic: Topic, style: Style, lang: Lang, size: number): CodeLine[] | null {
-  const src = SOURCES[topic][style][lang]
+export function getLines(topic: Topic, style: Style, lang: Lang, size: number, nums: number[] = DEFAULT_NUMS): CodeLine[] | null {
+  const sorting = isAlgo(topic)
+  const src = sorting ? sortSource(topic, style, lang) : SOURCES[topic][style][lang]
+  if (sorting) size = nums.length
   if (!src) return null
   return src.split('\n').map((raw) => {
     const tags = [...raw.matchAll(TAG)].map((m) => m[1])
-    return { text: raw.replace(TAG, '').replace('{{SIZE}}', String(size)).trimEnd(), tag: tags.join(' ') || undefined }
+    return { text: raw.replace(TAG, '').replace('{{SIZE}}', String(size)).replace('{{ARR}}', nums.join(', ')).trimEnd(), tag: tags.join(' ') || undefined }
   })
 }
 
 /** The whole program as plain text, for Copy and for the Compiler page. */
-export function getProgram(topic: Topic, style: Style, lang: Lang, size = 5): string | null {
-  const lines = getLines(topic, style, lang, size)
+export function getProgram(topic: Topic, style: Style, lang: Lang, size = 5, nums?: number[]): string | null {
+  const lines = getLines(topic, style, lang, size, nums)
   return lines ? lines.map((l) => l.text).join('\n') + '\n' : null
 }

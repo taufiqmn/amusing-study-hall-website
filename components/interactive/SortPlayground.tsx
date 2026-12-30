@@ -1,0 +1,169 @@
+'use client'
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { useTheme } from '@/lib/theme-context'
+import { LiquidTabs } from '@/components/ui/Liquid'
+import type { SortScene } from './ds/SortScene'
+import CodePanel from './ds/CodePanel'
+import { ALGOS, DEFAULT_NUMS, isAlgo, record, type Algo } from './ds/sorts'
+import { Segment } from './ds/LabParts'
+import lab from './ds/Lab.module.css'
+import styles from './SortPlayground.module.css'
+
+// SORTING: five algorithms on the same glass shelf, with the running line of code beside it.
+// In lessons:  { "b": "interactive", "name": "sort-visualizer", "props": { "algo": "merge" } }
+// Straight to one of them:  /tools?tool=quick-sort
+
+type Speed = 'slow' | 'normal' | 'fast'
+const RATE: Record<Speed, number> = { slow: 0.55, normal: 1, fast: 2.6 }
+const SPEEDS: { id: Speed; label: string }[] = [{ id: 'slow', label: 'Slow' }, { id: 'normal', label: 'Normal' }, { id: 'fast', label: 'Fast' }]
+const MIN = 3, MAX = 9
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
+const random = (n: number) => Array.from({ length: n }, () => 5 + Math.floor(Math.random() * 94))
+
+export default function SortPlayground({ algo: given, nums: start = DEFAULT_NUMS }: { algo?: Algo; nums?: number[] }) {
+  const { theme } = useTheme()
+  const asked = (useSearchParams()?.get('tool') || '').replace(/-sort$/, '')
+  const [algo, setAlgo] = useState<Algo>(() => given ?? (isAlgo(asked) ? asked : 'bubble'))
+  const [nums, setNums] = useState<number[]>(start)
+  const [typed, setTyped] = useState(start.join(', '))
+  const [wrong, setWrong] = useState('')
+  const [at, setAt] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const [speed, setSpeed] = useState<Speed>('normal')
+  const [flat, setFlat] = useState(false)
+  const [ready, setReady] = useState(false)
+
+  const frames = useMemo(() => record(algo, nums), [algo, nums])
+  const info = ALGOS.find((a) => a.id === algo)!
+  const frame = frames[Math.min(at, frames.length - 1)]
+  const last = frames.length - 1
+
+  const host = useRef<HTMLDivElement>(null)
+  const scene = useRef<SortScene | null>(null)
+  const live = useRef({ theme, playing: false, rate: 1, at: 0, run: 0 })
+  useEffect(() => { live.current.theme = theme; scene.current?.setTheme(theme) }, [theme])
+  useEffect(() => { live.current.rate = RATE[speed] }, [speed])
+
+  useEffect(() => {
+    let gone = false
+    const now = live.current
+    import('./ds/SortScene').then(({ SortScene }) => {
+      if (gone || !host.current) return
+      try { scene.current = new SortScene(host.current, now.theme); setReady(true) } catch (e) { console.warn('3D view unavailable', e); setFlat(true) }
+    }).catch(() => setFlat(true))
+    return () => { gone = true; now.playing = false; now.run++; scene.current?.dispose(); scene.current = null }
+  }, [])
+
+  useEffect(() => { if (ready) scene.current?.load(nums, algo, frames[0]) }, [ready, nums, algo, frames])
+
+  const stop = () => { live.current.playing = false; live.current.run++; setPlaying(false) }
+  const goTo = useCallback((i: number, ms: number) => {
+    const k = Math.max(0, Math.min(frames.length - 1, i))
+    live.current.at = k; setAt(k)
+    return scene.current ? scene.current.show(frames[k], ms) : wait(ms)
+  }, [frames])
+
+  const play = async () => {
+    const me = live.current
+    if (me.playing) { stop(); return }
+    const run = ++me.run
+    me.playing = true; setPlaying(true)
+    if (me.at >= last) await goTo(0, 500)
+    while (me.playing && run === me.run && me.at < last) {
+      const f = frames[me.at + 1]
+      await Promise.all([goTo(me.at + 1, (f.kind === 'move' ? 640 : 380) / me.rate), wait((f.kind === 'move' ? 900 : f.kind === 'good' ? 1050 : 820) / me.rate)])
+    }
+    if (run === me.run) { me.playing = false; setPlaying(false) }
+  }
+
+  const change = (a: Algo, n: number[]) => { stop(); live.current.at = 0; setAt(0); setAlgo(a); setNums(n); setTyped(n.join(', ')); setWrong('') }
+  const applyTyped = () => {
+    const n = typed.split(/[\s,]+/).filter(Boolean).map(Number)
+    if (n.length < MIN || n.length > MAX) { setWrong(`Type ${MIN} to ${MAX} numbers.`); return }
+    if (n.some((x) => !Number.isInteger(x) || x < 0 || x > 99)) { setWrong('Use whole numbers from 0 to 99.'); return }
+    change(algo, n)
+  }
+
+  const race = useMemo(() => ALGOS.map((a) => { const f = record(a.id, nums).at(-1)!; return { ...a, cmp: f.cmp, mov: f.mov } }), [nums])
+  const most = Math.max(...race.map((r) => r.cmp))
+  const markAt = (i: number) => frame.marks.filter((m) => m[1] === i)
+
+  return (
+    <div className={lab.lab}>
+      <div className={styles.tabs}>
+        <LiquidTabs label="Algorithm" active={ALGOS.findIndex((a) => a.id === algo)}>
+          {ALGOS.map((a) => <button key={a.id} type="button" data-tab aria-pressed={a.id === algo} onClick={() => a.id !== algo && change(a.id, nums)}>{a.label}</button>)}
+        </LiquidTabs>
+      </div>
+      <div className={styles.idea}><p>{info.idea}</p><p lang="bn">{info.bn}</p></div>
+
+      <div className={lab.bar}>
+        <form className={styles.own} onSubmit={(e) => { e.preventDefault(); applyTyped() }}>
+          <label htmlFor="sort-nums">Numbers</label>
+          <input id="sort-nums" value={typed} inputMode="text" autoComplete="off" onChange={(e) => { setTyped(e.target.value); setWrong('') }} aria-invalid={!!wrong} />
+          <button type="submit">Use these</button>
+        </form>
+        <div className={styles.quick}>
+          <button type="button" onClick={() => change(algo, random(nums.length))}>Shuffle</button>
+          <button type="button" onClick={() => { const s = [...nums].sort((a, b) => a - b); const m = Math.floor(s.length / 2); [s[m - 1], s[m]] = [s[m], s[m - 1]]; change(algo, s) }}>Almost sorted</button>
+          <button type="button" onClick={() => change(algo, [...nums].sort((a, b) => b - a))}>Backwards</button>
+        </div>
+        <Segment label="Speed" value={speed} options={SPEEDS} onChange={setSpeed} />
+      </div>
+      {wrong && <p className={styles.wrong} role="alert">{wrong}</p>}
+
+      <div className={lab.split}>
+        <div className={lab.stageCol}>
+          <div className={`${lab.stage} ${flat ? lab.stageFlat : ''}`}>
+            <div ref={host} className={lab.canvas} />
+            {flat && <p className={lab.flatNote}>This device can&apos;t show the 3D view. The boxes below show every step.</p>}
+            {!flat && <button type="button" className={lab.view} onClick={() => scene.current?.resetView()}>Reset view</button>}
+            <p className={styles.count}><b>{frame.cmp}</b> compared <b>{frame.mov}</b> {algo === 'insertion' || algo === 'merge' ? 'moved' : 'swapped'}</p>
+          </div>
+          <div className={`${lab.dock} ${styles.dock}`}>
+            <button type="button" className={lab.glassBtn} disabled={at === 0} onClick={() => { stop(); void goTo(live.current.at - 1, 380) }}>Back</button>
+            <button type="button" className={lab.primary} onClick={() => void play()}>{playing ? 'Pause' : at >= last ? 'Play again' : 'Play'}</button>
+            <button type="button" className={lab.glassBtn} disabled={at >= last} onClick={() => { stop(); void goTo(live.current.at + 1, 460) }}>Next</button>
+          </div>
+        </div>
+        <CodePanel topic={algo} size={nums.length} nums={nums} active={frame.tags} note={frame.note} />
+      </div>
+
+      <div className={`${lab.msg} ${frame.kind === 'good' ? lab.msgGood : ''}`}><p role="status" aria-live={playing ? 'off' : 'polite'}>{frame.say}</p></div>
+      <label className={styles.time}>
+        <span>Step {at} of {last}</span>
+        <input type="range" min={0} max={last} value={at} style={{ ['--p' as string]: `${(at / last) * 100}%` }} onChange={(e) => { stop(); void goTo(Number(e.target.value), 220) }} aria-label="Step" />
+      </label>
+
+      <div className={lab.memory}>
+        <p className={lab.memTitle}>What the array looks like in memory</p>
+        <div className={lab.memRow}>
+          {frame.array.map((v, i) => (
+            <div key={i} className={lab.cellWrap}>
+              <div className={`${lab.cell} ${frame.lens.includes(i) ? lab.live : ''} ${styles.box}`} data-done={frame.slot.some((s, id) => s === i && frame.tone[id] === 'done') || undefined}>{v}</div>
+              <span className={lab.cellIdx}>a[{i}]</span>
+              <span className={lab.marks}>{markAt(i).map(([m]) => <b key={m} className={m === 'min' || m === 'pivot' ? lab.markGold : lab.markGreen}>{m}</b>)}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <section className={styles.race}>
+        <h2>The same numbers, all five ways</h2>
+        <div className={styles.rows}>
+          {race.map((r) => (
+            <button key={r.id} type="button" aria-pressed={r.id === algo} onClick={() => r.id !== algo && change(r.id, nums)}>
+              <strong>{r.label}</strong>
+              <span className={styles.track}><i style={{ width: `${(r.cmp / most) * 100}%` }} /></span>
+              <span className={styles.num}>{r.cmp} compared, {r.mov} {r.id === 'insertion' || r.id === 'merge' ? 'moved' : 'swapped'}</span>
+              <span className={styles.tip}>{r.tip} Usual time: {r.usual}, worst: {r.worst}.</span>
+            </button>
+          ))}
+        </div>
+        <p>With a handful of numbers they are close. With 1,000 numbers, n² means about a million steps and n log n about ten thousand.</p>
+      </section>
+    </div>
+  )
+}

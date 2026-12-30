@@ -7,6 +7,9 @@ const bar = (x: number, y: number, w: number, h: number, f: string, r = 3) => <r
 const ln = (d: string, s = l) => <path d={d} fill="none" stroke={s} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
 
 const ART: Record<string, ReactNode> = {
+  'circular-queue': <><circle cx="24" cy="24" r="15" fill="none" stroke={l} strokeWidth="2.4" />{[v, c, v, g, c].map((f, i) => <g key={i}>{dot(24 + Math.cos(i * 1.05 - 1.6) * 15, 24 + Math.sin(i * 1.05 - 1.6) * 15, 5, f)}</g>)}</>,
+  stack: <>{ln('M10 8v32h28V8')}{bar(14, 31, 20, 6, v)}{bar(14, 23, 20, 6, c)}{bar(14, 12, 20, 6, g)}</>,
+  queue: <>{ln('M4 14h40M4 34h40')}{bar(7, 19, 9, 10, v)}{bar(19, 19, 9, 10, c)}{bar(31, 19, 9, 10, g)}</>,
   array: <>{[4, 15, 26, 37].map((x, i) => <g key={x}>{bar(x, 17, 9, 14, i === 2 ? g : v)}</g>)}{ln('M30.5 38v-3')}</>,
   'linked-list': <>{ln('M14 24h8M30 24h8')}{dot(9, 24, 6, v)}{dot(26, 24, 6, c)}{dot(42, 24, 4, g)}</>,
   sorting: <>{[10, 17, 24, 33].map((h, i) => <g key={h}>{bar(6 + i * 10, 41 - h, 7, h, [v, c, v, g][i])}</g>)}</>,
@@ -65,6 +68,28 @@ export function QueueArt() {
       <Iso {...at(1)} y={at(1).y + 6} s={33} hue={VIOLET} />
       <g data-slide><Iso {...at(0)} x={at(0).x + 8} y={at(0).y + 6} s={33} hue={GOLD} /></g>
       <path d="M100 179L262 98M100 179V227M26 142L100 179" fill="none" stroke={EDGE} strokeWidth="2" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function RingArt() {
+  const at = (i: number) => { const a = (i / 7) * Math.PI * 2 - Math.PI / 2; return { x: 150 + Math.cos(a) * 92, y: 118 + Math.sin(a) * 52 } }
+  const full = [1, 2, 3, 4, 5].sort((a, b) => at(a).y - at(b).y)
+  return (
+    <svg viewBox="0 0 300 250" aria-hidden="true">
+      <path fillRule="evenodd" d="M20 128a130 78 0 1 0 260 0a130 78 0 1 0-260 0M94 128a56 30 0 1 0 112 0a56 30 0 1 0-112 0" fill={PANE} stroke={EDGE} strokeWidth="2" />
+      <path d="M20 128v16a130 78 0 0 0 260 0v-16" fill="rgba(255,255,255,.14)" stroke={EDGE} strokeWidth="1.4" />
+      {full.map((i) => <g key={i} data-slide={i === 5 || undefined}><Iso x={at(i).x} y={at(i).y - 24} s={25} hue={[VIOLET, CYAN, VIOLET, CYAN, GOLD][i - 1]} /></g>)}
+    </svg>
+  )
+}
+
+export function SortArt() {
+  const hues = [VIOLET, CYAN, VIOLET, CYAN, GOLD]
+  return (
+    <svg viewBox="0 0 300 250" aria-hidden="true">
+      <path d="M20 160L178 81L280 132V146L122 225L20 174Z" fill={PANE} stroke={EDGE} strokeWidth="1.6" strokeLinejoin="round" />
+      {[4, 3, 2, 1, 0].map((i) => { const h = 0.55 + i * 0.75; return <g key={i} data-lift={i === 3 || undefined}><Iso x={82 + i * 33} y={172 - i * 16.5 - 22 * h - 14} s={22} d={h} hue={hues[i]} /></g> })}
     </svg>
   )
 }

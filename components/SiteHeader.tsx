@@ -25,7 +25,10 @@ export default function SiteHeader() {
 
   useEffect(() => { supabase.auth.getUser().then(({ data }) => setUser(data.user)) }, [])
 
-  const active = TABS.findIndex((t) => pathname.startsWith(t.href) || (t.also && pathname.startsWith(t.also)))
+  // slide as soon as a tab is pressed, even if the page needs a moment to load
+  const [aim, setAim] = useState<{ from: string; to: number } | null>(null)
+  const here = TABS.findIndex((t) => pathname.startsWith(t.href) || (t.also && pathname.startsWith(t.also)))
+  const active = aim?.from === pathname ? aim.to : here
 
   return (
     <header className={styles.header}>
@@ -40,7 +43,7 @@ export default function SiteHeader() {
 
       <LiquidTabs as="nav" label="Main navigation" active={active} className={styles.nav}>
         {TABS.map((t, i) => (
-          <Link key={t.href} href={t.href} data-tab draggable={false} aria-current={i === active ? 'page' : undefined}>
+          <Link key={t.href} href={t.href} data-tab draggable={false} onClick={(e) => { if (!e.metaKey && !e.ctrlKey && !e.shiftKey) setAim({ from: pathname, to: i }) }} aria-current={i === active ? 'page' : undefined}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d={t.d} /></svg>
             <span>{t.label}</span>
           </Link>

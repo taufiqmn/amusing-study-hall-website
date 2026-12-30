@@ -8,7 +8,7 @@ import styles from './Lab.module.css'
 
 const LANG_KEY = 'ash-lab-lang'
 
-export default function CodePanel({ topic, size, active, note }: { topic: Topic; size: number; active: string[]; note?: string }) {
+export default function CodePanel({ topic, size, active, note, nums }: { topic: Topic; size: number; nums?: number[]; active: string[]; note?: string }) {
   const [lang, setLang] = useState<Lang>('c')
   const [style, setStyle] = useState<Style>('scratch')
   const [copied, setCopied] = useState(false)
@@ -27,7 +27,7 @@ export default function CodePanel({ topic, size, active, note }: { topic: Topic;
     try { localStorage.setItem(LANG_KEY, l) } catch {}
   }
 
-  const lines = useMemo(() => getLines(topic, style, lang, size), [topic, style, lang, size])
+  const lines = useMemo(() => getLines(topic, style, lang, size, nums), [topic, style, lang, size, nums])
   const isOn = (tag?: string) => !!tag && tag.split(' ').some((t) => active.includes(t))
 
   // keep the running line in view inside the panel, without moving the page
@@ -41,7 +41,7 @@ export default function CodePanel({ topic, size, active, note }: { topic: Topic;
   }, [key, lang, style])
 
   const copy = async () => {
-    const text = getProgram(topic, style, lang, size)
+    const text = getProgram(topic, style, lang, size, nums)
     if (!text) return
     try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1600) } catch {}
   }
@@ -71,18 +71,20 @@ export default function CodePanel({ topic, size, active, note }: { topic: Topic;
           ))
         ) : (
           <p className={styles.noLib}>
-            C has no ready-made {topic === 'stack' ? 'stack' : 'queue'}. You build it yourself with an array, which is the best way to learn it.
+            {nums
+              ? 'C has a ready-made sort called qsort, but it needs pointers. Writing your own is the better way to learn.'
+              : `C has no ready-made ${topic === 'stack' ? 'stack' : 'queue'}. You build it yourself with an array, which is the best way to learn it.`}
             <button type="button" className={styles.textBtn} onClick={() => setStyle('scratch')}>Show me that code</button>
           </p>
         )}
       </div>
 
       <div className={styles.codeFoot}>
-        <span>{style === 'builtin' && lines ? 'A ready-made version grows by itself, so it has no fixed size.' : 'The lit line is the one running now.'}</span>
+        <span>{style === 'builtin' && lines ? nums ? 'One line does all the work. The steps on the left are hidden inside it.' : 'A ready-made version grows by itself, so it has no fixed size.' : 'The lit line is the one running now.'}</span>
         {lines && (
           <span className={styles.codeActions}>
             <button type="button" className={styles.textBtn} onClick={copy}>{copied ? 'Copied' : 'Copy code'}</button>
-            <Link className={styles.textBtn} href={`/compiler?lang=${lang}&example=${topic}&style=${style}&size=${size}`}>Open in compiler</Link>
+            <Link className={styles.textBtn} href={`/compiler?lang=${lang}&example=${topic}&style=${style}&size=${size}${nums ? `&nums=${nums.join('-')}` : ''}`}>Open in compiler</Link>
           </span>
         )}
       </div>

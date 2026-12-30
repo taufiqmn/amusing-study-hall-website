@@ -1,15 +1,16 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type JSX } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import Footer from '@/components/Footer'
 import ui from '@/components/ui/Glass.module.css'
 import { LiquidLayer, LiquidTabs } from '@/components/ui/Liquid'
 import { GROUPS, TOOLS, findTool, type Group, type Tool } from './registry'
-import ToolGlyph, { QueueArt, StackArt } from './ToolGlyph'
+import ToolGlyph, { QueueArt, RingArt, SortArt, StackArt } from './ToolGlyph'
 import styles from './Tools.module.css'
 
+const ART: Record<string, (() => JSX.Element) | undefined> = { stack: StackArt, queue: QueueArt, 'circular-queue': RingArt, sorting: SortArt }
 const href = (t: Tool) => `/tools?tool=${t.slug}`
 
 function Workspace({ tool }: { tool: Tool }) {
@@ -73,9 +74,9 @@ export default function ToolsClient() {
             <h2>{g}</h2>
             <div className={styles.grid}>
               {list.map((t) => {
-                const Art = t.slug === 'stack' ? StackArt : t.slug === 'queue' ? QueueArt : null
+                const Art = ART[t.slug]
                 return (
-                  <Link key={t.slug} href={href(t)} data-glass className={`${ui.glass} ${ui.tilt} ${Art ? ui.liquid : ''} ${styles.card} ${Art ? styles.big : ''}`}>
+                  <Link key={t.slug} href={href(t)} data-glass className={`${ui.glass} ${ui.tilt} ${Art ? ui.liquid : ''} ${styles.card} ${Art ? styles.big : ''}`} data-tall={t.slug === 'circular-queue' || t.slug === 'sorting' || undefined}>
                     {Art && <LiquidLayer kind="card" />}
                     {Art ? <span className={styles.art}><Art /></span> : <ToolGlyph slug={t.slug} />}
                     <span className={styles.text}><strong>{t.title}</strong><span>{t.line}</span></span>

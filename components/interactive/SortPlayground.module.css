@@ -1,0 +1,41 @@
+.tabs { overflow-x: auto; margin: 0 -4px; padding: 4px; scrollbar-width: none; }
+.idea p { margin: 0; font-size: 17px; line-height: 1.55; max-width: 74ch; }
+.idea p + p { margin-top: 6px; color: var(--foreground-muted); font-size: 16px; line-height: 1.7; }
+.own { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13.5px; }
+.own label { color: var(--foreground-muted); }
+.own input { width: 200px; font-size: 16px; font-weight: 600; padding: 9px 13px; border-radius: 13px; border: 1px solid var(--line); background: var(--pane); color: var(--ink); box-shadow: var(--rim); }
+.own input[aria-invalid='true'] { border-color: var(--bad); }
+.own button, .quick button { border: 1px solid var(--line); background: var(--pane); color: var(--ink); box-shadow: var(--rim); border-radius: 13px; padding: 10px 14px; font-size: 13.5px; font-weight: 600; transition: transform 0.4s cubic-bezier(0.3, 2, 0.5, 1); }
+.own button:active, .quick button:active { transform: scale(1.07, 0.92); }
+.quick { display: flex; gap: 6px; flex-wrap: wrap; }
+.wrong { margin: 0; color: var(--bad); font-weight: 600; font-size: 15px; }
+.dock button { min-width: 78px; }
+.count { position: absolute; left: 16px; top: 14px; margin: 0; font-size: 14px; color: var(--ink); }
+.count b { font-size: 18px; font-variant-numeric: tabular-nums; }
+.count b + b, .count b:nth-of-type(2) { margin-left: 12px; }
+.time { display: grid; grid-template-columns: 108px minmax(0, 1fr); align-items: center; gap: 12px; font-size: 14.5px; font-weight: 600; padding: 0 6px; font-variant-numeric: tabular-nums; }
+.time input { appearance: none; -webkit-appearance: none; height: 28px; margin: 0; background: linear-gradient(90deg, #7c4dff var(--p), color-mix(in srgb, var(--ink) 18%, transparent) var(--p)) center / 100% 7px no-repeat; border-radius: 9px; cursor: pointer; }
+.time input::-webkit-slider-thumb { -webkit-appearance: none; width: 38px; height: 26px; border-radius: 99px; background: rgba(255, 255, 255, 0.86); box-shadow: inset 0 1px 1px #fff, inset 0 -5px 8px -5px rgba(124, 77, 255, 0.6), 0 5px 14px -5px rgba(40, 15, 110, 0.7); transition: transform 0.3s cubic-bezier(0.3, 2, 0.5, 1); }
+.time input:active::-webkit-slider-thumb { transform: scale(1.2, 1.1); }
+.time input::-moz-range-thumb { width: 38px; height: 26px; border: 0; border-radius: 99px; background: #fff; }
+.box[data-done] { border-color: #1fae78; box-shadow: inset 0 -4px 0 #1fae78; }
+.race { padding: 22px 24px; border-radius: 26px; background: var(--read, var(--pane)); border: 1px solid var(--line); box-shadow: var(--rim); }
+.race h2 { font-size: 21px; letter-spacing: -0.02em; margin: 0 0 12px; font-weight: 700; }
+.race > p { margin: 14px 0 0; font-size: 16px; line-height: 1.55; max-width: 74ch; }
+.rows { display: grid; gap: 4px; }
+.rows button { display: grid; grid-template-columns: 92px minmax(80px, 1fr) 190px; gap: 3px 14px; align-items: center; border: 0; background: none; color: inherit; text-align: left; padding: 10px 12px; border-radius: 16px; }
+.rows button:hover, .rows button[aria-pressed='true'] { background: var(--pill-bg); }
+.rows strong { font-size: 16px; }
+.track { height: 14px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 10%, transparent); overflow: hidden; }
+.track i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(180deg, #a78bff, #7c4dff 50%, #5b20c9); transition: width 0.8s cubic-bezier(0.3, 1.2, 0.5, 1); }
+.num { font-size: 14.5px; font-variant-numeric: tabular-nums; }
+.tip { grid-column: 2 / -1; font-size: 14.5px; color: var(--foreground-muted); }
+@container (max-width: 620px) {
+  .own { width: 100%; } .own input { flex: 1; min-width: 0; width: auto; } .own label { display: none; }
+  .rows button { grid-template-columns: 1fr auto; } .track { grid-column: 1 / -1; grid-row: 2; } .tip { grid-column: 1 / -1; }
+  .race { padding: 18px 12px; } .race h2, .race > p { padding: 0 10px; }
+  .time { grid-template-columns: 92px minmax(0, 1fr); }
+  .dock button { min-width: 0; }
+}
+/* phones: choose, read, then watch */
+@container (max-width: 819px) { .tabs { order: -5; } .idea, .wrong { order: -4; } .time { order: -1; } }

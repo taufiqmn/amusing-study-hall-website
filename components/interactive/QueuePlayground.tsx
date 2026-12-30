@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTheme } from '@/lib/theme-context'
 import type { QueueScene } from './ds/QueueScene'
+import type { RingScene } from './ds/RingScene'
 import CodePanel from './ds/CodePanel'
 import { MemoryStrip, Message, Missions, PACES, Segment, SizePicker, type Cell, type Tone } from './ds/LabParts'
 import { paceSpeed, useStepper } from './ds/useStepper'
@@ -28,10 +29,10 @@ const MISSIONS: Record<Mode, { id: string; text: string }[]> = {
 const clampSize = (n: number) => Math.max(MIN, Math.min(MAX, Math.round(n) || 6))
 const blank = (n: number): (number | null)[] => Array(n).fill(null)
 
-export default function QueuePlayground({ defaultSize = 6, defaultMode = 'line' }: { defaultSize?: number; defaultMode?: Mode }) {
+export default function QueuePlayground({ defaultSize = 6, defaultMode = 'line', only = false }: { defaultSize?: number; defaultMode?: Mode; only?: boolean }) {
   const { theme } = useTheme()
   const host = useRef<HTMLDivElement>(null)
-  const scene = useRef<QueueScene | null>(null)
+  const scene = useRef<QueueScene | RingScene | null>(null)
   const [flat, setFlat] = useState(false)
 
   const [mode, setMode] = useState<Mode>(defaultMode)
@@ -56,10 +57,13 @@ export default function QueuePlayground({ defaultSize = 6, defaultMode = 'line' 
   // the straight tube and the ring use different cameras, so each mode gets its own scene
   useEffect(() => {
     let gone = false
-    import('./ds/QueueScene').then(({ QueueScene }) => {
+    const load = mode === 'ring'
+      ? import('./ds/RingScene').then(({ RingScene }) => (el: HTMLElement) => new RingScene(el, live.current.theme, live.current.size))
+      : import('./ds/QueueScene').then(({ QueueScene }) => (el: HTMLElement) => new QueueScene(el, live.current.theme, live.current.size, false))
+    load.then((make) => {
       if (gone || !host.current) return
       try {
-        const s = new QueueScene(host.current, live.current.theme, live.current.size, mode === 'ring')
+        const s = make(host.current)
         s.setSpeed(paceSpeed(live.current.pace))
         scene.current = s
       } catch (e) { console.warn('3D view unavailable', e); setFlat(true) }
@@ -77,11 +81,18 @@ export default function QueuePlayground({ defaultSize = 6, defaultMode = 'line' 
     setSize(n); setMemory(blank(n)); setFront(-1); setRear(-1); setValue('10')
     say(m === 'ring' ? `New ring with ${n} places. After index ${n - 1} comes index 0 again.` : `New queue with ${n} places. In at the right, out at the left.`)
   }
-  const reset = (n = size) => { clear(n, mode); scene.current?.build(n, ring, blank(n), -1, -1) }
+  const reset = (n = size) => { clear(n, mode); const s = scene.current; if (s) { if ('movePointer' in s && ring) (s as RingScene).build(n); else (s as QueueScene).build(n, false, blank(n), -1, -1) } }
   const switchMode = (m: Mode) => { if (m === mode) return; clear(size, m); setDone([]); setMode(m) }
 
-  const enqueue = () => run(async () => {
-    const v = parseInt(value, 10)
+  // the newest numbers, for the demo that runs many operations in a row
+  const box = useRef({ memory, front, rear })
+  useEffect(() => { box.current = { memory, front, rear } })
+  const settle = () => new Promise((r) => setTimeout(r, 30))
+
+  const addOne = async (raw: string) => {
+    const { front, rear } = box.current
+    const count = front === -1 ? 0 : ring ? ((rear - front + size) % size) + 1 : rear - front + 1
+    const v = parseInt(raw, 10)
     if (Number.isNaN(v)) { say('Type a whole number first, for example 10.', 'bad'); return }
     const s = scene.current
     const nextRear = ring ? (rear + 1) % size : rear + 1
@@ -121,9 +132,11 @@ export default function QueuePlayground({ defaultSize = 6, defaultMode = 'line' 
     setValue(String(v + 10 > 999 ? 10 : v + 10))
     await pause(400)
     setActive([])
-  })
+    await settle()
+  }
 
-  const dequeue = () => run(async () => {
+  const takeOne = async () => {
+    const { memory, front, rear } = box.current
     const s = scene.current
     say(`dequeue(): is anyone waiting? front is ${front}.`, 'info', ['deq.check'], `front is ${front}`)
     await pause(600)
@@ -151,6 +164,20 @@ export default function QueuePlayground({ defaultSize = 6, defaultMode = 'line' 
     }
     await pause(500)
     setActive([])
+    await settle()
+  }
+  const enqueue = () => run(() => addOne(value))
+  const dequeue = () => run(takeOne)
+
+  /** the whole idea in one go: fill it, free two places, use them again */
+  const demo = () => run(async () => {
+    reset()
+    await settle(); await pause(500)
+    let v = 10
+    for (let i = 0; i < size; i++, v += 10) await addOne(String(v))
+    await takeOne(); await takeOne()
+    await addOne(String(v)); await addOne(String(v + 10))
+    say(`The first two places were used again. A straight queue of size ${size} would have been stuck.`, 'good')
   })
 
   const pick = (i: number) => {
@@ -175,10 +202,11 @@ export default function QueuePlayground({ defaultSize = 6, defaultMode = 'line' 
   return (
     <div className={styles.lab}>
       <div className={styles.bar}>
-        <Segment label="Shape" value={mode} disabled={busy} options={[{ id: 'line', label: 'Straight' }, { id: 'ring', label: 'Ring' }]} onChange={switchMode} />
+        {!only && <Segment label="Shape" value={mode} disabled={busy} options={[{ id: 'line', label: 'Straight' }, { id: 'ring', label: 'Ring' }]} onChange={switchMode} />}
         <SizePicker value={size} min={MIN} max={MAX} disabled={busy} onChange={reset} />
         <Segment label="Speed" value={pace} options={PACES} onChange={setPace} />
-        <button type="button" className={styles.quiet} disabled={busy} onClick={() => reset()}>Start over</button>
+        {ring && <button type="button" className={styles.quiet} disabled={busy} onClick={demo}>Show me the whole idea</button>}
+        <button type="button" className={styles.quiet} style={ring ? { marginLeft: 0 } : undefined} disabled={busy} onClick={() => reset()}>Start over</button>
       </div>
 
       <div className={styles.split}>

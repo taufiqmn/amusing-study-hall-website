@@ -470,41 +470,6 @@
 }
 
 
-/* ============ HERO VIDEO ============ */
-
-.videoFrame {
-  position: relative;
-  max-width: 840px;
-  margin: 44px auto 0;
-  padding: 3px;
-  border-radius: 24px;
-  background: linear-gradient(135deg, #f3cb4b, var(--accent) 60%, #00b8d4);
-  box-shadow: 0 24px 70px var(--glow-color);
-  opacity: 0;
-  animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) 0.85s forwards;
-}
-
-.videoEl {
-  display: block;
-  width: 100%;
-  border-radius: 21px;
-  background: #0f0c29;
-}
-
-.videoGlow {
-  position: absolute;
-  inset: -12%;
-  z-index: -1;
-  background: radial-gradient(ellipse at center, var(--glow-color), transparent 65%);
-  filter: blur(20px);
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .videoFrame { animation: none; opacity: 1; }
-}
-
-
 /* ============ SPLIT HERO (universal, responsive) ============ */
 
 .heroSplit {
@@ -628,3 +593,20 @@
 /* text sits on the moving ribbons, so it is a little larger and darker than before */
 .subLeft { color: var(--foreground); font-size: 17px; }
 .statChip span { color: var(--foreground); font-size: 14px; opacity: 1; }
+
+/* the icon draws itself when the light on the path reaches it */
+.bulb svg { position: relative; width: 28px; fill: none; stroke: var(--foreground); stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.bulb path { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.3s ease 0.25s; }
+.lit .bulb path { stroke-dashoffset: 0; }
+.lit .bulb svg { stroke: var(--gold); }
+@media (prefers-reduced-motion: reduce) { .bulb path { stroke-dashoffset: 0; transition: none; } }
+
+.heroSplit { max-width: 1200px; padding-top: 34px; gap: 20px; }
+.heroRight { flex: 1.12; }
+.stopTag, .hlCat { font-size: 14px; font-weight: 650; letter-spacing: 0; text-transform: none; color: var(--lg-ink); }
+.chapterText, .highlightsSub, .finaleSub { font-size: 17px; line-height: 1.6; color: var(--foreground); }
+.card, .highlightCard, .terminal { border-radius: 26px; box-shadow: var(--glass-rim), var(--glass-drop); }
+.mockRow { font-size: 14.5px; border-radius: 14px; }
+.hlTitle { font-size: 17px; font-weight: 700; } .hlMeta { font-size: 14px; } .hlGo { font-size: 15px; color: var(--lg-ink); }
+.ctaPrimary { border-radius: 99px; background: linear-gradient(180deg, #8a5cff, #6528d8); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.55), 0 16px 34px -16px rgba(101, 40, 216, 0.95); }
+.ctaGhost { border-radius: 99px; box-shadow: var(--glass-rim); }

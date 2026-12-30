@@ -9,7 +9,20 @@
 .brandText { position: relative; font-weight: 750; font-size: 15px; letter-spacing: -0.02em; white-space: nowrap; }
 
 .nav a { display: inline-flex; align-items: center; gap: 7px; }
-.nav svg { width: 18px; height: 18px; display: none; }
+.nav svg { width: 18px; height: 18px; flex: none; }
+@media (min-width: 761px) and (max-width: 1000px) { .nav svg { display: none; } }
+/* each icon moves in its own way when you point at it or arrive */
+.nav a:hover svg, .nav a[aria-current] svg { animation: 0.7s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.nav a:nth-of-type(1):hover svg, .nav a:nth-of-type(1)[aria-current] svg { animation-name: hop; }
+.nav a:nth-of-type(2):hover svg, .nav a:nth-of-type(2)[aria-current] svg { animation-name: leaf; }
+.nav a:nth-of-type(3):hover svg, .nav a:nth-of-type(3)[aria-current] svg { animation-name: wonder; }
+.nav a:nth-of-type(4):hover svg, .nav a:nth-of-type(4)[aria-current] svg { animation-name: spin; }
+.nav a:nth-of-type(5):hover svg, .nav a:nth-of-type(5)[aria-current] svg { animation-name: open; }
+@keyframes hop { 35% { transform: translateY(-6px) scale(1.12); } 70% { transform: translateY(1px) scaleY(0.88); } }
+@keyframes leaf { 40% { transform: perspective(60px) rotateY(-62deg); } }
+@keyframes wonder { 25% { transform: rotate(-22deg); } 60% { transform: rotate(18deg) scale(1.15); } }
+@keyframes spin { from { transform: perspective(80px) rotateY(0); } to { transform: perspective(80px) rotateY(360deg); } }
+@keyframes open { 40% { transform: scaleX(1.45); } 70% { transform: scaleX(0.85); } }
 .nav svg, .round svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 
 .right { display: flex; align-items: center; gap: 8px; }
@@ -35,4 +48,4 @@
   .nav > span:last-child { border-radius: 23px; }
 }
 @media (max-width: 380px) { .brandText { display: none; } .brand { padding: 6px; } }
-@media (prefers-reduced-motion: reduce) { .sun, .moon { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .nav svg { animation: none !important; } .sun, .moon { animation: none; } }

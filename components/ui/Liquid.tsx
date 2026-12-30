@@ -121,11 +121,11 @@ export function LiquidTabs({ active, children, className = '', label, as: Tag = 
     if (!el || !d) return
     const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const items = () => [...el.querySelectorAll<HTMLElement>('[data-tab]')].filter((n) => n.offsetWidth)
-    let x = 0, v = 0, target = 0, w = 0, tw = 0, grow = 0, raf = 0, shown = false
+    let x = 0, v = 0, target = 0, w = 0, tw = 0, grow = 0, raf = 0, shown = false, out = false
     let drag: { x: number; moved: boolean } | null = null
 
     const put = () => {
-      const s = Math.min(0.3, Math.abs(v) / 60)
+      const s = Math.min(0.42, Math.abs(v) / 44)
       d.style.width = `${w}px`
       d.style.transform = `translateX(${x}px) scale(${1 + s + grow * 0.1}, ${1 - s * 0.4 + grow * 0.14})`
     }
@@ -140,8 +140,10 @@ export function LiquidTabs({ active, children, className = '', label, as: Tag = 
     aim.current = (jump) => {
       const it = [...el.querySelectorAll<HTMLElement>('[data-tab]')][index.current]
       d.style.opacity = it?.offsetWidth ? '1' : '0'
-      if (!it?.offsetWidth) return
+      if (!it?.offsetWidth) { out = true; return }
       target = it.offsetLeft; tw = it.offsetWidth
+      if (out && shown && !jump) { x = target; w = tw; v = 0; grow = -6.5; out = false; kick(); return } // it was away: grow like a drop
+      out = false
       if (jump || !shown) { shown = true; x = target; w = tw; v = 0; put() } else kick()
     }
     const down = (e: PointerEvent) => { drag = { x: e.clientX, moved: false } }

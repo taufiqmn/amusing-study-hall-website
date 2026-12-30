@@ -6,6 +6,7 @@ import Footer from '@/components/Footer'
 import ui from '@/components/ui/Glass.module.css'
 import { LiquidTabs } from '@/components/ui/Liquid'
 import { getProgram, type Style, type Topic } from '@/components/interactive/ds/snippets'
+import { ALGOS } from '@/components/interactive/ds/sorts'
 import { RUN_LANGS, runCode, type RunLang, type RunResult } from '@/lib/run-code'
 import styles from './Compiler.module.css'
 
@@ -18,10 +19,11 @@ const HELLO: Record<RunLang, string> = {
 type Example = 'hello' | Topic
 const EXAMPLES: { id: Example; label: string }[] = [
   { id: 'hello', label: 'Hello world' }, { id: 'stack', label: 'Stack' }, { id: 'queue', label: 'Queue' }, { id: 'circular', label: 'Circular queue' },
+  ...ALGOS.map((a) => ({ id: a.id, label: `${a.label} sort` })),
 ]
 
-const sample = (ex: Example, lang: RunLang, style: Style, size: number) =>
-  ex === 'hello' ? HELLO[lang] : getProgram(ex, style, lang, size) ?? getProgram(ex, 'scratch', lang, size) ?? HELLO[lang]
+const sample = (ex: Example, lang: RunLang, style: Style, size: number, nums?: number[]) =>
+  ex === 'hello' ? HELLO[lang] : getProgram(ex, style, lang, size, nums) ?? getProgram(ex, 'scratch', lang, size, nums) ?? HELLO[lang]
 
 const HEADLINE: Record<RunResult['kind'], string> = {
   ok: 'Output', compile: 'The code did not compile', runtime: 'The program stopped with an error', service: 'Nothing was run',
@@ -34,7 +36,8 @@ export default function CompilerClient() {
   const [example, setExample] = useState<Example>(() => EXAMPLES.find((e) => e.id === q.get('example'))?.id ?? 'hello')
   const [style] = useState<Style>(() => (q.get('style') === 'builtin' ? 'builtin' : 'scratch'))
   const [size] = useState(() => Math.max(2, Math.min(8, Number(q.get('size')) || 5)))
-  const [code, setCode] = useState(() => sample(example, lang, style, size))
+  const [nums] = useState(() => { const n = (q.get('nums') || '').split('-').map(Number).filter((x) => Number.isInteger(x) && x >= 0 && x <= 99).slice(0, 10); return n.length > 2 ? n : undefined })
+  const [code, setCode] = useState(() => sample(example, lang, style, size, nums))
   const [stdin, setStdin] = useState('')
   const [running, setRunning] = useState(false)
   const [result, setResult] = useState<RunResult | null>(null)
@@ -51,9 +54,9 @@ export default function CompilerClient() {
   }, [q])
 
   const load = (ex: Example, l: RunLang) => {
-    const edited = code !== sample(example, lang, style, size)
+    const edited = code !== sample(example, lang, style, size, nums)
     if (edited && !window.confirm('Replace your code with a new example?')) return
-    setExample(ex); setLang(l); setCode(sample(ex, l, style, size)); setResult(null)
+    setExample(ex); setLang(l); setCode(sample(ex, l, style, size, nums)); setResult(null)
   }
 
   const run = async () => {

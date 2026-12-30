@@ -29,7 +29,7 @@ export default function HomeClient({
   }, [])
 
   return (
-    <GlassPage calm={0.3}>
+    <GlassPage calm={0}>
 
       {user && (
         <div style={{ position: 'sticky', top: 74, zIndex: 20, display: 'flex', justifyContent: 'center', padding: '10px 16px 0' }}>
