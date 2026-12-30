@@ -1,0 +1,19 @@
+.box { border-radius: 22px; overflow: hidden; margin: 2px 0 18px; background: #17132f; color: #ece8ff; border: 1px solid rgba(255, 255, 255, 0.14); box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.28), 0 16px 34px -22px rgba(40, 15, 110, 0.8); }
+.bar { display: flex; align-items: center; gap: 5px; padding: 9px 10px 5px 18px; font-size: 14px; }
+.bar span { margin-right: auto; font-weight: 650; color: #c9c2f0; }
+.bar button { font: inherit; font-weight: 650; color: #d9d3fb; border: 0; background: none; padding: 7px 11px; border-radius: 99px; cursor: pointer; }
+.bar button:hover { background: rgba(255, 255, 255, 0.1); }
+.bar .run { color: #fff; padding: 7px 19px; background: linear-gradient(180deg, #8f63ff, #6a2edf); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.5); transition: transform 0.4s cubic-bezier(0.3, 2, 0.5, 1); }
+.bar .run:active { transform: scale(1.08, 0.9); }
+.code { margin: 0; padding: 4px 16px 15px 0; overflow-x: auto; font: 500 14px/1.7 var(--font-geist-mono), ui-monospace, Consolas, monospace; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.25) transparent; }
+.code div { white-space: pre; width: max-content; min-width: 100%; }
+.code i { display: inline-block; width: 42px; padding-right: 15px; text-align: right; font-style: normal; color: #8f87c4; user-select: none; }
+.out { border-top: 1px solid rgba(255, 255, 255, 0.13); background: rgba(0, 0, 0, 0.25); padding: 12px 18px 14px; animation: open 0.35s ease-out; }
+.out pre { margin: 0; font: 600 14px/1.65 var(--font-geist-mono), monospace; color: #7fe3b8; white-space: pre-wrap; }
+.out pre div { animation: line 0.3s ease-out; }
+.typed { margin: 0 0 8px; font-size: 14px; color: #c9c2f0; } .typed b { display: inline-block; margin-left: 6px; padding: 1px 9px; border-radius: 8px; background: rgba(255, 197, 61, 0.22); color: #ffd97a; font-family: var(--font-geist-mono), monospace; }
+.cursor { display: inline-block; width: 9px; height: 17px; background: #7fe3b8; animation: blink 0.7s steps(2) infinite; vertical-align: middle; }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes line { from { opacity: 0; transform: translateX(-8px); } }
+@keyframes open { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .out, .out pre div, .cursor { animation: none; } }

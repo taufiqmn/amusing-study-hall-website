@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import Footer from '@/components/Footer'
 import ui from '@/components/ui/Glass.module.css'
+import { LiquidLayer, LiquidTabs } from '@/components/ui/Liquid'
 import { GROUPS, TOOLS, findTool, type Group, type Tool } from './registry'
 import ToolGlyph, { QueueArt, StackArt } from './ToolGlyph'
 import styles from './Tools.module.css'
@@ -57,10 +58,10 @@ export default function ToolsClient() {
           <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="M13.2 13.2L17 17" /></svg>
           <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search tools" aria-label="Search tools" />
         </label>
-        <div className={styles.groups} role="group" aria-label="Subject">
-          {(['All', ...GROUPS] as const).map((g) => (
-            <button key={g} type="button" aria-pressed={group === g} className={`${ui.pill} ${group === g ? ui.pillOn : ''}`} onClick={() => setGroup(g)}>{g}</button>
-          ))}
+        <div className={styles.groups}>
+          <LiquidTabs label="Subject" active={['All', ...GROUPS].indexOf(group)}>
+            {(['All', ...GROUPS] as const).map((g) => <button key={g} type="button" data-tab aria-pressed={group === g} onClick={() => setGroup(g)}>{g}</button>)}
+          </LiquidTabs>
         </div>
       </div>
 
@@ -74,7 +75,8 @@ export default function ToolsClient() {
               {list.map((t) => {
                 const Art = t.slug === 'stack' ? StackArt : t.slug === 'queue' ? QueueArt : null
                 return (
-                  <Link key={t.slug} href={href(t)} data-glass className={`${ui.glass} ${styles.card} ${Art ? styles.big : ''}`}>
+                  <Link key={t.slug} href={href(t)} data-glass className={`${ui.glass} ${ui.tilt} ${Art ? ui.liquid : ''} ${styles.card} ${Art ? styles.big : ''}`}>
+                    {Art && <LiquidLayer kind="card" />}
                     {Art ? <span className={styles.art}><Art /></span> : <ToolGlyph slug={t.slug} />}
                     <span className={styles.text}><strong>{t.title}</strong><span>{t.line}</span></span>
                   </Link>

@@ -43,8 +43,9 @@
 .row {
   display: grid;
   grid-template-columns: 1fr 60px 1fr;
-  margin-bottom: 30px;
+  margin-bottom: 26px;
 }
+@media (min-width: 701px) { .row + .row { margin-top: -74px; } } /* the two sides interlock, so the road is shorter */
 
 .slot { grid-row: 1; opacity: 0; transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
 .slotRight { grid-column: 3; justify-self: start; transform: translateX(60px); }
@@ -59,18 +60,18 @@
   width: min(400px, 100%);
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  border-radius: 16px;
-  padding: 18px 20px;
-  backdrop-filter: blur(8px);
-  transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+  border-radius: 28px;
+  padding: 22px 24px;
+  background: var(--read, var(--card-bg));
+  box-shadow: var(--glass-rim), var(--glass-drop);
+  transition: transform 0.45s cubic-bezier(0.3, 1.7, 0.5, 1), border-color 0.25s;
   overflow: visible;
 }
 .cardLink:hover .card { transform: translateY(-4px); }
 
-.card_unlocked { border-color: var(--accent-2, #22d3ee); box-shadow: 0 8px 30px rgba(34, 211, 238, 0.14); }
-.card_completed { border-color: rgba(243, 203, 75, 0.6); box-shadow: 0 8px 30px rgba(243, 203, 75, 0.16); }
-.card_locked { opacity: 0.8; filter: saturate(0.6); }
-.slotLeft .card { padding-top: 36px; } /* room for the bulb on the left corner */
+.card_unlocked { border-color: var(--accent-2, #22d3ee); }
+.card_completed { border-color: rgba(243, 203, 75, 0.6); }
+.slotLeft .card { padding-top: 38px; } /* room for the bulb on the left corner */
 
 /* ---------- corner bulb ---------- */
 .corner {
@@ -121,14 +122,14 @@
 
 @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
 
-.tag { font-size: 10.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 6px; }
+.tag { font-size: 14px; font-weight: 650; margin: 0 0 4px; }
 .tag_completed { color: var(--gold, #f3cb4b); }
-.tag_unlocked { color: var(--accent-2, #22d3ee); }
+.tag_unlocked { color: var(--lg-ink, var(--accent)); }
 .tag_locked { color: var(--foreground-muted); }
 
-.title { font-size: 16px; font-weight: 800; line-height: 1.3; margin: 0 0 6px; padding-right: 34px; }
-.desc { font-size: 12.5px; line-height: 1.65; color: var(--foreground-muted); margin: 0 0 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.go { font-size: 12px; font-weight: 800; color: var(--accent); }
+.title { font-size: 19px; letter-spacing: -0.015em; font-weight: 700; line-height: 1.3; margin: 0 0 6px; padding-right: 34px; }
+.desc { font-size: 15px; line-height: 1.55; color: var(--foreground-muted); margin: 0 0 8px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.go { font-size: 15px; font-weight: 700; color: var(--lg-ink, var(--accent)); }
 
 /* mobile: line + sun on the left, all cards to the right, bulb top-left */
 @media (max-width: 700px) {
@@ -138,7 +139,8 @@
   .slotLeft .corner, .corner { left: -12px; right: auto; }
   .lit .slot { transform: translateY(0); }
   .card { width: 100%; }
-  .title { padding-right: 0; padding-left: 30px; }
+  .title { padding-right: 0; }
+  .tag { padding-left: 30px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

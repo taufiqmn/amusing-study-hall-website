@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { Space_Grotesk } from 'next/font/google'
 import styles from './Landing.module.css'
 import ToolsShowcase from './ToolsShowcase'
+import { TOOLS } from '@/components/tools/registry'
 
 const grotesk = Space_Grotesk({ subsets: ['latin'], weight: ['500', '700'] })
 
@@ -18,6 +19,8 @@ const FALLBACK_TOPICS = ['Matrices', 'C Programming', 'Databases', 'Data Structu
 
 const COURSE_EMOJI: [RegExp, string][] = [
   [/matrix|algebra|math/i, '📐'],
+  [/python/i, '🐍'],
+  [/java/i, '☕'],
   [/\bc\b|programming|code/i, '💻'],
   [/data ?structure|dsa|algorithm/i, '🧠'],
   [/database|sql|oracle/i, '🗄️'],
@@ -162,7 +165,7 @@ export default function Landing({
             <div className={styles.statChip}><b>{stats.courses}</b><span>courses</span></div>
             <div className={styles.statChip}><b>{stats.lessons}</b><span>lessons</span></div>
             <div className={styles.statChip}><b>{stats.quizzes}+</b><span>quiz questions</span></div>
-            <div className={styles.statChip}><b>9</b><span>live machines</span></div>
+            <div className={styles.statChip}><b>{TOOLS.length}</b><span>live tools</span></div>
           </div>
         </div>
 
@@ -242,7 +245,7 @@ export default function Landing({
             <h2 className={`${styles.chapterTitle} ${grotesk.className}`}>Machines, not just pages</h2>
             <p className={styles.chapterText}>
               Watch algorithms run line by line, race searches, overflow a stack on
-              purpose. Nine live machines — and more arriving with every course.
+              purpose. {TOOLS.length} live tools, and more arriving with every course.
             </p>
           </div>
           <div className={styles.stopCol}><div className={styles.bulb}><div className={styles.bulbGlow} />⚙️</div></div>

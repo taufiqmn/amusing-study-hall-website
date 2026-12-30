@@ -17,6 +17,7 @@ type Lesson = { id: string; title: string; course_id: number; order_index: numbe
 
 const THEMES: [RegExp, { emoji: string; from: string; to: string }][] = [
   [/matrix|algebra|math/i, { emoji: '📐', from: '#7c3aed', to: '#a855f7' }],
+  [/python/i, { emoji: '🐍', from: '#5b21d6', to: '#9a7bff' }],
   [/java/i, { emoji: '☕', from: '#ea580c', to: '#f59e0b' }],
   [/\bc\b|programming/i, { emoji: '💻', from: '#0284c7', to: '#22d3ee' }],
   [/database|sql/i, { emoji: '🗄️', from: '#0d9488', to: '#4FC3A1' }],

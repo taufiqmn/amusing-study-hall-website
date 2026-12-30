@@ -1,15 +1,23 @@
 .page {
-  --card-bg: rgba(255, 255, 255, 0.6);
+  --card-bg: rgba(255, 255, 255, 0.56);
+  --foreground: #17123a; --foreground-muted: #4d4672; --gold: #a85300;
+  --lg-rim: rgba(255, 255, 255, 0.95); --lg-rim2: rgba(255, 255, 255, 0.5); --lg-shade: rgba(40, 20, 110, 0.34);
+  --lg-tint: rgba(255, 255, 255, 0.2); --lg-bar: rgba(255, 255, 255, 0.44); --lg-drop: rgba(255, 255, 255, 0.14); --lg-card: rgba(255, 255, 255, 0.36); --lg-ink: #4f12b3;
+  --read: rgba(255, 255, 255, 0.8);
   --card-border: rgba(109, 40, 217, 0.15);
   --glass-rim: inset 0 1.5px 1px rgba(255, 255, 255, 0.95), inset 0 -10px 20px -14px rgba(124, 77, 255, 0.28), inset 0 0 0 1px rgba(255, 255, 255, 0.4);
   --glass-drop: 0 14px 34px -20px rgba(66, 34, 150, 0.42);
   --glass-spot: rgba(255, 255, 255, 0.85);
   position: relative; isolation: isolate; min-height: 100vh;
-  background: var(--background); color: var(--foreground);
+  background: var(--background); color: var(--foreground); overflow-x: clip;
   font-family: var(--font-geist-sans), system-ui, 'Noto Sans Bengali', sans-serif;
 }
 :global([data-theme='dark']) .page {
-  --card-bg: rgba(255, 255, 255, 0.07);
+  --card-bg: rgba(24, 16, 58, 0.52);
+  --foreground: #f6f3ff; --foreground-muted: #c6bfea; --gold: #ffd06b;
+  --lg-rim: rgba(255, 255, 255, 0.7); --lg-rim2: rgba(255, 255, 255, 0.2); --lg-shade: rgba(0, 0, 0, 0.6);
+  --lg-tint: rgba(20, 12, 50, 0.24); --lg-bar: rgba(18, 11, 46, 0.5); --lg-drop: rgba(255, 255, 255, 0.1); --lg-card: rgba(20, 12, 50, 0.4); --lg-ink: #cdb9ff;
+  --read: rgba(19, 13, 48, 0.8);
   --card-border: rgba(255, 255, 255, 0.13);
   --glass-rim: inset 0 1.5px 1px rgba(255, 255, 255, 0.28), inset 0 -10px 20px -14px rgba(139, 92, 246, 0.5);
   --glass-drop: 0 16px 38px -20px #000;
@@ -32,6 +40,9 @@
     radial-gradient(48vmax 36vmax at 48% 108%, rgba(236, 72, 153, 0.14), transparent 70%);
 }
 
+.ribbons { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; opacity: 0; transition: opacity 0.8s; pointer-events: none; }
+.ribbons[data-on='true'] { opacity: 1; }
+
 /* one pane of glass */
 .glass {
   position: relative; border-radius: 24px;
@@ -43,9 +54,15 @@
   background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0), var(--glass-spot), transparent 70%);
 }
 .glass:hover::before { opacity: 1; }
+/* cards that lean toward the pointer */
+.tilt { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tilt:hover { transform: perspective(900px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)) translateY(-3px); }
+}
+.liquid { background: none; border-color: transparent; box-shadow: none; }
 .glass > * { position: relative; }
 
-.wrap { max-width: 1140px; margin: 0 auto; padding: 40px 20px 32px; }
+.wrap { max-width: 1140px; margin: 0 auto; padding: 44px 20px 32px; }
 .narrow { max-width: 920px; }
 .title { font-size: clamp(32px, 5vw, 46px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 700; margin: 0 0 10px; text-wrap: balance; }
 .lead { font-size: 16.5px; line-height: 1.6; color: var(--foreground-muted); margin: 0 0 28px; max-width: 60ch; }
@@ -60,5 +77,6 @@
 :global([data-theme='dark']) .pillOn { background: #7343ea; }
 .page :is(button, a, input, textarea):focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
 
+@media (max-width: 760px) { .page { padding-bottom: 92px; } }
 @media (max-width: 640px) { .wrap { padding: 26px 14px 24px; } .lead { font-size: 15.5px; margin-bottom: 20px; } }
 @media (prefers-reduced-motion: reduce) { .glass::before, .pill { transition: none; } }

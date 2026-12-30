@@ -624,3 +624,7 @@
   font-weight: 800;
   color: var(--accent);
 }
+
+/* text sits on the moving ribbons, so it is a little larger and darker than before */
+.subLeft { color: var(--foreground); font-size: 17px; }
+.statChip span { color: var(--foreground); font-size: 14px; opacity: 1; }

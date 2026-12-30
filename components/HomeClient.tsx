@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
-import SiteHeader from '@/components/SiteHeader'
+import GlassPage from '@/components/ui/GlassPage'
 import Footer from '@/components/Footer'
 import Landing from '@/components/landing/Landing'
 
@@ -29,11 +29,10 @@ export default function HomeClient({
   }, [])
 
   return (
-    <div style={{ background: 'var(--background)', minHeight: '100vh' }}>
-      <SiteHeader />
+    <GlassPage calm={0.3}>
 
       {user && (
-        <div style={{ position: 'sticky', top: 64, zIndex: 20, display: 'flex', justifyContent: 'center', padding: '10px 16px 0' }}>
+        <div style={{ position: 'sticky', top: 74, zIndex: 20, display: 'flex', justifyContent: 'center', padding: '10px 16px 0' }}>
           <Link
             href="/dashboard"
             style={{
@@ -50,7 +49,7 @@ export default function HomeClient({
               boxShadow: '0 8px 26px var(--glow-color)',
             }}
           >
-            🚀 Continue in your dashboard →
+            Continue in your dashboard
           </Link>
         </div>
       )}
@@ -60,6 +59,6 @@ export default function HomeClient({
       <div style={{ maxWidth: 1100, margin: '0 auto', padding: '0 20px 32px' }}>
         <Footer />
       </div>
-    </div>
+    </GlassPage>
   )
 }

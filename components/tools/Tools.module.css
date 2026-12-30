@@ -14,10 +14,9 @@
 .grid { display: grid; gap: 14px; grid-template-columns: repeat(6, minmax(0, 1fr)); }
 .card {
   grid-column: span 2; display: flex; gap: 16px; align-items: center; padding: 18px; color: var(--foreground); text-decoration: none;
-  transition: border-color 0.2s;
 }
-.card:hover { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
-.card > svg { flex-shrink: 0; }
+.card > svg { flex-shrink: 0; transition: transform 0.5s cubic-bezier(0.3, 1.9, 0.5, 1); }
+.card:hover > svg { transform: scale(1.15) rotate(-4deg); }
 .text { display: grid; gap: 4px; }
 .text strong { font-size: 16.5px; font-weight: 700; letter-spacing: -0.01em; }
 .text span { font-size: 14px; line-height: 1.5; color: var(--foreground-muted); }
@@ -53,7 +52,6 @@
   .big svg { height: 160px; }
   .big .text strong { font-size: 24px; }
   .big .text span { font-size: 14px; }
-  .groups { flex-wrap: nowrap; overflow-x: auto; margin: 0 -14px; padding: 2px 14px; scrollbar-width: none; }
-  .groups button { white-space: nowrap; }
+  .groups { overflow-x: auto; margin: 0 -14px; padding: 4px 14px; scrollbar-width: none; max-width: 100vw; }
 }
 @media (prefers-reduced-motion: reduce) { .big [data-lift], .big [data-slide] { transition: none; } }

@@ -1,0 +1,28 @@
+.layer {
+  position: absolute !important; /* cards make their children relative */ inset: 0; border-radius: inherit; pointer-events: none;
+  background: var(--lg-tint, rgba(255, 255, 255, 0.18));
+  -webkit-backdrop-filter: blur(16px) saturate(1.8); backdrop-filter: blur(16px) saturate(1.8);
+  box-shadow: 0 16px 40px -20px var(--lg-shade, rgba(40, 20, 110, 0.4)), 0 2px 6px -3px var(--lg-shade, rgba(40, 20, 110, 0.4));
+}
+/* the bright line where the rim catches the light */
+.layer::before {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+  background: conic-gradient(from 315deg, var(--lg-rim), var(--lg-rim2) 14%, transparent 28%, transparent 40%, var(--lg-rim2) 47%, var(--lg-rim) 52%, var(--lg-rim2) 58%, transparent 70%, transparent 84%, var(--lg-rim2) 93%, var(--lg-rim));
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.layer::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit;
+  box-shadow: inset 3px 3px 7px -4px var(--lg-rim), inset -3px -3px 7px -4px var(--lg-rim), inset 0 0 18px -8px var(--lg-rim2);
+}
+.bar { background: var(--lg-bar, rgba(255, 255, 255, 0.42)); }
+.drop { background: var(--lg-drop, rgba(255, 255, 255, 0.14)); box-shadow: 0 5px 16px -8px var(--lg-shade); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.card { background: var(--lg-card, rgba(255, 255, 255, 0.34)); }
+
+.tabs { position: relative; display: inline-flex; gap: 2px; padding: 5px; border-radius: 99px; touch-action: pan-y; user-select: none; }
+.tabs [data-tab] {
+  position: relative; border: 0; background: none; cursor: pointer; border-radius: 99px; padding: 10px 17px; font: inherit; font-size: 14px; font-weight: 650;
+  color: var(--foreground); text-decoration: none; white-space: nowrap; transition: color 0.25s; -webkit-user-drag: none;
+}
+.tabs [data-tab][aria-current], .tabs [data-tab][aria-pressed='true'] { color: var(--lg-ink, #4f12b3); }
+.slider { position: absolute; left: 0; top: 5px; bottom: 5px; border-radius: 99px; pointer-events: none; will-change: transform; }
+@media (max-width: 520px) { .tabs [data-tab] { padding: 10px 13px; font-size: 13.5px; } }

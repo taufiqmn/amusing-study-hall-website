@@ -3,22 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { LANGS, getLines, getProgram, type Lang, type Style, type Topic } from './snippets'
+import { paint } from './highlight'
 import styles from './Lab.module.css'
-
-const KEYWORDS = /\b(int|void|if|else|return|const|using|namespace|class|static|final|public|new|import|from|def|global|not|include|define)\b/
-const TOKEN = /(\/\/.*$|#(?!include|define).*$|"(?:[^"\\]|\\.)*"|\b\d+\b|\b[A-Za-z_]\w*\b)/g
-
-function paint(text: string) {
-  return text.split(TOKEN).map((part, i) => {
-    if (!part) return null
-    let cls = ''
-    if (part.startsWith('//') || /^#(?!include|define)/.test(part)) cls = styles.tComment
-    else if (part.startsWith('"')) cls = styles.tString
-    else if (/^\d+$/.test(part)) cls = styles.tNumber
-    else if (KEYWORDS.test(part) && part.match(KEYWORDS)?.[0] === part) cls = styles.tKeyword
-    return cls ? <span key={i} className={cls}>{part}</span> : part
-  })
-}
 
 const LANG_KEY = 'ash-lab-lang'
 

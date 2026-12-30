@@ -211,8 +211,6 @@ export default function LessonClient({
     if (prevLesson) router.push(`/lessons/${prevLesson.id}`)
   }
 
-  if (!lesson) return <p style={{ padding: 20 }}>Lesson not found.</p>
-
   const [aheadWarn, setAheadWarn] = useState(false)
   useEffect(() => {
     const check = async () => {
@@ -235,6 +233,8 @@ export default function LessonClient({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lesson?.id])
 
+  if (!lesson) return <p style={{ padding: 20 }}>Lesson not found.</p>
+
   const currentIndex = siblings.findIndex((l) => l.id === lesson.id)
   const prevLesson = currentIndex > 0 ? siblings[currentIndex - 1] : null
   const nextLesson = currentIndex < siblings.length - 1 ? siblings[currentIndex + 1] : null
@@ -243,14 +243,14 @@ export default function LessonClient({
   const isInstallLesson = lesson.title.toLowerCase().includes('install')
 
   return (
-    <GlassPage>
+    <GlassPage calm={0.35}>
 
-      <div style={{ padding: '28px 20px', maxWidth: 760, margin: '0 auto' }}>
+      <div style={{ padding: '30px 16px 28px', maxWidth: 892, margin: '0 auto' }}>
         <button
           onClick={() => router.push(`/courses/${lesson.course_id}`)}
-          style={{ fontSize: 12, background: 'none', border: 'none', color: 'var(--accent)', cursor: 'pointer', marginBottom: 16, padding: 0 }}
+          style={{ fontSize: 15, fontWeight: 650, background: 'none', border: 'none', color: 'var(--lg-ink)', cursor: 'pointer', marginBottom: 10, padding: '8px 4px' }}
         >
-          ← Back to course
+          ‹ Back to course
         </button>
 
         {isStory(lesson) ? (
@@ -331,8 +331,8 @@ export default function LessonClient({
         )}
 
           {!user && (
-            <p style={{ fontSize: 11, opacity: 0.6, textAlign: 'center', margin: '14px 0 8px' }}>
-              <a href="/signup" style={{ color: 'var(--accent)' }}>Sign up</a> to save your progress and track time spent
+            <p style={{ fontSize: 14.5, color: 'var(--foreground-muted)', textAlign: 'center', margin: '14px 0 8px' }}>
+              <a href="/signup" style={{ color: 'var(--lg-ink)', fontWeight: 650 }}>Sign up</a> to save your progress and track time spent
             </p>
           )}
 
@@ -341,34 +341,37 @@ export default function LessonClient({
               onClick={goToPrev}
               disabled={!prevLesson}
               style={{
-                fontSize: 13,
-                padding: '10px 18px',
-                background: 'transparent',
+                fontSize: 15,
+                fontWeight: 650,
+                padding: '13px 20px',
+                background: 'var(--card-bg)',
                 border: '1px solid var(--card-border)',
-                borderRadius: 10,
+                boxShadow: 'var(--glass-rim)',
+                borderRadius: 99,
                 color: 'var(--foreground)',
                 opacity: prevLesson ? 1 : 0.35,
                 cursor: prevLesson ? 'pointer' : 'not-allowed',
               }}
             >
-              ← Previous lesson
+              Previous
             </button>
 
             <button
               onClick={goToNext}
               disabled={marking}
               style={{
-                fontSize: 13,
+                fontSize: 15,
                 fontWeight: 700,
-                padding: '10px 22px',
-                background: 'var(--accent)',
+                padding: '13px 24px',
+                background: 'linear-gradient(180deg, #8a5cff, #6528d8)',
+                boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,.55), inset 0 -7px 12px -8px rgba(255,255,255,.5), 0 14px 26px -14px rgba(101,40,216,.9)',
                 color: 'white',
                 border: 'none',
-                borderRadius: 10,
+                borderRadius: 99,
                 cursor: 'pointer',
               }}
             >
-              {marking ? 'Saving...' : nextLesson ? 'Next lesson →' : 'Finish course ✓'}
+              {marking ? 'Saving...' : nextLesson ? 'Next lesson' : 'Finish course'}
             </button>
           </div>
       </div>

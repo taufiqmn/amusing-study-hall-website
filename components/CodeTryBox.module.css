@@ -1,0 +1,13 @@
+.box { margin: 14px 0; }
+.head { font-size: 16px; font-weight: 650; margin: 0 0 12px; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.acts { display: flex; gap: 8px; }
+.run, .check { font: inherit; font-size: 15px; font-weight: 700; padding: 11px 20px; border-radius: 99px; border: 1px solid var(--card-border); cursor: pointer; color: var(--foreground); background: var(--card-bg); box-shadow: var(--glass-rim); transition: transform 0.4s cubic-bezier(0.3, 2, 0.5, 1); }
+.check { color: #fff; border: 0; background: linear-gradient(180deg, #8a5cff, #6528d8); }
+.run:active, .check:active { transform: scale(1.06, 0.93); }
+.run:disabled, .check:disabled { opacity: 0.55; cursor: wait; }
+.code, .out { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 16px 18px; border-radius: 20px; border: 1px solid rgba(255, 255, 255, 0.14); background: #15102b; color: #f1edff; font: 15px/1.65 var(--font-geist-mono, ui-monospace), monospace; tab-size: 4; resize: vertical; }
+.out { margin-top: 10px; min-height: 54px; white-space: pre-wrap; border-left: 5px solid #8a5cff; }
+.out[data-state='pass'] { border-left-color: #2fc08a; }
+.out[data-state='fail'], .out[data-state='err'] { border-left-color: #f0566f; }
+.pass, .fail { font-size: 16px; font-weight: 650; margin: 10px 0 0; }

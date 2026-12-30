@@ -1,10 +1,14 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import Link from 'next/link'
 import { useParams } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
 import GlassPage from '@/components/ui/GlassPage'
 import CourseRoadmapPath from '@/components/CourseRoadmapPath'
+import CourseEmblem, { emblemFor } from '@/components/three/CourseEmblem'
+import { LiquidLayer } from '@/components/ui/Liquid'
+import styles from './course.module.css'
 
 export default function CoursePage() {
   const params = useParams()
@@ -45,44 +49,36 @@ export default function CoursePage() {
   const totalLessons = lessons.length
   const progressPct = totalLessons > 0 ? Math.round((completedLessonIds.length / totalLessons) * 100) : 0
 
+  const next = lessons.find((l) => !completedLessonIds.includes(l.id))
+
   return (
     <GlassPage>
-
-      <div style={{ position: 'relative', padding: '28px 20px 40px', maxWidth: 900, margin: '0 auto' }}>
+      <div className={styles.wrap}>
         {loading ? (
-          <p style={{ fontSize: 13, opacity: 0.6 }}>Loading your path…</p>
+          <div className={styles.head} aria-busy="true"><p className={styles.wait}>Opening the course…</p></div>
+        ) : !course ? (
+          <div className={styles.empty}><h1>This course was not found</h1><p>It may have moved. All courses are on one page.</p><Link href="/courses" className={styles.start}>See all courses</Link></div>
         ) : (
           <>
-            <div
-              style={{
-                position: 'relative',
-                background: 'var(--card-bg)',
-                border: '1px solid var(--card-border)',
-                borderRadius: 18,
-                padding: '24px 28px',
-                marginBottom: 30,
-                overflow: 'hidden',
-              }}
-            >
-              <span className="shine-overlay" aria-hidden="true" />
-              <p style={{ fontSize: 11, fontWeight: 800, letterSpacing: 1.4, color: 'var(--accent)', textTransform: 'uppercase', margin: '0 0 6px' }}>
-                {course?.category} — {course?.subject}
-              </p>
-              <h1 style={{ fontSize: 26, fontWeight: 800, margin: '0 0 6px', lineHeight: 1.2 }}>{course?.title}</h1>
-              <p style={{ fontSize: 13, opacity: 0.65, margin: '0 0 18px' }}>
-                Complete lessons in order — each finished bulb lights the next one on your path.
-              </p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <div style={{ flex: 1, background: 'var(--pill-bg)', borderRadius: 8, height: 8, overflow: 'hidden' }}>
-                  <div style={{ background: 'var(--accent-gradient)', width: `${progressPct}%`, height: '100%', borderRadius: 8, transition: 'width 1s cubic-bezier(0.16,1,0.3,1)' }} />
-                </div>
-                <p style={{ fontSize: 12, fontWeight: 800, whiteSpace: 'nowrap', margin: 0 }}>
-                  {completedLessonIds.length}/{totalLessons} lessons
-                </p>
+            <div className={styles.head}>
+              <LiquidLayer kind="card" />
+              <div className={styles.words}>
+                <h1>{course.title}</h1>
+                <p>{totalLessons ? `${totalLessons} lessons with animations, quizzes and practice. Go in order, or jump to what you need.` : 'Lessons for this course are being written.'}</p>
+                {totalLessons > 0 && (
+                  <>
+                    <div className={styles.bar} role="progressbar" aria-valuenow={progressPct} aria-valuemin={0} aria-valuemax={100} aria-label="Course progress"><i style={{ width: `${Math.max(progressPct, 3)}%` }} /></div>
+                    <div className={styles.row}>
+                      <Link href={`/lessons/${(next ?? lessons[0]).id}`} className={styles.start}>{!next ? 'Read again' : completedLessonIds.length ? 'Continue' : 'Start lesson 1'}</Link>
+                      <span>{completedLessonIds.length} of {totalLessons} finished</span>
+                    </div>
+                  </>
+                )}
               </div>
+              <CourseEmblem kind={emblemFor(course.title)} className={styles.emblem} />
             </div>
-
-            <CourseRoadmapPath lessons={lessons} completedIds={completedLessonIds} />
+            {totalLessons > 0 ? <CourseRoadmapPath lessons={lessons} completedIds={completedLessonIds} />
+              : <div className={styles.empty}><p>Until then, try the tools: they work without any lesson.</p><Link href="/tools" className={styles.start}>Open the tools</Link></div>}
           </>
         )}
       </div>

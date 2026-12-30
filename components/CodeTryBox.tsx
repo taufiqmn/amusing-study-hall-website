@@ -1,6 +1,8 @@
 'use client'
 
 import { useState } from 'react'
+import { LiquidTabs } from '@/components/ui/Liquid'
+import s from './CodeTryBox.module.css'
 import { RUN_LANGS, runCode, type RunLang } from '@/lib/run-code'
 
 // Inline "Try it yourself" compiler for long questions.
@@ -29,40 +31,29 @@ export default function CodeTryBox({
     const r = await runCode(lang, code, stdin)
     setOutput([r.stdout, r.errors].filter(Boolean).join('\n') || '(no output)')
     if (r.kind === 'ok' && check && expected !== undefined) {
-      const norm = (s: string) => s.replace(/\s+/g, ' ').trim()
+      const norm = (t: string) => t.replace(/\s+/g, ' ').trim()
       setStatus(norm(r.stdout) === norm(expected) ? 'pass' : 'fail')
     } else {
       setStatus(r.kind === 'ok' ? 'ok' : 'err')
     }
   }
 
-  const mono: React.CSSProperties = { width: '100%', fontFamily: 'monospace', fontSize: 12.5, padding: 11, borderRadius: 10, border: '1px solid var(--card-border)', background: 'var(--background)', color: 'var(--foreground)', resize: 'vertical', boxSizing: 'border-box' }
-
   return (
-    <div style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 12, padding: 14, margin: '10px 0' }}>
-      <p style={{ fontSize: 12, fontWeight: 800, margin: '0 0 8px', color: 'var(--accent-2, var(--accent))' }}>🧪 Try it yourself — write your answer and run it</p>
-
-      <div style={{ display: 'flex', gap: 6, marginBottom: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-        {RUN_LANGS.map(({ id: k, label }) => (
-          <button key={k} onClick={() => setLang(k)} style={{ fontSize: 11.5, fontWeight: 800, padding: '5px 12px', borderRadius: 8, border: '1px solid var(--card-border)', background: lang === k ? 'var(--accent-gradient)' : 'transparent', color: lang === k ? 'white' : 'var(--foreground)', cursor: 'pointer' }}>{label}</button>
-        ))}
-        <div style={{ marginLeft: 'auto', display: 'flex', gap: 6 }}>
-          <button onClick={() => execute(false)} disabled={status === 'running'} style={{ fontSize: 12, fontWeight: 800, padding: '6px 14px', borderRadius: 8, border: 'none', background: '#4FC3A1', color: 'white', cursor: 'pointer' }}>▶ Run</button>
-          {expected !== undefined && (
-            <button onClick={() => execute(true)} disabled={status === 'running'} style={{ fontSize: 12, fontWeight: 800, padding: '6px 14px', borderRadius: 8, border: 'none', background: 'var(--accent)', color: 'white', cursor: 'pointer' }}>✓ Check</button>
-          )}
-        </div>
+    <div className={s.box}>
+      <p className={s.head}>Write your answer and run it</p>
+      <div className={s.bar}>
+        <LiquidTabs label="Language" active={RUN_LANGS.findIndex((l) => l.id === lang)}>
+          {RUN_LANGS.map(({ id, label }) => <button key={id} type="button" data-tab aria-pressed={lang === id} onClick={() => setLang(id)}>{label}</button>)}
+        </LiquidTabs>
+        <span className={s.acts}>
+          <button type="button" className={s.run} onClick={() => execute(false)} disabled={status === 'running'}>Run</button>
+          {expected !== undefined && <button type="button" className={s.check} onClick={() => execute(true)} disabled={status === 'running'}>Check answer</button>}
+        </span>
       </div>
-
-      <textarea value={code} onChange={(e) => setCode(e.target.value)} rows={9} spellCheck={false} style={mono} placeholder="Write your solution here…" />
-
-      {status !== 'idle' && (
-        <pre style={{ ...mono, marginTop: 8, minHeight: 44, whiteSpace: 'pre-wrap', borderColor: status === 'pass' ? '#4FC3A1' : status === 'fail' || status === 'err' ? '#e25c5c' : 'var(--card-border)' }}>
-          {status === 'running' ? 'Running…' : output}
-        </pre>
-      )}
-      {status === 'pass' && <p style={{ fontSize: 12.5, fontWeight: 800, color: '#4FC3A1', margin: '6px 0 0' }}>✅ Correct! Your output matches the expected result.</p>}
-      {status === 'fail' && <p style={{ fontSize: 12.5, fontWeight: 800, color: '#e25c5c', margin: '6px 0 0' }}>❌ Not matching yet. Compare your output with the expected one, then peek at the solution below.</p>}
+      <textarea className={s.code} value={code} onChange={(e) => setCode(e.target.value)} rows={Math.min(18, Math.max(9, code.split('\n').length + 1))} spellCheck={false} aria-label="Your code" placeholder="Write your solution here" />
+      {status !== 'idle' && <pre className={s.out} data-state={status} role="status">{status === 'running' ? 'Running…' : output}</pre>}
+      {status === 'pass' && <p className={s.pass}>Correct. Your output matches.</p>}
+      {status === 'fail' && <p className={s.fail}>Not yet. Compare your output with the expected one, then try again or open the solution.</p>}
     </div>
   )
 }

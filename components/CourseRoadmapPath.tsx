@@ -31,7 +31,6 @@ function CornerBulb({ status }: { status: Status }) {
     <div className={`${styles.corner} ${styles['corner_' + status]}`}>
       {status === 'completed' && <GradCap />}
       <span className={styles.bulb}>💡</span>
-      {status === 'locked' && <span className={styles.lock}>🔒</span>}
       <div className={styles.cornerGlow} aria-hidden="true" />
     </div>
   )
@@ -79,7 +78,7 @@ export default function CourseRoadmapPath({ lessons, completedIds }: { lessons: 
       ? 'unlocked'
       : 'locked'
 
-  const STATUS_TEXT: Record<Status, string> = { completed: 'Completed', unlocked: 'Up next', locked: 'Locked' }
+  const STATUS_TEXT: Record<Status, string> = { completed: 'Completed', unlocked: 'Up next', locked: 'Coming up' }
 
   return (
     <div className={styles.wrap} ref={wrapRef}>
@@ -94,11 +93,11 @@ export default function CourseRoadmapPath({ lessons, completedIds }: { lessons: 
             <span className="shine-overlay" aria-hidden="true" />
             <CornerBulb status={status} />
             <p className={`${styles.tag} ${styles['tag_' + status]}`}>
-              {String(i + 1).padStart(2, '0')} · {STATUS_TEXT[status]}
+              Lesson {i + 1}, {STATUS_TEXT[status].toLowerCase()}
             </p>
             <h3 className={styles.title}>{lesson.title}</h3>
             {lesson.explanation && <p className={styles.desc}>{lesson.explanation}</p>}
-            {status !== 'locked' && <span className={styles.go}>{status === 'completed' ? 'Revisit →' : 'Start lesson →'}</span>}
+            <span className={styles.go}>{status === 'completed' ? 'Read again' : status === 'unlocked' ? 'Start lesson' : 'Open lesson'}</span>
           </div>
         )
         return (

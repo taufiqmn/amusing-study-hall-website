@@ -118,7 +118,7 @@ export default function Quiz({ lessonId }: { lessonId: string }) {
 
   if (stage === 'select') {
     return (
-      <div style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 14, padding: 20 }}>
+      <div style={{ background: 'var(--read, var(--card-bg))', border: '1px solid var(--card-border)', borderRadius: 26, padding: 24, boxShadow: 'var(--glass-rim)' }}>
         <p style={{ fontSize: 14, fontWeight: 700, marginBottom: 12 }}>Choose difficulty</p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           {(['easy', 'medium', 'hard'] as const).map((d) => (
@@ -127,14 +127,15 @@ export default function Quiz({ lessonId }: { lessonId: string }) {
               onClick={() => startQuiz(d)}
               disabled={loading}
               style={{
-                fontSize: 13,
+                fontSize: 15.5,
                 fontWeight: 700,
                 padding: '10px 20px',
-                borderRadius: 10,
+                borderRadius: 16,
                 border: 'none',
                 cursor: 'pointer',
-                background: d === 'easy' ? '#4FC3A1' : d === 'medium' ? '#F3CB4B' : '#e25c5c',
-                color: 'white',
+                background: d === 'easy' ? 'linear-gradient(180deg,#8df0cb,#3cc795)' : d === 'medium' ? 'linear-gradient(180deg,#ffe08c,#f7ae24)' : 'linear-gradient(180deg,#ffa3b2,#ef6a80)',
+                color: '#22133f',
+                boxShadow: 'inset 0 1.5px 0 rgba(255,255,255,.7)',
                 textTransform: 'capitalize',
               }}
             >
@@ -142,7 +143,7 @@ export default function Quiz({ lessonId }: { lessonId: string }) {
             </button>
           ))}
         </div>
-        {loading && <p style={{ fontSize: 12, opacity: 0.6, marginTop: 10 }}>Loading questions...</p>}
+        {loading && <p style={{ fontSize: 14.5, opacity: 0.85, marginTop: 10 }}>Loading questions...</p>}
       </div>
     )
   }
@@ -173,9 +174,9 @@ export default function Quiz({ lessonId }: { lessonId: string }) {
         disabled={mode === 'results' || submitting}
         style={{
           textAlign: 'left',
-          fontSize: 13,
+          fontSize: 15.5,
           padding: isMatrixOption ? '6px 14px' : '10px 14px',
-          borderRadius: 10,
+          borderRadius: 16,
           border: `1.5px solid ${border}`,
           background: bg,
           cursor: mode === 'taking' ? 'pointer' : 'default',
@@ -190,14 +191,14 @@ export default function Quiz({ lessonId }: { lessonId: string }) {
   if (stage === 'taking') {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <p style={{ fontSize: 12, opacity: 0.6 }}>
+        <p style={{ fontSize: 14.5, opacity: 0.85 }}>
           {questions.length} questions — {difficulty} · pick an answer for each, then submit to see your score
         </p>
 
         {questions.map((current, qIndex) => (
           <div
             key={current.id}
-            style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 14, padding: 20 }}
+            style={{ background: 'var(--read, var(--card-bg))', border: '1px solid var(--card-border)', borderRadius: 26, padding: 24, boxShadow: 'var(--glass-rim)' }}
           >
             <p style={{ fontSize: 11, opacity: 0.6, marginBottom: 8 }}>
               Question {qIndex + 1} of {questions.length}
@@ -219,7 +220,7 @@ export default function Quiz({ lessonId }: { lessonId: string }) {
             background: allAnswered ? 'var(--accent)' : 'var(--card-border)',
             color: 'white',
             border: 'none',
-            borderRadius: 10,
+            borderRadius: 16,
             cursor: allAnswered ? 'pointer' : 'not-allowed',
             alignSelf: 'center',
           }}
@@ -240,41 +241,41 @@ export default function Quiz({ lessonId }: { lessonId: string }) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 14, padding: 20, textAlign: 'center' }}>
-        <p style={{ fontSize: 13, opacity: 0.6, marginBottom: 4 }}>Quiz complete</p>
+      <div style={{ background: 'var(--read, var(--card-bg))', border: '1px solid var(--card-border)', borderRadius: 26, padding: 24, boxShadow: 'var(--glass-rim)', textAlign: 'center' }}>
+        <p style={{ fontSize: 15.5, opacity: 0.6, marginBottom: 4 }}>Quiz complete</p>
         <p style={{ fontSize: 32, fontWeight: 800, color: 'var(--accent)', margin: '0 0 8px' }}>{score}/{questions.length}</p>
-        <p style={{ fontSize: 13, opacity: 0.7, marginBottom: 16 }}>{pct}% correct on {difficulty} difficulty</p>
+        <p style={{ fontSize: 15.5, opacity: 0.7, marginBottom: 16 }}>{pct}% correct on {difficulty} difficulty</p>
 
         {weakTopics.length > 0 ? (
-          <div style={{ background: 'var(--background)', borderRadius: 10, padding: 14, textAlign: 'left', marginBottom: 16 }}>
+          <div style={{ background: 'var(--background)', borderRadius: 16, padding: 14, textAlign: 'left', marginBottom: 16 }}>
             <p style={{ fontSize: 12, fontWeight: 700, marginBottom: 6 }}>📌 Topics to review:</p>
             <p style={{ fontSize: 12, opacity: 0.8 }}>{weakTopics.join(', ')}</p>
           </div>
         ) : (
-          <p style={{ fontSize: 13, color: '#4FC3A1', fontWeight: 600, marginBottom: 16 }}>Perfect score — great work!</p>
+          <p style={{ fontSize: 15.5, color: '#4FC3A1', fontWeight: 600, marginBottom: 16 }}>Perfect score — great work!</p>
         )}
 
         <button
           onClick={() => setStage('select')}
-          style={{ fontSize: 13, fontWeight: 700, padding: '10px 20px', background: 'var(--accent)', color: 'white', border: 'none', borderRadius: 10, cursor: 'pointer' }}
+          style={{ fontSize: 15.5, fontWeight: 700, padding: '10px 20px', background: 'var(--accent)', color: 'white', border: 'none', borderRadius: 16, cursor: 'pointer' }}
         >
           Try another difficulty
         </button>
       </div>
 
-      <p style={{ fontSize: 12, opacity: 0.6, margin: '4px 0 0' }}>Review — every question, with the correct answer:</p>
+      <p style={{ fontSize: 14.5, opacity: 0.85, margin: '4px 0 0' }}>Review — every question, with the correct answer:</p>
 
       {questions.map((current, qIndex) => {
         const feedback = feedbackMap[current.id]
         return (
-          <div key={current.id} style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 14, padding: 20 }}>
+          <div key={current.id} style={{ background: 'var(--read, var(--card-bg))', border: '1px solid var(--card-border)', borderRadius: 26, padding: 24, boxShadow: 'var(--glass-rim)' }}>
             <p style={{ fontSize: 11, opacity: 0.6, marginBottom: 8 }}>Question {qIndex + 1} of {questions.length}</p>
             <p style={{ fontSize: 15, fontWeight: 700, marginBottom: 16 }}>{current.question}</p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
               {current.options.map((opt, i) => renderOption(current, i, opt, 'results'))}
             </div>
             {feedback && (
-              <div style={{ background: 'var(--background)', borderRadius: 10, padding: 12 }}>
+              <div style={{ background: 'var(--background)', borderRadius: 16, padding: 12 }}>
                 <p style={{ fontSize: 12, opacity: 0.8, margin: 0 }}>
                   {feedback.correct ? '✅ Correct! ' : '❌ Not quite. '}
                   {feedback.explanation}

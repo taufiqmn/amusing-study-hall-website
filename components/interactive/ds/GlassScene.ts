@@ -9,7 +9,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 export type ThemeName = 'light' | 'dark'
 
 const GLOW = 0.22
-const DOCK = 66 // px at the bottom of the stage covered by the button dock
+const DOCK = 66
 
 export const BLOCK_COLORS = ['#7c4dff', '#0fb5d8', '#f59e1b', '#ee4f8b', '#22b889', '#5b7cff']
 
@@ -43,6 +43,8 @@ export abstract class GlassScene {
   protected extent = { x: 2, y: 2, z: 1 }
   protected theme: ThemeName = 'light'
   protected glass: THREE.MeshPhysicalMaterial
+  /** px at the bottom covered by the button dock */
+  protected dock = DOCK
   private camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100)
   private renderer: THREE.WebGLRenderer
   private host: HTMLElement
@@ -58,7 +60,8 @@ export abstract class GlassScene {
   private env: THREE.Texture
   onPick: (index: number) => void = () => {}
 
-  constructor(host: HTMLElement, theme: ThemeName, view: { yaw: number; pitch: number }) {
+  /** clear: no backdrop of its own, the page shows through */
+  constructor(host: HTMLElement, theme: ThemeName, view: { yaw: number; pitch: number }, protected readonly clear = false) {
     this.host = host
     this.home = view
     this.yaw = view.yaw
@@ -66,7 +69,7 @@ export abstract class GlassScene {
     this.reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     // throws when WebGL is missing; the React side then shows the flat view
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'low-power' })
+    this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: clear, powerPreference: 'low-power' })
     const phone = window.matchMedia('(pointer: coarse)').matches
     const lite = phone && (navigator.hardwareConcurrency || 8) <= 4
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, lite ? 1.5 : 2))
@@ -105,6 +108,9 @@ export abstract class GlassScene {
   setTheme(theme: ThemeName) {
     this.theme = theme
     const s = STAGE[theme]
+    this.glass.color.set(s.glass)
+    this.scene.environmentIntensity = theme === 'dark' ? 0.55 : 0.85
+    if (this.clear) { this.themeChanged(); this.invalidate(); return }
     const c = document.createElement('canvas')
     c.width = c.height = 512
     const g = c.getContext('2d')!
@@ -125,8 +131,6 @@ export abstract class GlassScene {
     tex.colorSpace = THREE.SRGBColorSpace
     if (this.scene.background instanceof THREE.Texture) this.scene.background.dispose()
     this.scene.background = tex
-    this.glass.color.set(s.glass)
-    this.scene.environmentIntensity = theme === 'dark' ? 0.55 : 0.85
     this.themeChanged()
     this.invalidate()
   }
@@ -289,8 +293,11 @@ export abstract class GlassScene {
     }
     this.placeCamera()
     this.renderer.render(this.scene, this.camera)
-    if (this.tweens.length) this.invalidate()
+    if (this.tweens.length || this.spin(now)) this.invalidate()
   }
+  /** return true to keep drawing, for scenes that move all the time */
+  protected spin(now: number): boolean { return now < 0 }
+  protected lean(yaw: number, pitch: number) { this.yaw = yaw; this.pitch = pitch }
 
   /* ---------- camera ---------- */
 
@@ -298,8 +305,8 @@ export abstract class GlassScene {
     const half = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))
     const { x, y, z } = this.extent
     const w = this.host.clientWidth || 1, h = this.host.clientHeight || 1
-    this.camera.setViewOffset(w, h, 0, DOCK / 2, w, h) // centre the scene above the dock
-    const dist = Math.max((y / half) * (h / Math.max(80, h - DOCK)), x / (half * this.camera.aspect)) + z
+    this.camera.setViewOffset(w, h, 0, this.dock / 2, w, h) // centre the scene above the dock
+    const dist = Math.max((y / half) * (h / Math.max(80, h - this.dock)), x / (half * this.camera.aspect)) + z
     const cp = Math.cos(this.pitch)
     this.camera.position.set(
       this.target.x + Math.sin(this.yaw) * cp * dist,

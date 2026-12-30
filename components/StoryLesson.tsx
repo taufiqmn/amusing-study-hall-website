@@ -14,7 +14,7 @@ import React from 'react'
 //   [{ "type": "story", "hero": {...}, "chapters": [...], "long": [...] }]
 // ============================================================
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Quiz from '@/components/Quiz'
 import ArrayVisualizer from '@/components/interactive/ArrayVisualizer'
 import ComplexityLab from '@/components/interactive/ComplexityLab'
@@ -43,9 +43,13 @@ import QueueVisualizer from '@/components/interactive/QueueVisualizer'
 import LinkedListVisualizer from '@/components/interactive/LinkedListVisualizer'
 import InfixPostfixLab from '@/components/interactive/InfixPostfixLab'
 import HanoiVisualizer from '@/components/interactive/HanoiVisualizer'
+import { LEARN } from '@/components/interactive/learn'
+import RunBlock from '@/components/RunBlock'
+import { LiquidTabs } from '@/components/ui/Liquid'
 import styles from './StoryLesson.module.css'
 
 const INTERACTIVE: Record<string, React.ComponentType<any>> = {
+  ...LEARN,
   'array-visualizer': ArrayVisualizer,
   'complexity-lab': ComplexityLab,
   'sort-visualizer': SortVisualizer,
@@ -148,7 +152,7 @@ function Checkpoint({ q, options, correct, explain }: { q: string; options: any[
   const answered = picked !== null
   return (
     <div className={styles.check}>
-      <p className={styles.checkTag}>✋ Quick check — answer before scrolling on!</p>
+      <p className={styles.checkTag}>Quick check</p>
       <p className={styles.checkQ}><Rich text={q} /></p>
       <div className={styles.checkOpts}>
         {options.map((o, i) => (
@@ -165,7 +169,7 @@ function Checkpoint({ q, options, correct, explain }: { q: string; options: any[
       </div>
       {answered && (
         <p className={styles.checkExplain}>
-          {picked === correct ? '✅ Exactly! ' : '❌ Not quite — '}
+          <b>{picked === correct ? 'Yes. ' : 'Not this time. '}</b>
           <Rich text={explain} />
         </p>
       )}
@@ -307,10 +311,11 @@ function ChapterBlock({ block }: { block: any }) {
         </div>
       )
     }
+    case 'run':
     case 'code':
       return (
         <div>
-          <pre className={styles.code}>{block.code}</pre>
+          {block.lang ? <RunBlock code={block.code} lang={block.lang} out={block.out} stdin={block.stdin} /> : <pre className={styles.code}>{block.code}</pre>}
           {block.caption && <p className={styles.caption}><Rich text={t(block.caption, block.captionBn)!} /></p>}
         </div>
       )
@@ -387,7 +392,7 @@ function ChapterBlock({ block }: { block: any }) {
       />
     }
     case 'note':
-      return <div className={styles.note}>💡 <Rich text={t(block.text, block.bn)!} /></div>
+      return <div className={styles.note}><Rich text={t(block.text, block.bn)!} /></div>
     case 'cases':
       return <CasesExplorer items={block.items} />
     case 'check':
@@ -397,7 +402,7 @@ function ChapterBlock({ block }: { block: any }) {
       if (!Tool) return null
       return (
         <div className={styles.toolWrap}>
-          {block.caption && <p className={styles.toolCaption}>🕹 <Rich text={block.caption} /></p>}
+          {block.caption && <p className={styles.toolCaption}><Rich text={block.caption} /></p>}
           <Tool {...(block.props || {})} />
         </div>
       )
@@ -447,10 +452,11 @@ function LongQuestions({ items }: { items: any[] }) {
               starter={lq.starter || ''}
               stdin={lq.stdin || ''}
               expected={lq.expected}
+              defaultLang={lq.lang}
             />
           ) : null}
           <button className={styles.revealBtn} onClick={() => setOpen(open === i ? null : i)}>
-            {open === i ? 'Hide solution' : '💡 Reveal step-by-step solution'}
+            {open === i ? 'Hide solution' : 'Show the solution'}
           </button>
           {open === i && (
             <div className={styles.longSolution}>
@@ -458,9 +464,9 @@ function LongQuestions({ items }: { items: any[] }) {
                 <p key={j} className={styles.longStep}><b>Step {j + 1}.</b> <Rich text={st} /></p>
               ))}
               {lq.solutionCode && (
-                <pre style={{ background: 'var(--background)', border: '1px solid var(--card-border)', borderLeft: '3px solid var(--accent)', padding: 12, borderRadius: 8, fontSize: 12.5, overflowX: 'auto', margin: '8px 0' }}>{lq.solutionCode}</pre>
+                lq.lang ? <RunBlock code={lq.solutionCode} lang={lq.lang} out={lq.expected} stdin={lq.stdin} /> : <pre className={styles.code}>{lq.solutionCode}</pre>
               )}
-              {lq.answer && <p className={styles.longAnswer}>✅ <Rich text={lq.answer} /></p>}
+              {lq.answer && <p className={styles.longAnswer}><Rich text={lq.answer} /></p>}
             </div>
           )}
         </div>
@@ -469,64 +475,82 @@ function LongQuestions({ items }: { items: any[] }) {
   )
 }
 
+// Little drops beside the text. Each fills with colour when you reach its chapter.
+function ChapterRail({ titles }: { titles: string[] }) {
+  const [at, setAt] = useState(0)
+  useEffect(() => {
+    let raf = 0
+    const look = () => {
+      raf = 0
+      let n = 0
+      titles.forEach((_, i) => { const r = document.getElementById(`part-${i + 1}`)?.getBoundingClientRect(); if (r && r.top < window.innerHeight * 0.45) n = i })
+      setAt(n)
+    }
+    const on = () => { if (!raf) raf = requestAnimationFrame(look) }
+    on()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => { window.removeEventListener('scroll', on); cancelAnimationFrame(raf) }
+  }, [titles])
+  return (
+    <nav className={styles.rail} aria-label="Parts of this lesson">
+      {titles.map((t, i) => (
+        <a key={i} href={`#part-${i + 1}`} aria-current={i === at ? 'step' : undefined} className={`${i <= at ? styles.railDone : ''} ${i === at ? styles.railNow : ''}`}><i /><span>{t}</span></a>
+      ))}
+    </nav>
+  )
+}
+
+const TABS = [['notes', 'Notes'], ['quiz', 'Quiz'], ['long', 'Practice']] as const
+
 export default function StoryLesson({ data, lessonId }: { data: any; lessonId: string }) {
   const [lang, setLang] = useState<'en' | 'bn'>('en')
   const [tab, setTab] = useState<'notes' | 'quiz' | 'long'>('notes')
+  const top = useRef<HTMLDivElement>(null)
+  const chapters: any[] = data.chapters || []
+  const titles = React.useMemo(() => chapters.map((c) => String(c.title || '').replace(/[*_`]/g, '')), [chapters])
+  // offer Bangla only when this lesson really has Bangla notes
+  const hasBn = React.useMemo(() => /"(bn|titleBn|itemsBn)":/.test(JSON.stringify(chapters)), [chapters])
 
-  const TabBar = () => (
-    <div className={styles.tabbar}>
-      <button className={`${styles.tabBtn} ${tab === 'notes' ? styles.tabActive : ''}`} onClick={() => { setTab('notes'); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>📓 Class Notes</button>
-      <button className={`${styles.tabBtn} ${tab === 'quiz' ? styles.tabActive : ''}`} onClick={() => { setTab('quiz'); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>🧩 Quizzes</button>
-      <button className={`${styles.tabBtn} ${tab === 'long' ? styles.tabActive : ''}`} onClick={() => { setTab('long'); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>📝 Long Question</button>
-    </div>
+  const show = (t: typeof tab, scroll = false) => { setTab(t); if (scroll) top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
+  const tabs = (scroll: boolean) => (
+    <LiquidTabs label="Lesson sections" active={TABS.findIndex(([k]) => k === tab)}>
+      {TABS.map(([k, name]) => <button key={k} type="button" data-tab aria-pressed={tab === k} onClick={() => show(k, scroll)}>{name}</button>)}
+    </LiquidTabs>
   )
 
   return (
     <LangCtx.Provider value={lang}>
-    <div className={styles.wrap}>
-      <div className={styles.hero}>
-        <div className={styles.heroTop}>
-          {data.hero?.eyebrow && <div className={styles.eyebrow}>{data.hero.eyebrow}</div>}
-          <button
-            className={styles.langBtn}
-            onClick={() => setLang(l => (l === 'en' ? 'bn' : 'en'))}
-            title="Switch class-note language"
-          >
-            {lang === 'en' ? '🇧🇩 বাংলা' : '🇬🇧 English'}
-          </button>
+      <div className={styles.wrap}>
+        {tab === 'notes' && titles.length > 1 && <ChapterRail titles={titles} />}
+        <div className={styles.hero}>
+          <div className={styles.heroTop}>
+            {data.hero?.eyebrow && <span className={styles.eyebrow}>{data.hero.eyebrow}</span>}
+            {hasBn && <button type="button" className={styles.langBtn} onClick={() => setLang((l) => (l === 'en' ? 'bn' : 'en'))}>{lang === 'en' ? 'বাংলায় পড়ো' : 'Read in English'}</button>}
+          </div>
+          <h1 className={styles.title}>{lang === 'bn' && data.hero?.titleBn ? data.hero.titleBn : data.hero?.title}</h1>
+          {data.hero?.sub && <p className={styles.sub}><Rich text={data.hero.sub} /></p>}
         </div>
-        <h1 className={styles.title}>{lang === 'bn' && data.hero?.titleBn ? data.hero.titleBn : data.hero?.title}</h1>
-        {data.hero?.sub && <p className={styles.sub}><Rich text={data.hero.sub} /></p>}
-        <div className={styles.rule} />
-      </div>
 
-      <TabBar />
+        <div ref={top} className={styles.tabbar}>{tabs(false)}</div>
 
-      {tab === 'notes' && (
-        <>
-          {(data.chapters || []).map((ch: any, i: number) => (
-            <div key={i}>
-              <section className={styles.section}>
-                <span className={styles.tag}>{lang === 'bn' && ch.tagBn ? ch.tagBn : ch.tag}</span>
+        {tab === 'notes' && (
+          <>
+            {data.hero?.gist && <section className={styles.gist} lang="bn"><h2>সংক্ষেপে</h2><p>{data.hero.gist}</p></section>}
+            {chapters.map((ch, i) => (
+              <section key={i} id={`part-${i + 1}`} className={styles.section}>
+                {ch.tag && <span className={styles.tag}>{lang === 'bn' && ch.tagBn ? ch.tagBn : ch.tag}</span>}
                 <h2 className={styles.h2}><Rich text={lang === 'bn' && ch.titleBn ? ch.titleBn : ch.title} /></h2>
                 {(ch.blocks || []).map((b: any, j: number) => <ChapterBlock key={j} block={b} />)}
               </section>
-              {i < data.chapters.length - 1 && <div className={styles.dots}>• • •</div>}
-            </div>
-          ))}
-        </>
-      )}
+            ))}
+          </>
+        )}
 
-      {tab === 'quiz' && (
-        <div className={styles.quizWrap}>
-          <Quiz lessonId={lessonId} />
-        </div>
-      )}
+        {tab === 'quiz' && <div className={styles.quizWrap}><Quiz lessonId={lessonId} /></div>}
+        {tab === 'long' && <LongQuestions items={data.long} />}
 
-      {tab === 'long' && <LongQuestions items={data.long} />}
-
-      <TabBar />
-    </div>
+        {tab === 'notes' && <div className={styles.tabbarEnd}>{tabs(true)}</div>}
+      </div>
     </LangCtx.Provider>
   )
 }

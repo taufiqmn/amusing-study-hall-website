@@ -1,0 +1,5 @@
+/* always shown on the dark code panel */
+.keyword { color: #b79cff; }
+.string { color: #7fe3b8; }
+.number { color: #ffc97a; }
+.comment { color: #a39cd0; }

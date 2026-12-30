@@ -9,5 +9,5 @@ export const metadata: Metadata = {
 }
 
 export default function CompilerPage() {
-  return <GlassPage><Suspense fallback={null}><CompilerClient /></Suspense></GlassPage>
+  return <GlassPage calm={0.25}><Suspense fallback={null}><CompilerClient /></Suspense></GlassPage>
 }

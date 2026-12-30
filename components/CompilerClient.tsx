@@ -1,9 +1,10 @@
 'use client'
 
-import { useState, type KeyboardEvent } from 'react'
+import { useEffect, useState, type KeyboardEvent } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Footer from '@/components/Footer'
 import ui from '@/components/ui/Glass.module.css'
+import { LiquidTabs } from '@/components/ui/Liquid'
 import { getProgram, type Style, type Topic } from '@/components/interactive/ds/snippets'
 import { RUN_LANGS, runCode, type RunLang, type RunResult } from '@/lib/run-code'
 import styles from './Compiler.module.css'
@@ -38,6 +39,17 @@ export default function CompilerClient() {
   const [running, setRunning] = useState(false)
   const [result, setResult] = useState<RunResult | null>(null)
 
+  // "Change it" in a lesson leaves the code in this tab's storage
+  useEffect(() => {
+    if (q.get('from') !== 'lesson') return
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('ash-code') || 'null')
+      if (!saved?.code) return
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- storage exists only in the browser
+      setCode(saved.code); setStdin(saved.stdin || '')
+    } catch {}
+  }, [q])
+
   const load = (ex: Example, l: RunLang) => {
     const edited = code !== sample(example, lang, style, size)
     if (edited && !window.confirm('Replace your code with a new example?')) return
@@ -69,11 +81,9 @@ export default function CompilerClient() {
       <p className={ui.lead}>Write a program and run it here. Start from an example or paste your own.</p>
 
       <div className={styles.bar}>
-        <div className={styles.group} role="group" aria-label="Language">
-          {RUN_LANGS.map((l) => (
-            <button key={l.id} type="button" aria-pressed={lang === l.id} className={`${ui.pill} ${lang === l.id ? ui.pillOn : ''}`} onClick={() => l.id !== lang && load(example, l.id)}>{l.label}</button>
-          ))}
-        </div>
+        <LiquidTabs label="Language" active={RUN_LANGS.findIndex((l) => l.id === lang)}>
+          {RUN_LANGS.map((l) => <button key={l.id} type="button" data-tab aria-pressed={lang === l.id} onClick={() => l.id !== lang && load(example, l.id)}>{l.label}</button>)}
+        </LiquidTabs>
         <label className={styles.example}>
           Example
           <select value={example} onChange={(e) => load(e.target.value as Example, lang)}>
