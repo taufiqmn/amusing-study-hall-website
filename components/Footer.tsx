@@ -17,6 +17,12 @@ export default function Footer() {
       </p>
 
       <div style={{ display: 'flex', gap: 12 }}>
+        <a href="/privacy" style={{ fontSize: 12, color: 'var(--accent)' }}>
+          Privacy Policy
+        </a>
+        <a href="/terms" style={{ fontSize: 12, color: 'var(--accent)' }}>
+          Terms
+        </a>
         <a href="https://www.youtube.com/@amusingstudyhall" target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: 'var(--accent)' }}>
           YouTube
         </a>
