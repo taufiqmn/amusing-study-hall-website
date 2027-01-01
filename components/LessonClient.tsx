@@ -1,5 +1,7 @@
 'use client'
 
+import Name from '@/components/ui/Name'
+import EasyBangla from '@/components/EasyBangla'
 import Tx from '@/components/ui/Tx'
 import { useEffect, useState, useRef } from 'react'
 import { useRouter } from 'next/navigation'
@@ -84,7 +86,7 @@ function LessonBody({ lesson }: { lesson: any }) {
   ) : lesson.title === 'Inverse Matrix Method' ? (
     <InverseMatrixMethodContent lessonId={lesson.id} />
   ) : (
-    <p style={{ fontSize: 14, lineHeight: 1.7, opacity: 0.85 }}>{lesson.explanation || 'Explanation coming soon.'}</p>
+    <p style={{ fontSize: 14, lineHeight: 1.7, opacity: 0.85 }}>{(lesson.explanation || 'Explanation coming soon.').split('‖')[0]}</p>
   )
 }
 
@@ -265,13 +267,13 @@ export default function LessonClient({
             padding: '24px 28px',
           }}
         >
-          <h1 style={{ fontSize: 22, fontWeight: 800, marginBottom: 18 }}>{lesson.title}</h1>
+          <h1 style={{ fontSize: 22, fontWeight: 800, marginBottom: 18 }}><Name>{lesson.title}</Name></h1>
+          <EasyBangla title={lesson.title} />
           {aheadWarn && (
             <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', background: 'rgba(243,203,75,0.12)', border: '1px solid rgba(243,203,75,0.5)', borderRadius: 12, padding: '12px 14px', marginBottom: 18 }}>
               <span style={{ fontSize: 18 }}>💡</span>
               <p style={{ fontSize: 12.5, lineHeight: 1.6, margin: 0 }}>
-                <b>Heads up — you&apos;re jumping ahead.</b> You haven&apos;t finished the earlier lessons in this course.
-                That&apos;s totally fine, but this topic may build on ideas explained before it, so some parts might feel harder to follow.
+                <b><Tx>You are jumping ahead.</Tx></b> <Tx>Some lessons before this one are not finished. That is fine, but a few parts may feel harder.</Tx>
               </p>
             </div>
           )}
@@ -282,7 +284,7 @@ export default function LessonClient({
             </div>
           ) : (
             <div style={{ background: 'var(--background)', border: '1px solid var(--card-border)', borderRadius: 14, padding: 20, marginBottom: 20, textAlign: 'center' }}>
-              <p style={{ fontSize: 13, opacity: 0.6 }}>📹 Video coming soon</p>
+              <p style={{ fontSize: 13, opacity: 0.6 }}><Tx>Video coming soon</Tx></p>
             </div>
           )}
 
@@ -293,13 +295,13 @@ export default function LessonClient({
           )}
 
           <div style={{ marginBottom: 24 }}>
-            <h2 style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>Explanation</h2>
+            <h2 style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}><Tx>Explanation</Tx></h2>
             <LessonBody lesson={lesson} />
           </div>
 
           {lesson.examples && (
             <div style={{ marginBottom: 24 }}>
-              <h2 style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}>Examples</h2>
+              <h2 style={{ fontSize: 14, fontWeight: 700, marginBottom: 8 }}><Tx>Examples</Tx></h2>
               <div style={{ background: 'var(--background)', border: '1px solid var(--card-border)', borderRadius: 12, padding: 16 }}>
                 <p style={{ fontSize: 13, opacity: 0.85 }}>{lesson.examples}</p>
               </div>
@@ -333,7 +335,7 @@ export default function LessonClient({
 
           {!user && (
             <p style={{ fontSize: 14.5, color: 'var(--foreground-muted)', textAlign: 'center', margin: '14px 0 8px' }}>
-              <a href="/signup" style={{ color: 'var(--lg-ink)', fontWeight: 650 }}><Tx>Sign up</Tx></a> to save your progress and track time spent
+              <a href="/signup" style={{ color: 'var(--lg-ink)', fontWeight: 650 }}><Tx>Sign up</Tx></a> <Tx>to save your progress and track time spent</Tx>
             </p>
           )}
 
@@ -372,7 +374,7 @@ export default function LessonClient({
                 cursor: 'pointer',
               }}
             >
-              {marking ? 'Saving...' : nextLesson ? 'Next lesson' : 'Finish course'}
+              <Tx>{marking ? 'Saving...' : nextLesson ? 'Next lesson' : 'Finish course'}</Tx>
             </button>
           </div>
       </div>

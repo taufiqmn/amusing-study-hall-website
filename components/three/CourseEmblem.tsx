@@ -7,6 +7,7 @@ import type { Emblem, EmblemScene } from './EmblemScene'
 export function emblemFor(title = ''): Emblem {
   if (/python/i.test(title)) return 'python'
   if (/java/i.test(title)) return 'java'
+  if (/^algorithm/i.test(title)) return 'algo'
   if (/data ?structure|dsa|algorithm/i.test(title)) return 'dsa'
   if (/database|sql|oracle/i.test(title)) return 'database'
   if (/matrix|algebra|math/i.test(title)) return 'matrix'

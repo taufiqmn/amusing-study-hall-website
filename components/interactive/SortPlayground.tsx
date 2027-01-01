@@ -9,7 +9,7 @@ import { LiquidTabs } from '@/components/ui/Liquid'
 import type { SortScene } from './ds/SortScene'
 import CodePanel from './ds/CodePanel'
 import { ALGOS, DEFAULT_NUMS, isAlgo, record, type Algo } from './ds/sorts'
-import { Segment } from './ds/LabParts'
+import { Segment, SizePicker } from './ds/LabParts'
 import lab from './ds/Lab.module.css'
 import styles from './SortPlayground.module.css'
 
@@ -23,6 +23,8 @@ const SPEEDS: { id: Speed; label: string }[] = [{ id: 'slow', label: 'Slow' }, {
 const MIN = 3, MAX = 9
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 const random = (n: number) => Array.from({ length: n }, () => 5 + Math.floor(Math.random() * 94))
+
+const TIPS: Record<Algo, string> = { bubble: 'শেখা সবচেয়ে সহজ, লম্বা লিস্টে ধীর।', selection: 'বদল খুব কম, কিন্তু তুলনা সবসময় সমান।', insertion: 'ছোট বা প্রায় সাজানো লিস্টে দারুণ।', quick: 'সাধারণত এখানে সবচেয়ে দ্রুত, তবে খারাপ pivot হলে ধীর।', merge: 'সবসময় দ্রুত, তবে আরেকটা array লাগে।' }
 
 export default function SortPlayground({ algo: given, nums: start = DEFAULT_NUMS }: { algo?: Algo; nums?: number[] }) {
   const { theme } = useTheme()
@@ -102,6 +104,7 @@ export default function SortPlayground({ algo: given, nums: start = DEFAULT_NUMS
       <div className={styles.idea}><p className="only-en">{info.idea}</p><p className="only-bn" lang="bn">{info.bn}</p></div>
 
       <div className={lab.bar}>
+        <SizePicker value={nums.length} min={MIN} max={MAX} onChange={(n) => change(algo, n < nums.length ? nums.slice(0, n) : [...nums, ...random(n - nums.length)])} />
         <form className={styles.own} onSubmit={(e) => { e.preventDefault(); applyTyped() }}>
           <label htmlFor="sort-nums"><Tx>Numbers</Tx></label>
           <input id="sort-nums" value={typed} inputMode="text" autoComplete="off" onChange={(e) => { setTyped(e.target.value); setWrong('') }} aria-invalid={!!wrong} />
@@ -116,13 +119,14 @@ export default function SortPlayground({ algo: given, nums: start = DEFAULT_NUMS
       </div>
       {wrong && <p className={styles.wrong} role="alert">{wrong}</p>}
 
+      <div className={`${lab.msg} ${frame.kind === 'good' ? lab.msgGood : ''}`}><p role="status" aria-live={playing ? 'off' : 'polite'}><Say>{frame.say}</Say></p></div>
       <div className={lab.split}>
         <div className={lab.stageCol}>
           <div className={`${lab.stage} ${flat ? lab.stageFlat : ''}`}>
             <div ref={host} className={lab.canvas} />
             {flat && <p className={lab.flatNote}>This device can&apos;t show the 3D view. The boxes below show every step.</p>}
             {!flat && <button type="button" className={lab.view} onClick={() => scene.current?.resetView()}><Tx>Reset view</Tx></button>}
-            <p className={styles.count}><b>{frame.cmp}</b> compared <b>{frame.mov}</b> {algo === 'insertion' || algo === 'merge' ? 'moved' : 'swapped'}</p>
+            <p className={styles.count}><b>{frame.cmp}</b> <Say bn="তুলনা">compared</Say> <b>{frame.mov}</b> {algo === 'insertion' || algo === 'merge' ? <Say bn="সরানো">moved</Say> : <Say bn="বদল">swapped</Say>}</p>
           </div>
           <div className={`${lab.dock} ${styles.dock}`}>
             <button type="button" className={lab.glassBtn} disabled={at === 0} onClick={() => { stop(); void goTo(live.current.at - 1, 380) }}><Tx>Back</Tx></button>
@@ -133,9 +137,8 @@ export default function SortPlayground({ algo: given, nums: start = DEFAULT_NUMS
         <CodePanel topic={algo} size={nums.length} nums={nums} active={frame.tags} note={frame.note} />
       </div>
 
-      <div className={`${lab.msg} ${frame.kind === 'good' ? lab.msgGood : ''}`}><p role="status" aria-live={playing ? 'off' : 'polite'}><Say>{frame.say}</Say></p></div>
       <label className={styles.time}>
-        <span>Step {at} of {last}</span>
+        <span><Say bn={`${last}টার মধ্যে ধাপ ${at}`}>{`Step ${at} of ${last}`}</Say></span>
         <input type="range" min={0} max={last} value={at} style={{ ['--p' as string]: `${(at / last) * 100}%` }} onChange={(e) => { stop(); void goTo(Number(e.target.value), 220) }} aria-label="Step" />
       </label>
 
@@ -159,8 +162,8 @@ export default function SortPlayground({ algo: given, nums: start = DEFAULT_NUMS
             <button key={r.id} type="button" aria-pressed={r.id === algo} onClick={() => r.id !== algo && change(r.id, nums)}>
               <strong>{r.label}</strong>
               <span className={styles.track}><i style={{ width: `${(r.cmp / most) * 100}%` }} /></span>
-              <span className={styles.num}>{r.cmp} compared, {r.mov} {r.id === 'insertion' || r.id === 'merge' ? 'moved' : 'swapped'}</span>
-              <span className={styles.tip}>{r.tip} Usual time: {r.usual}, worst: {r.worst}.</span>
+              <span className={styles.num}><Say bn={`${r.cmp} তুলনা, ${r.mov} ${r.id === 'insertion' || r.id === 'merge' ? 'সরানো' : 'বদল'}`}>{`${r.cmp} compared, ${r.mov} ${r.id === 'insertion' || r.id === 'merge' ? 'moved' : 'swapped'}`}</Say></span>
+              <span className={styles.tip}><Say bn={`${TIPS[r.id]} সাধারণত ${r.usual}, সবচেয়ে খারাপে ${r.worst}।`}>{`${r.tip} Usual time: ${r.usual}, worst: ${r.worst}.`}</Say></span>
             </button>
           ))}
         </div>

@@ -10,7 +10,7 @@ import styles from './Lab.module.css'
 
 const LANG_KEY = 'ash-lab-lang'
 
-export default function CodePanel({ topic, size, active, note, nums }: { topic: Topic; size: number; nums?: number[]; active: string[]; note?: string }) {
+export default function CodePanel({ topic, size, active, note, nums, word }: { /** the text for the Huffman program */ word?: string; topic: Topic; size: number; nums?: number[]; active: string[]; note?: string }) {
   const [lang, setLang] = useState<Lang>('c')
   const [style, setStyle] = useState<Style>('scratch')
   const [copied, setCopied] = useState(false)
@@ -31,7 +31,7 @@ export default function CodePanel({ topic, size, active, note, nums }: { topic: 
     try { localStorage.setItem(LANG_KEY, l) } catch {}
   }
 
-  const lines = useMemo(() => getLines(topic, shown, lang, size, nums), [topic, shown, lang, size, nums])
+  const lines = useMemo(() => getLines(topic, shown, lang, size, nums, word), [topic, shown, lang, size, nums, word])
   const isOn = (tag?: string) => !!tag && tag.split(' ').some((t) => active.includes(t))
 
   // keep the running line in view inside the panel, without moving the page
@@ -45,7 +45,7 @@ export default function CodePanel({ topic, size, active, note, nums }: { topic: 
   }, [key, lang, style])
 
   const copy = async () => {
-    const text = getProgram(topic, shown, lang, size, nums)
+    const text = getProgram(topic, shown, lang, size, nums, word)
     if (!text) return
     try { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1600) } catch {}
   }
@@ -88,7 +88,7 @@ export default function CodePanel({ topic, size, active, note, nums }: { topic: 
         {lines && (
           <span className={styles.codeActions}>
             <button type="button" className={styles.textBtn} onClick={copy}><Tx>{copied ? 'Copied' : 'Copy code'}</Tx></button>
-            <Link className={styles.textBtn} href={`/compiler?lang=${lang}&example=${topic}&style=${shown}&size=${size}${nums ? `&nums=${nums.join('-')}` : ''}`}><Tx>Open in compiler</Tx></Link>
+            <Link className={styles.textBtn} onClick={() => { if (word) try { sessionStorage.setItem('ash-code', JSON.stringify({ lang, code: getProgram(topic, shown, lang, size, nums, word), stdin: '' })) } catch {} }} href={word ? `/compiler?lang=${lang}&from=lesson` : `/compiler?lang=${lang}&example=${topic}&style=${shown}&size=${size}${nums ? `&nums=${nums.join('-')}` : ''}`}><Tx>Open in compiler</Tx></Link>
           </span>
         )}
       </div>

@@ -9,7 +9,7 @@ const shell = (dark: boolean) => new THREE.ShaderMaterial({
   fragmentShader: 'varying vec3 n; varying vec3 v; uniform float k; void main(){ vec3 N = normalize(n); float f = pow(1.0 - max(dot(N, normalize(v)), 0.0), 2.4); float s = pow(max(dot(N, normalize(vec3(-0.45, 0.75, 0.6))), 0.0), 60.0); float b = pow(max(dot(N, normalize(vec3(0.6, -0.7, 0.35))), 0.0), 18.0); vec3 c = mix(vec3(1.0), mix(vec3(0.72, 0.6, 1.0), vec3(0.55, 0.92, 1.0), N.y * 0.5 + 0.5), f * 0.45); gl_FragColor = vec4(c, clamp(0.09 + f * 0.8 + s * 0.9 + b * 0.35, 0.0, 0.95) * k); }',
 })
 
-export type Emblem = 'c' | 'java' | 'python' | 'dsa' | 'database' | 'matrix' | 'code'
+export type Emblem = 'c' | 'java' | 'python' | 'dsa' | 'algo' | 'database' | 'matrix' | 'code'
 const V = '#7c4dff', C = '#12b5d6', G = '#f7a823', R = '#ee4f8b', B = '#22b889'
 
 /** One floating glass object for each course. It turns slowly and leans toward the pointer. */
@@ -81,6 +81,12 @@ export class EmblemScene extends GlassScene {
         g.add(this.box(w - 0.18, 0.2, 0.2, this.solid(color), 0.1), this.box(w, 0.4, 0.44, this.skin, 0.19))
         this.put(g, -1.05 + x + w / 2, 1.04 - i * 0.52)
       })
+    }
+    if (kind === 'algo') {
+      // a small graph: places, roads, and the shortest way in gold
+      const at: [number, number][] = [[-1.2, 0], [-0.35, 1], [-0.2, -0.95], [0.85, 0.75], [1.15, -0.6]]
+      for (const [a, b, lit] of [[0, 1, 0], [1, 3, 0], [2, 4, 1], [0, 2, 1], [1, 2, 0], [3, 4, 0]]) this.put(this.tube([at[a], [(at[a][0] + at[b][0]) / 2, (at[a][1] + at[b][1]) / 2], at[b]], lit ? 0.1 : 0.06, this.solid(lit ? G : B)), 0, 0)
+      at.forEach(([x, y], i) => { this.put(new THREE.Mesh(new THREE.SphereGeometry(0.24, 32, 22), this.solid([G, V, G, C, G][i])), x, y); this.put(new THREE.Mesh(new THREE.SphereGeometry(0.38, 32, 22), this.skin), x, y) })
     }
     if (kind === 'dsa') [V, C, G].forEach((c, i) => { const g = new THREE.Group(); g.add(this.box(1.7, 0.42, 1.1, this.solid(c), 0.16), this.box(1.96, 0.62, 1.36, this.skin, 0.24)); this.put(g, 0, -0.85 + i * 0.82) })
     if (kind === 'database') [V, C, B].forEach((c, i) => {

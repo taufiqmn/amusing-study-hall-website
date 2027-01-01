@@ -162,6 +162,7 @@ export default function StackPlayground({ defaultSize = 5, initial = [] }: { def
         <button type="button" className={styles.quiet} disabled={busy} onClick={() => reset()}><Tx>Start over</Tx></button>
       </div>
 
+      <Message tone={msg.tone} waiting={waiting} onNext={next}>{msg.text}</Message>
       <div className={styles.split}>
         <div className={styles.stageCol}>
           <div className={`${styles.stage} ${flat ? styles.stageFlat : ''}`}>
@@ -179,7 +180,6 @@ export default function StackPlayground({ defaultSize = 5, initial = [] }: { def
         <CodePanel topic="stack" size={size} active={active} note={note} />
       </div>
 
-      <Message tone={msg.tone} waiting={waiting} onNext={next}>{msg.text}</Message>
       <MemoryStrip name="stack" cells={cells} vars={<>top = <b>{top}</b>{top === -1 ? ' (empty)' : top === size - 1 ? ' (full)' : ''}</>} />
       <Missions items={MISSIONS} done={done} />
     </div>

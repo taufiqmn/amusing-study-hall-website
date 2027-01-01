@@ -1,6 +1,7 @@
 'use client'
 
-import { setLang, useLang } from '@/lib/lang'
+import Name from '@/components/ui/Name'
+import { both, setLang, useLang } from '@/lib/lang'
 import Tx from '@/components/ui/Tx'
 import React from 'react'
 
@@ -47,11 +48,19 @@ import InfixPostfixLab from '@/components/interactive/InfixPostfixLab'
 import HanoiVisualizer from '@/components/interactive/HanoiVisualizer'
 import { LEARN } from '@/components/interactive/learn'
 import RunBlock from '@/components/RunBlock'
+import CodePair from '@/components/CodePair'
+import dynamic from 'next/dynamic'
 import { LiquidTabs } from '@/components/ui/Liquid'
 import styles from './StoryLesson.module.css'
 
+const ToolWatch = dynamic(() => import('@/components/challenge/Watch'), { ssr: false })
+const ToolTry = dynamic(() => import('@/components/challenge/InLesson'), { ssr: false })
+
 const INTERACTIVE: Record<string, React.ComponentType<any>> = {
   ...LEARN,
+  // { name: 'watch' | 'try', props: { tool: 'graph', only: ['bfs'] } }: any tool that has a "Try it yourself"
+  watch: ToolWatch,
+  try: ToolTry,
   'array-visualizer': ArrayVisualizer,
   'complexity-lab': ComplexityLab,
   'sort-visualizer': SortVisualizer,
@@ -77,6 +86,8 @@ const INTERACTIVE: Record<string, React.ComponentType<any>> = {
   'linkedlist-visualizer': LinkedListVisualizer,
   'infix-postfix-lab': InfixPostfixLab,
   'hanoi-visualizer': HanoiVisualizer,
+  'queens-visualizer': dynamic(() => import('@/components/interactive/QueensVisualizer'), { ssr: false }),
+  'huffman-visualizer': dynamic(() => import('@/components/interactive/HuffmanVisualizer'), { ssr: false }),
 }
 
 const CASE_COLORS: Record<string, string> = { teal: '#4FC3A1', coral: '#e25c5c', gold: '#F3CB4B', accent: 'var(--accent)' }
@@ -111,7 +122,11 @@ function ytEmbed(url: string): string | null {
   return null   // not a YouTube URL: caller falls back to a plain link
 }
 
-function Rich({ text }: { text: string }) {
+/** text that may carry both languages, without any markup */
+function Plain({ children }: { children: string }) { return <>{both(children, React.useContext(LangCtx))}</> }
+
+function Rich({ text: raw }: { text: string }) {
+  const text = both(raw, React.useContext(LangCtx))
   const parts = text.split(/(\*\*[^*]+\*\*|__[^_]+__|`[^`]+`)/g)
   return (
     <>
@@ -165,7 +180,7 @@ function Checkpoint({ q, options, correct, explain }: { q: string; options: any[
           >
             {typeof o === 'object' && o !== null
               ? <MiniMatrix rows={o.matrix} augCol={o.augCol} />
-              : o}
+              : typeof o !== 'string' ? o : /`|\*\*[^*]+\*\*/.test(o) ? <Rich text={o} /> : <Plain>{o}</Plain>}
           </button>
         ))}
       </div>
@@ -227,8 +242,8 @@ function RevealCard({ q, a, code }: { q: string; a: string; code?: string }) {
   return (
     <div className={styles.revealCard}>
       <button className={styles.revealQ} onClick={() => setOpen(o => !o)}>
-        <span>{open ? '▾' : '▸'} {q}</span>
-        <span className={styles.revealHint}>{open ? '' : 'click to see the fix'}</span>
+        <span>{open ? '▾' : '▸'} <Plain>{q}</Plain></span>
+        <span className={styles.revealHint}>{open ? '' : <Tx>click to see the answer</Tx>}</span>
       </button>
       {open && (
         <div className={styles.revealA}>
@@ -317,7 +332,7 @@ function ChapterBlock({ block }: { block: any }) {
     case 'code':
       return (
         <div>
-          {block.lang ? <RunBlock code={block.code} lang={block.lang} out={block.out} stdin={block.stdin} /> : <pre className={styles.code}>{block.code}</pre>}
+          {block.pair ? <CodePair {...block.pair} stdin={block.stdin} /> : block.lang ? <RunBlock code={block.code} lang={block.lang} out={block.out} stdin={block.stdin} /> : <pre className={styles.code}>{block.code}</pre>}
           {block.caption && <p className={styles.caption}><Rich text={t(block.caption, block.captionBn)!} /></p>}
         </div>
       )
@@ -332,7 +347,7 @@ function ChapterBlock({ block }: { block: any }) {
         <div className={styles.cardsGrid}>
           {block.items.map((c: any, i: number) => (
             <div key={i} className={styles.progCard}>
-              <div className={styles.cardLabel}>{c.label}</div>
+              <div className={styles.cardLabel}><Plain>{String(c.label)}</Plain></div>
               {c.body && <div className={styles.cardBody}><Rich text={c.body} /></div>}
               {c.verdict && <div className={styles.cardVerdict}><Rich text={c.verdict} /></div>}
             </div>
@@ -425,7 +440,7 @@ function LongQuestions({ items }: { items: any[] }) {
       {items.map((lq, i) => (
         <div key={i} className={styles.longCard}>
           <div className={styles.longHead}>
-            <span className={styles.longDiff} style={{ background: diffColor[lq.difficulty] || 'var(--accent)' }}>{lq.difficulty}</span>
+            <span className={styles.longDiff} style={{ background: diffColor[lq.difficulty] || 'var(--accent)' }}><Tx>{lq.difficulty}</Tx></span>
             <p className={styles.longQ}><Rich text={lq.q} /></p>
           </div>
           {lq.mode === 'matrix' ? (
@@ -455,17 +470,18 @@ function LongQuestions({ items }: { items: any[] }) {
               stdin={lq.stdin || ''}
               expected={lq.expected}
               defaultLang={lq.lang}
+              starters={lq.starters}
             />
           ) : null}
           <button className={styles.revealBtn} onClick={() => setOpen(open === i ? null : i)}>
-            {open === i ? 'Hide solution' : 'Show the solution'}
+            <Tx>{open === i ? 'Hide solution' : 'Show the solution'}</Tx>
           </button>
           {open === i && (
             <div className={styles.longSolution}>
               {(lq.steps || []).map((st: string, j: number) => (
-                <p key={j} className={styles.longStep}><b>Step {j + 1}.</b> <Rich text={st} /></p>
+                <p key={j} className={styles.longStep}><b><Tx>Step</Tx> {j + 1}.</b> <Rich text={st} /></p>
               ))}
-              {lq.solutionCode && (
+              {lq.pair ? <CodePair {...lq.pair} stdin={lq.stdin} /> : lq.solutionCode && (
                 lq.lang ? <RunBlock code={lq.solutionCode} lang={lq.lang} out={lq.expected} stdin={lq.stdin} /> : <pre className={styles.code}>{lq.solutionCode}</pre>
               )}
               {lq.answer && <p className={styles.longAnswer}><Rich text={lq.answer} /></p>}
@@ -509,9 +525,9 @@ export default function StoryLesson({ data, lessonId }: { data: any; lessonId: s
   const [tab, setTab] = useState<'notes' | 'quiz' | 'long'>('notes')
   const top = useRef<HTMLDivElement>(null)
   const chapters: any[] = data.chapters || []
-  const titles = React.useMemo(() => chapters.map((c) => String(c.title || '').replace(/[*_`]/g, '')), [chapters])
+  const titles = React.useMemo(() => chapters.map((c) => both(String(lang === 'bn' && c.titleBn ? c.titleBn : c.title || ''), lang).replace(/[*_`]/g, '')), [chapters, lang])
   // offer Bangla only when this lesson really has Bangla notes
-  const hasBn = React.useMemo(() => /"(bn|titleBn|itemsBn)":/.test(JSON.stringify(chapters)), [chapters])
+  const hasBn = React.useMemo(() => /"(bn|titleBn|itemsBn)":|‖/.test(JSON.stringify(chapters)), [chapters])
 
   const show = (t: typeof tab, scroll = false) => { setTab(t); if (scroll) top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
   const tabs = (scroll: boolean) => (
@@ -526,10 +542,10 @@ export default function StoryLesson({ data, lessonId }: { data: any; lessonId: s
         {tab === 'notes' && titles.length > 1 && <ChapterRail titles={titles} />}
         <div className={styles.hero}>
           <div className={styles.heroTop}>
-            {data.hero?.eyebrow && <span className={styles.eyebrow}>{data.hero.eyebrow}</span>}
+            {data.hero?.eyebrow && <span className={styles.eyebrow}><Plain>{data.hero.eyebrow}</Plain></span>}
             {hasBn && <button type="button" className={styles.langBtn} onClick={() => setLang(lang === 'en' ? 'bn' : 'en')}>{lang === 'en' ? 'বাংলায় পড়ো' : 'Read in English'}</button>}
           </div>
-          <h1 className={styles.title}>{lang === 'bn' && data.hero?.titleBn ? data.hero.titleBn : data.hero?.title}</h1>
+          <h1 className={styles.title}>{lang === 'bn' && data.hero?.titleBn ? data.hero.titleBn : <Name>{both(data.hero?.title ?? '', 'en')}</Name>}</h1>
           {data.hero?.sub && <p className={styles.sub}><Rich text={data.hero.sub} /></p>}
         </div>
 

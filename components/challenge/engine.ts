@@ -12,13 +12,17 @@ import type { L } from '@/lib/lang'
 // it can glide to its new place.
 
 export type Move = string
-export type Next = { move: Move; say: L; why: L; glow?: string[] }
+export type Next = { move: Move; say: L; why: L; glow?: string[]; /** line of the plan (plans.ts) */ line?: number }
 export type ViewProps<S> = { s: S; guide: boolean; still?: boolean }
 export type Sim<S> = {
   id: string
   name: L
   goal: (s: S) => L
-  start: () => S
+  /** sizes the student can choose; start() gets the chosen one */
+  sizes?: { label: L; all: number[]; def: number; names?: L[] }
+  start: (size?: number) => S
+  /** the report shows the board after the wrong move, not before it */
+  showAfter?: boolean
   next: (s: S) => Next | null
   /** default: the move equals next().move. 'free' moves are allowed and not counted */
   ok?: (s: S, m: Move) => boolean | 'free'
@@ -31,14 +35,14 @@ export type Sim<S> = {
   buttons?: (s: S) => { move: Move; label: L }[]
   View: ComponentType<ViewProps<S>>
 }
-export type Entry<S> = { s: S; move: Move; ok: boolean; next: Next | null }
+export type Entry<S> = { s: S; move: Move; ok: boolean; next: Next | null; /** done by the Skip button */ skip?: boolean }
 
 export const isOk = <S,>(sim: Sim<S>, s: S, m: Move) => (sim.ok ? sim.ok(s, m) : sim.next(s)?.move === m)
 
 /** moves that were still needed when somebody stopped early */
 export function missing<S>(sim: Sim<S>, s: S): number {
   let n = 0
-  for (let i = 0; i < 300; i++) {
+  for (let i = 0; i < 700; i++) {
     const x = sim.next(s)
     if (!x || x.move === 'done') return n
     const y = sim.apply(s, x.move)
@@ -52,6 +56,8 @@ export const percent = (right: number, wrong: number, left: number) => (right + 
 export const b = (en: string, bn: string): L => ({ en, bn })
 export const int = (a: number, z: number) => a + Math.floor(Math.random() * (z - a + 1))
 export const pick = <T,>(a: readonly T[]) => a[int(0, a.length - 1)]
+export const places: L = { en: 'Places', bn: 'ঘর' }, howMany: L = { en: 'Numbers', bn: 'সংখ্যা' }
+export const levels = { label: { en: 'Level', bn: 'লেভেল' }, all: [1, 2, 3], def: 1, names: [{ en: 'Short', bn: 'ছোট' }, { en: 'Medium', bn: 'মাঝারি' }, { en: 'Long', bn: 'বড়' }] as L[] }
 export type It = { id: number; v: number }
 let id = 1
 export const it = (v: number): It => ({ id: id++, v })

@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase'
 // Everybody gets them saved in this browser. Logged-in students also get them saved in
 // their account (table learn_steps, see supabase/journey_practice.sql).
 
-export type Track = 'python' | 'tools'
+export type Track = 'python' | 'c' | 'tools'
 export type Done = { score: number; tries: number; rounds: number; at: string }
 type Book = Record<string, Done> // "python/hello-1"
 const KEY = 'ash-steps'

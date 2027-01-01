@@ -472,7 +472,7 @@ const SOURCES: Record<Exclude<Topic, Algo | Basic>, Record<Style, Partial<Record
 const TAG = /\s*(?:\/\/|#)@([\w.]+)/g
 
 /** Lines ready for the code panel. Returns null when a language has no ready-made version (C). */
-export function getLines(topic: Topic, style: Style, lang: Lang, size: number, given?: number[]): CodeLine[] | null {
+export function getLines(topic: Topic, style: Style, lang: Lang, size: number, given?: number[], word?: string): CodeLine[] | null {
   const sorting = isAlgo(topic)
   const nums = given ?? (topic === 'array' ? ARRAY_NUMS : isBasic(topic) ? SORTED_NUMS : DEFAULT_NUMS)
   const src = sorting ? sortSource(topic, style, lang) : isBasic(topic) ? basicSource(topic, style, lang) : SOURCES[topic][style][lang]
@@ -480,12 +480,12 @@ export function getLines(topic: Topic, style: Style, lang: Lang, size: number, g
   if (!src) return null
   return src.split('\n').map((raw) => {
     const tags = [...raw.matchAll(TAG)].map((m) => m[1])
-    return { text: raw.replace(TAG, '').replace('{{SIZE}}', String(size)).replace('{{WORD}}', WORDS[size] ?? WORDS[0]).replace('{{ARR}}', nums.join(', ')).replace('{{N}}', String(nums.length)).trimEnd(), tag: tags.join(' ') || undefined }
+    return { text: raw.replace(TAG, '').replace('{{SIZE}}', String(size)).replace('{{WORD}}', word ?? WORDS[size] ?? WORDS[0]).replace('{{ARR}}', nums.join(', ')).replace('{{N}}', String(nums.length)).trimEnd(), tag: tags.join(' ') || undefined }
   })
 }
 
 /** The whole program as plain text, for Copy and for the Compiler page. */
-export function getProgram(topic: Topic, style: Style, lang: Lang, size = 5, nums?: number[]): string | null {
-  const lines = getLines(topic, style, lang, size, nums)
+export function getProgram(topic: Topic, style: Style, lang: Lang, size = 5, nums?: number[], word?: string): string | null {
+  const lines = getLines(topic, style, lang, size, nums, word)
   return lines ? lines.map((l) => l.text).join('\n') + '\n' : null
 }

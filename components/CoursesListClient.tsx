@@ -1,3 +1,4 @@
+import Name from '@/components/ui/Name'
 import { Tl } from '@/components/ui/Tl'
 import Tx from '@/components/ui/Tx'
 import Link from 'next/link'
@@ -11,6 +12,7 @@ type Course = { id: number | string; title?: string; category?: string; subject?
 
 // Coding courses first, then the rest. The colour matches the Question Bank.
 const KINDS: { re: RegExp; order: number; from: string; to: string; mark: string }[] = [
+  { re: /^algorithm/i, order: 3.5, from: '#b45309', to: '#fbbf24', mark: 'M8 20L18 9L31 13L32 28L19 32L8 20M18 9L19 32' },
   { re: /data ?structure|dsa|algorithm/i, order: 3, from: '#db2777', to: '#f472b6', mark: 'M8 24h24M8 17h24M8 10h24' },
   { re: /\bc\b|c programming/i, order: 1, from: '#0369a1', to: '#22b8e0', mark: 'M15 12l-8 8 8 8M25 12l8 8-8 8' },
   { re: /python/i, order: 0, from: '#5b21d6', to: '#9a7bff', mark: 'M8 11h18M14 18h16M20 25h12M8 32h14' },
@@ -41,7 +43,7 @@ export default function CoursesListClient({ courses, counts }: { courses: Course
               <span className={styles.badge} style={{ background: `linear-gradient(145deg, ${k.to}, ${k.from})` }}>
                 <svg viewBox="0 0 40 40" aria-hidden="true"><path d={k.mark} /></svg>
               </span>
-              <strong>{c.title}</strong>
+              <strong><Name>{String(c.title ?? '')}</Name></strong>
               <span className={styles.subject}>{c.subject || c.category}</span>
               <span className={styles.foot}>
                 <span>{n ? <Tl en={`${n} ${n === 1 ? 'lesson' : 'lessons'}`} bn={`${n}টা লেসন`} /> : <Tx>Lessons coming soon</Tx>}</span>

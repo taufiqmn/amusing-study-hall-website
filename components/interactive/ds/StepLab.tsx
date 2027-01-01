@@ -22,11 +22,13 @@ const RATE: Record<Speed, number> = { slow: 0.55, normal: 1, fast: 2.6 }
 const SPEEDS: { id: Speed; label: string }[] = [{ id: 'slow', label: 'Slow' }, { id: 'normal', label: 'Normal' }, { id: 'fast', label: 'Fast' }]
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
-export default function StepLab<F extends Step>({ frames, start = 'wait', make, controls, code, corner, below, dock, onPick, pace = 1 }: {
+export default function StepLab<F extends Step>({ frames, start = 'wait', make, view, controls, code, corner, below, dock, onPick, pace = 1 }: {
   frames: F[]
   /** play = run by itself, end = jump to the last step, wait = stay on the first */
   start?: 'play' | 'end' | 'wait'
-  make: (host: HTMLElement, theme: ThemeName) => Promise<StepScene<F>>
+  make?: (host: HTMLElement, theme: ThemeName) => Promise<StepScene<F>>
+  /** a flat picture instead of a 3D scene */
+  view?: (f: F) => ReactNode
   controls: ReactNode; code: (f: F) => ReactNode; corner?: (f: F) => ReactNode; below?: (f: F) => ReactNode
   /** replaces Back, Play and Next */
   dock?: ReactNode; onPick?: (i: number) => void; pace?: number
@@ -51,6 +53,7 @@ export default function StepLab<F extends Step>({ frames, start = 'wait', make, 
   useEffect(() => {
     let gone = false
     const me = live.current
+    if (!me.make) { setReady(true); return }
     me.make(host.current!, me.theme).then((s) => {
       if (gone) { s.dispose(); return }
       s.onPick = (i) => pick.current?.(i)
@@ -91,12 +94,13 @@ export default function StepLab<F extends Step>({ frames, start = 'wait', make, 
   return (
     <div className={lab.lab}>
       <div className={lab.bar}>{controls}<Segment label="Speed" value={speed} options={SPEEDS} onChange={setSpeed} /></div>
+      <div className={`${lab.msg} ${frame.kind === 'good' ? lab.msgGood : frame.kind === 'bad' ? lab.msgBad : ''}`}><p role="status" aria-live={playing ? 'off' : 'polite'}><Say bn={frame.bn}>{frame.say}</Say></p></div>
       <div className={lab.split}>
         <div className={lab.stageCol}>
           <div className={`${lab.stage} ${flat ? lab.stageFlat : ''}`}>
-            <div ref={host} className={lab.canvas} />
+            {view ? <div className={look.flat}>{view(frame)}</div> : <div ref={host} className={lab.canvas} />}
             {flat && <p className={lab.flatNote}>This device can&apos;t show the 3D view. The text and the boxes below show every step.</p>}
-            {!flat && <button type="button" className={lab.view} onClick={() => scene.current?.resetView()}><Tx>Reset view</Tx></button>}
+            {!flat && !view && <button type="button" className={lab.view} onClick={() => scene.current?.resetView()}><Tx>Reset view</Tx></button>}
             {corner && <p className={look.count}>{corner(frame)}</p>}
           </div>
           <div className={`${lab.dock} ${look.dock}`}>
@@ -109,10 +113,9 @@ export default function StepLab<F extends Step>({ frames, start = 'wait', make, 
         </div>
         {code(frame)}
       </div>
-      <div className={`${lab.msg} ${frame.kind === 'good' ? lab.msgGood : frame.kind === 'bad' ? lab.msgBad : ''}`}><p role="status" aria-live={playing ? 'off' : 'polite'}><Say bn={frame.bn}>{frame.say}</Say></p></div>
       {!dock && last > 0 && (
         <label className={look.time}>
-          <span>Step {Math.max(0, at)} of {last}</span>
+          <span><Say bn={`${last}টার মধ্যে ধাপ ${Math.max(0, at)}`}>{`Step ${Math.max(0, at)} of ${last}`}</Say></span>
           <input type="range" min={0} max={last} value={Math.max(0, at)} style={{ ['--p' as string]: `${(Math.max(0, at) / last) * 100}%` }} onChange={(e) => { stop(); void goTo(Number(e.target.value), 220) }} aria-label="Step" />
         </label>
       )}

@@ -10,9 +10,9 @@ export default function JourneyBanner() {
     <section className={styles.wrap}>
       <div className={styles.night}>
         <div>
-          <h2 className={display.className}><Tx>Learn Python like a game</Tx></h2>
-          <p><Tx>Read a little, write a line, get it checked at once. 72 small steps from your first print() to your own game, in Bangla or English.</Tx></p>
-          <div><Link href="/journey" className={styles.go}><Tx>Start the journey</Tx></Link><Link href="/practice" className={styles.also}><Tx>Play the practice game</Tx></Link></div>
+          <h2 className={display.className}><Tx>Learn Python or C like a game</Tx></h2>
+          <p><Tx>Read a little, write a line, get it checked at once. Small steps from your first line to your own game, in Bangla or English.</Tx></p>
+          <div><Link href="/journey" className={styles.go}><Tx>Start with Python</Tx></Link><Link href="/journey?lang=c" className={styles.also}><Tx>Start with C</Tx></Link><Link href="/practice" className={styles.also}><Tx>Play the practice game</Tx></Link></div>
         </div>
         <svg viewBox="0 0 420 190" aria-hidden="true">
           <path d={`M${STARS.map((p) => p.join(' ')).join('L')}`} pathLength="1" />

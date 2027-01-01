@@ -39,6 +39,9 @@ export const say = (x: Text, lang: Lang): string => {
   return lang === 'bn' && BN[x] ? terms(BN[x]) : x
 }
 
+/** Course text from the database can carry both languages: "Hello ‖ হ্যালো" */
+export const both = (s: string, lang: Lang): string => { const i = s.indexOf('‖'); return i < 0 ? s : lang === 'bn' ? terms(s.slice(i + 1).trim()) : s.slice(0, i).trim() }
+
 const DIGITS = '০১২৩৪৫৬৭৮৯'
 /** numbers in running text; code always keeps 0-9 */
 export const num = (n: number | string, lang: Lang) => (lang === 'bn' ? String(n).replace(/\d/g, (d) => DIGITS[+d]) : String(n))

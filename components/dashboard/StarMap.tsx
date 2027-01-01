@@ -1,5 +1,6 @@
 'use client'
 
+import Name from '@/components/ui/Name'
 import { Tl } from '@/components/ui/Tl'
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -30,7 +31,7 @@ function Constellation({ course, lessons, done, guest }: { course: MapCourse; le
   return (
     <article className={styles.card} data-full={count > 0 && count === lessons.length ? true : undefined}>
       <header>
-        <h3><Link href={`/courses/${course.id}`}>{course.title}</Link></h3>
+        <h3><Link href={`/courses/${course.id}`}><Name>{course.title}</Name></Link></h3>
         <span><Tl en={lessons.length === 0 ? 'Coming soon' : guest ? `${lessons.length} stars` : `${count} of ${lessons.length}`} bn={lessons.length === 0 ? 'আসছে' : guest ? `${lessons.length}টা তারা` : `${count} / ${lessons.length}`} /></span>
       </header>
       <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label={`Lessons of ${course.title}`}>
@@ -51,7 +52,7 @@ function Constellation({ course, lessons, done, guest }: { course: MapCourse; le
           )
         })}
       </svg>
-      <p>{show === null || !lessons[show] ? <Tl en={lessons.length ? 'Every star is lit. Wonderful.' : 'New lessons will appear here.'} bn={lessons.length ? 'সব তারা জ্বলছে। দারুণ।' : 'নতুন লেসন এখানে আসবে।'} /> : <>{on === null ? <Tl en={count ? 'Next: ' : 'Start: '} bn={count ? 'এরপর: ' : 'শুরু: '} /> : `${show + 1}. `}{lessons[show].title}</>}</p>
+      <p>{show === null || !lessons[show] ? <Tl en={lessons.length ? 'Every star is lit. Wonderful.' : 'New lessons will appear here.'} bn={lessons.length ? 'সব তারা জ্বলছে। দারুণ।' : 'নতুন লেসন এখানে আসবে।'} /> : <>{on === null ? <Tl en={count ? 'Next: ' : 'Start: '} bn={count ? 'এরপর: ' : 'শুরু: '} /> : `${show + 1}. `}<Name>{lessons[show].title}</Name></>}</p>
     </article>
   )
 }

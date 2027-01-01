@@ -5,7 +5,7 @@ import { FrameScene, type Job } from './FrameScene'
 import { PEGS, type HanoiFrame } from './basics'
 
 const H = 0.36, SPAN = 2.75
-const HUES = ['#ee4f8b', '#f59e1b', '#22b889', '#12b5d6', '#5b7cff', '#7c4dff']
+const HUES = ['#ee4f8b', '#f59e1b', '#22b889', '#12b5d6', '#5b7cff', '#7c4dff', '#e2553d', '#7fa81f']
 
 /** Three glass towers. Disks rise, fly over in an arc and drop. */
 export class HanoiScene extends FrameScene<HanoiFrame> {

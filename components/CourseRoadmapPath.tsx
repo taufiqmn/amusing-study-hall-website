@@ -1,5 +1,7 @@
 'use client'
 
+import { both, useLang } from '@/lib/lang'
+import { EASY, useTitle } from '@/lib/titles'
 import { Tl } from '@/components/ui/Tl'
 import Tx from '@/components/ui/Tx'
 import { useEffect, useRef } from 'react'
@@ -40,6 +42,7 @@ function CornerBulb({ status }: { status: Status }) {
 
 export default function CourseRoadmapPath({ lessons, completedIds }: { lessons: Lesson[]; completedIds: string[] }) {
   const wrapRef = useRef<HTMLDivElement>(null)
+  const lang = useLang(), name = useTitle()
 
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -97,8 +100,8 @@ export default function CourseRoadmapPath({ lessons, completedIds }: { lessons: 
             <p className={`${styles.tag} ${styles['tag_' + status]}`}>
               <Tl en={`Lesson ${i + 1}`} bn={`লেসন ${i + 1}`} />, <Tx>{STATUS_TEXT[status].toLowerCase()}</Tx>
             </p>
-            <h3 className={styles.title}>{lesson.title}</h3>
-            {lesson.explanation && <p className={styles.desc}>{lesson.explanation}</p>}
+            <h3 className={styles.title}>{name(lesson.title)}</h3>
+            {lesson.explanation && <p className={styles.desc}>{(lang === 'bn' && EASY[lesson.title.trim()]?.line) || both(lesson.explanation, lang)}</p>}
             <span className={styles.go}><Tx>{status === 'completed' ? 'Read again' : status === 'unlocked' ? 'Start lesson' : 'Open lesson'}</Tx></span>
           </div>
         )

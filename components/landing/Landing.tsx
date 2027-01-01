@@ -1,5 +1,6 @@
 'use client'
 
+import Name from '@/components/ui/Name'
 import { Tl } from '@/components/ui/Tl'
 import Tx from '@/components/ui/Tx'
 import { useEffect, useRef } from 'react'
@@ -27,6 +28,7 @@ const COURSE_EMOJI: [RegExp, string][] = [
   [/python/i, '🐍'],
   [/java/i, '☕'],
   [/\bc\b|programming|code/i, '💻'],
+  [/^algorithm/i, '🧭'],
   [/data ?structure|dsa|algorithm/i, '🧠'],
   [/database|sql|oracle/i, '🗄️'],
 ]
@@ -63,7 +65,7 @@ export function CourseHighlights({ courses, lessonCounts }: { courses: any[]; le
             <span className="shine-overlay" aria-hidden="true" />
             <span className={styles.hlEmoji}>{emojiFor(String(c.title || ''))}</span>
             <span className={styles.hlCat}>{c.category || c.subject || 'Course'}</span>
-            <span className={styles.hlTitle}>{c.title}</span>
+            <span className={styles.hlTitle}><Name>{String(c.title || '')}</Name></span>
             <span className={styles.hlMeta}>
               <Tl en={`${lessonCounts[c.id] ? `${lessonCounts[c.id]} lessons` : 'New'}, free`} bn={`${lessonCounts[c.id] ? `${lessonCounts[c.id]}টা লেসন` : 'নতুন'}, ফ্রি`} />
             </span>

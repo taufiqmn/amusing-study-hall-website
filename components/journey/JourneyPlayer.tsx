@@ -1,16 +1,17 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import Link from 'next/link'
 import ui from '@/components/ui/Glass.module.css'
 import Rich from '@/components/ui/Rich'
 import Party from '@/components/ui/Party'
 import { useT, type L } from '@/lib/lang'
 import { finishStep, useSteps } from '@/lib/progress'
-import { loadPython, runPython, sameOutput } from '@/lib/py'
+import { sameOutput } from '@/lib/py'
 import CodeEditor, { Code, Screen } from './CodeEditor'
 import Install, { Ticks } from './Install'
 import { checkCode, type Verdict } from './check'
+import { JOURNEYS, journeyHref, notesHref, type Journey } from './tracks'
 import type { JStep, Stop } from './types'
 import styles from './Journey.module.css'
 
@@ -18,16 +19,17 @@ import styles from './Journey.module.css'
 // A step gives 100 points on the first try, a bit less for each wrong try, 30 after "Show me the answer".
 
 const b = (en: string, bn: string): L => ({ en, bn })
+const Trip = createContext<Journey>(JOURNEYS.python)
 const PRAISE = [b('Correct!', 'একদম ঠিক!'), b('Yes, that works.', 'হ্যাঁ, এটাই কাজ করে।'), b('Well done.', 'দারুণ হয়েছে।'), b('You got it.', 'পেরেছ!')]
 type Props<K extends JStep['k']> = { step: Extract<JStep, { k: K }>; done: boolean; pass: (score: number, tries: number, say?: L) => void; fail: (say: L) => void; clear: () => void }
 const shuffle = <T,>(a: T[]) => { const r = [...a]; for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]] } return r }
 const points = (tries: number) => Math.max(40, 100 - (tries - 1) * 20)
 
 function RunExample({ code }: { code: string }) {
-  const t = useT()
+  const t = useT(), { run } = useContext(Trip)
   const [out, setOut] = useState<string | null>(null)
-  const asks = /input\(/.test(code)
-  return <div className={styles.example}><Code>{code}</Code>{out === null ? <button type="button" className={ui.pill} onClick={() => void runPython(code, ['15']).then((r) => setOut(r.screen))}>{t(asks ? b('Run it, and type 15', 'চালাও, আর 15 টাইপ করো') : b('Run it', 'চালাও'))}</button> : <Screen label={t(b('Screen', 'পর্দা'))} tone="good">{out}</Screen>}</div>
+  const asks = /input\(|scanf\(/.test(code)
+  return <div className={styles.example}><Code>{code}</Code>{out === null ? <button type="button" className={ui.pill} onClick={() => void run(code, ['15']).then((r) => setOut(r.screen))}>{t(asks ? b('Run it, and type 15', 'চালাও, আর 15 টাইপ করো') : b('Run it', 'চালাও'))}</button> : <Screen label={t(b('Screen', 'পর্দা'))} tone="good">{out}</Screen>}</div>
 }
 
 function Read({ step, done, pass }: Props<'read'>) {
@@ -39,7 +41,7 @@ const Main = ({ children, ...p }: { children: ReactNode; onClick?: () => void; d
 function InstallStep({ step, done, pass }: Props<'install'>) {
   const t = useT()
   const [ok, setOk] = useState(false)
-  return <><h2>{t(step.title)}</h2>{step.text.map((x, i) => <p key={i}><Rich>{t(x)}</Rich></p>)}<Install onReady={setOk} />{!done && <Main disabled={!ok} onClick={() => pass(100, 1, b('Lesson 1 is ready for you.', 'তুমি এখন তৈরি।'))}>{t(b('Done, I am ready', 'হয়ে গেছে, আমি তৈরি'))}</Main>}</>
+  return <><h2>{t(step.title)}</h2>{step.text.map((x, i) => <p key={i}><Rich>{t(x)}</Rich></p>)}<Install lang={useContext(Trip).id} onReady={setOk} />{!done && <Main disabled={!ok} onClick={() => pass(100, 1, b('Lesson 1 is ready for you.', 'তুমি এখন তৈরি।'))}>{t(b('Done, I am ready', 'হয়ে গেছে, আমি তৈরি'))}</Main>}</>
 }
 
 function OwnStep({ step, done, pass }: Props<'own'>) {
@@ -50,8 +52,8 @@ function OwnStep({ step, done, pass }: Props<'own'>) {
 }
 
 function CodeStep({ step, done, pass, fail, clear }: Props<'type' | 'write' | 'fix'>) {
-  const t = useT()
-  const first = step.k === 'type' ? '' : step.code ?? ''
+  const t = useT(), { id: lang, name } = useContext(Trip)
+  const first = step.code ?? ''
   const [code, setCode] = useState(first)
   const [tries, setTries] = useState(0)
   const [hints, setHints] = useState(0)
@@ -63,11 +65,11 @@ function CodeStep({ step, done, pass, fail, clear }: Props<'type' | 'write' | 'f
     setBusy(true)
     const n = tries + 1
     try {
-      const r = await checkCode(code, step)
+      const r = await checkCode(code, step, lang)
       setV(r); setTries(n)
       if (r.ok) pass(seen ? 30 : points(n), n, step.k === 'type' ? step.after : undefined)
       else fail(r.say)
-    } catch { fail(b('Python could not be loaded. Check your internet and press Check again.', 'Python লোড হয়নি। ইন্টারনেট দেখে আবার Check চাপো।')) }
+    } catch { fail(b(`${name} could not be loaded. Check your internet and press the button again.`, `${name} লোড হয়নি। ইন্টারনেট দেখে আবার বোতামটা চাপো।`)) }
     setBusy(false)
   }
   return (
@@ -82,7 +84,7 @@ function CodeStep({ step, done, pass, fail, clear }: Props<'type' | 'write' | 'f
         </div>}
       </div>
       <div className={styles.desk}>
-        <CodeEditor value={code} onChange={(s) => { setCode(s); if (!done) clear() }} onRun={() => void check()} label={t(b('Write your code here', 'এখানে কোড লেখো'))} badLine={v?.ok === false ? v.line : null} />
+        <CodeEditor lang={lang} value={code} onChange={(s) => { setCode(s); if (!done) clear() }} onRun={() => void check()} label={t(b('Write your code here', 'এখানে কোড লেখো'))} badLine={v?.ok === false ? v.line : null} />
         <div className={styles.row}><Main onClick={() => void check()} disabled={busy}>{busy ? t(b('Checking…', 'দেখা হচ্ছে…')) : t(done ? b('Run again', 'আবার চালাও') : b('Run and check', 'চালাও আর দেখো'))}</Main>{first !== '' && code !== first && <button type="button" className={ui.pill} onClick={() => { setCode(first); clear() }}>{t(b('Start over', 'আবার শুরু'))}</button>}</div>
         {v && v.screen !== '' && <Screen label={t(b('Your screen', 'তোমার পর্দা'))} tone={v.ok ? 'good' : 'bad'}>{v.screen}</Screen>}
         {v?.want !== undefined && !v.ok && <Screen label={t(b('It should be', 'হওয়ার কথা'))}>{v.want}</Screen>}
@@ -105,13 +107,13 @@ function Mcq({ step, done, pass, fail }: Props<'mcq'>) {
 }
 
 function Predict({ step, done, pass, fail, clear }: Props<'predict'>) {
-  const t = useT()
+  const t = useT(), { run } = useContext(Trip)
   const [text, setText] = useState('')
   const [tries, setTries] = useState(0)
   const [out, setOut] = useState('')
   const check = async () => {
     if (!text.trim() || done) return
-    const r = await runPython(step.code), n = tries + 1
+    const r = await run(step.code), n = tries + 1
     setTries(n)
     if (sameOutput(r.out, text.trim())) { setOut(r.out); pass(points(n), n, step.why) }
     else fail(n < 2 ? b('Not that. Go through the code line by line, with your finger.', 'ওটা নয়। আঙুল রেখে লাইন ধরে ধরে কোডটা পড়ো।') : b(`Not yet. Think about this: ${step.why.en}`, `এখনো হয়নি। এটা ভাবো: ${step.why.bn}`))
@@ -121,7 +123,7 @@ function Predict({ step, done, pass, fail, clear }: Props<'predict'>) {
 }
 
 function Order({ step, done, pass, fail, clear }: Props<'order'>) {
-  const t = useT()
+  const t = useT(), { id: lang } = useContext(Trip)
   const [lines, setLines] = useState(() => { let r = shuffle(step.lines); while (r.join() === step.lines.join()) r = shuffle(step.lines); return r })
   const [tries, setTries] = useState(0)
   const [held, setHeld] = useState<number | null>(null)
@@ -138,7 +140,7 @@ function Order({ step, done, pass, fail, clear }: Props<'order'>) {
     if (k !== held) { move(held, k); setHeld(k) }
   }
   const check = async () => {
-    const n = tries + 1, r = await checkCode(lines.join('\n'), { answer: step.lines.join('\n') })
+    const n = tries + 1, r = await checkCode(lines.join('\n'), { answer: step.lines.join('\n') }, lang)
     setTries(n)
     if (r.ok) pass(points(n), n, step.why); else fail(r.say)
   }
@@ -151,10 +153,10 @@ function Order({ step, done, pass, fail, clear }: Props<'order'>) {
     {!done && <Main onClick={() => void check()}>{t(b('Check the order', 'ক্রম দেখো'))}</Main>}</>
 }
 
-export default function JourneyPlayer({ stop, stopNo, next, start }: { stop: Stop; stopNo: number; next?: Stop; start?: number }) {
+export default function JourneyPlayer({ journey, stop, stopNo, next, start }: { journey: Journey; stop: Stop; stopNo: number; next?: Stop; start?: number }) {
   const t = useT()
   const steps = useSteps()
-  const key = (s: JStep) => `python/${stop.id}-${s.id}`
+  const key = (s: JStep) => `${journey.id}/${stop.id}-${s.id}`
   const [at, setAt] = useState(() => { if (start !== undefined) return start; const i = stop.steps.findIndex((s) => !steps[key(s)]); return i === -1 ? 0 : i })
   const [round, setRound] = useState(0) // a new number clears the step
   const [state, setState] = useState<{ ok: boolean; say: L } | null>(null)
@@ -163,13 +165,13 @@ export default function JourneyPlayer({ stop, stopNo, next, start }: { stop: Sto
   const top = useRef<HTMLDivElement>(null)
   const step = stop.steps[at], total = stop.steps.length
   const lit = stop.steps.filter((s) => steps[key(s)]).length
-  const average = useMemo(() => { const d = stop.steps.map((s) => steps[`python/${stop.id}-${s.id}`]?.score ?? 0); return Math.round(d.reduce((a, c) => a + c, 0) / d.length) }, [steps, stop])
+  const average = useMemo(() => { const d = stop.steps.map((s) => steps[`${journey.id}/${stop.id}-${s.id}`]?.score ?? 0); return Math.round(d.reduce((a, c) => a + c, 0) / d.length) }, [steps, stop, journey])
 
-  useEffect(() => { void loadPython().catch(() => {}) }, [])
+  useEffect(() => { void journey.load().catch(() => {}) }, [journey])
   const go = (i: number) => { setAt(i); setRound((r) => r + 1); setState(null); setEnd(false); top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }
   const pass = (score: number, tries: number, say?: L) => {
     if (state?.ok) return
-    finishStep('python', `${stop.id}-${step.id}`, score, tries)
+    finishStep(journey.id, `${stop.id}-${step.id}`, score, tries)
     setState({ ok: true, say: say ?? PRAISE[at % PRAISE.length] }); setParty((p) => p + 1)
   }
   const forward = () => { if (at + 1 < total) go(at + 1); else { setEnd(true); setParty((p) => p + 1); top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) } }
@@ -177,12 +179,12 @@ export default function JourneyPlayer({ stop, stopNo, next, start }: { stop: Sto
   const p = <K extends JStep['k']>() => ({ step: step as Extract<JStep, { k: K }>, ...props })
 
   return (
-    <div className={`${ui.wrap} ${styles.play}`} ref={top}>
+    <Trip.Provider value={journey}><div className={`${ui.wrap} ${styles.play}`} ref={top}>
       <Party go={party} big={end} />
       <div className={styles.playTop}>
-        <Link href="/journey" className={styles.back}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>{t(b('Road map', 'রোড ম্যাপ'))}</Link>
+        <Link href={journeyHref(journey.id)} className={styles.back}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>{t(b('Road map', 'রোড ম্যাপ'))}</Link>
         <h1>{t(b('Stop {n}: {name}', 'ধাপ {n}: {name}'), { n: stopNo, name: t(stop.title) })}</h1>
-        {stop.lesson && <Link href={`/journey/notes?lesson=${stop.lesson}`} className={styles.back}>{t(b('Notes', 'নোট'))}</Link>}
+        {stop.lesson && <Link href={notesHref(journey.id, stop.lesson)} className={styles.back}>{t(b('Notes', 'নোট'))}</Link>}
       </div>
       <div className={styles.starRow} role="group" aria-label={t(b('{n} of {m} steps finished', '{m}টার মধ্যে {n}টা ধাপ শেষ'), { n: lit, m: total })}>
         {stop.steps.map((s, i) => <button key={s.id} type="button" onClick={() => go(i)} data-lit={!!steps[key(s)] || undefined} aria-current={!end && i === at ? 'step' : undefined} aria-label={t(b('Step {n}', 'ধাপ {n}'), { n: i + 1 })}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500c.9 5.300 2.900 8 9.500 9.500-6.600 1.500-8.600 4.200-9.500 9.500-.9-5.300-2.900-8-9.500-9.500 6.600-1.500 8.600-4.200 9.500-9.500z" /></svg></button>)}
@@ -193,9 +195,9 @@ export default function JourneyPlayer({ stop, stopNo, next, start }: { stop: Sto
           <h2>{t(lit === total ? b('Stop finished!', 'ধাপ শেষ!') : b('Nearly there', 'প্রায় শেষ'))}</h2>
           <p>{t(lit === total ? b('Your score here is {n}%.', 'এখানে তোমার স্কোর {n}%।') : b('{n} of {m} stars are lit. The dark ones are still waiting above.', '{m}টার মধ্যে {n}টা তারা জ্বলেছে। বাকিগুলো উপরে অপেক্ষা করছে।'), { n: lit === total ? average : lit, m: total })}</p>
           <div className={styles.row}>
-            {next && <Link href={`/journey?stop=${next.id}`} className={styles.main}>{t(b('Next: {name}', 'পরের ধাপ: {name}'), { name: t(next.title) })}</Link>}
-            {!next && <Link href="/practice" className={styles.main}>{t(b('Play the practice game', 'অনুশীলনের গেম খেলো'))}</Link>}
-            <Link href="/journey" className={ui.pill}>{t(b('Back to the road map', 'রোড ম্যাপে ফেরো'))}</Link>
+            {next && <Link href={journeyHref(journey.id, next.id)} className={styles.main}>{t(b('Next: {name}', 'পরের ধাপ: {name}'), { name: t(next.title) })}</Link>}
+            {!next && <Link href={journey.end.href} className={styles.main}>{t(journey.end.label)}</Link>}
+            <Link href={journeyHref(journey.id)} className={ui.pill}>{t(b('Back to the road map', 'রোড ম্যাপে ফেরো'))}</Link>
           </div>
         </section>
       ) : (
@@ -211,6 +213,6 @@ export default function JourneyPlayer({ stop, stopNo, next, start }: { stop: Sto
           </div>
         </>
       )}
-    </div>
+    </div></Trip.Provider>
   )
 }

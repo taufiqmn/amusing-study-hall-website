@@ -39,3 +39,5 @@
 }
 /* phones: choose, read, then watch */
 @container (max-width: 819px) { .tabs { order: -5; } .idea, .wrong { order: -4; } .time { order: -1; } }
+
+.flat { position: absolute; inset: 0; display: grid; place-items: center; margin: 46px 14px 74px; container-type: size; }

@@ -26,7 +26,7 @@ const EXAMPLES: { id: Example; label: string }[] = [
 ]
 
 // size means something different in each example: places, disks, or the number to look for
-const fit = (ex: Example, n: number) => (ex === 'array' ? 8 : ex === 'linear' || ex === 'binary' ? (n > 8 || n === 4 ? n : 47) : ex === 'huffman' ? n : ex === 'queens' ? Math.max(4, Math.min(6, n)) : ex === 'hanoi' ? Math.max(1, Math.min(6, n)) : Math.max(2, Math.min(8, n)))
+const fit = (ex: Example, n: number) => (ex === 'array' ? Math.max(5, Math.min(10, n === 5 ? 8 : n)) : ex === 'linear' || ex === 'binary' ? (n > 8 || n === 4 ? n : 47) : ex === 'huffman' ? n : ex === 'queens' ? (n > 8 ? 16 : n > 5 ? 8 : 4) : ex === 'hanoi' ? Math.max(1, Math.min(8, n)) : Math.max(2, Math.min(8, n)))
 const sample = (ex: Example, lang: RunLang, style: Style, n: number, nums?: number[]) => {
   const size = fit(ex, n)
   return ex === 'hello' ? HELLO[lang] : getProgram(ex, style, lang, size, nums) ?? getProgram(ex, 'scratch', lang, size, nums) ?? HELLO[lang]

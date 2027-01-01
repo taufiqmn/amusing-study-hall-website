@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: `${lesson.title} — Amusing Study Hall`,
     description:
-      (lesson.explanation || '').slice(0, 155) ||
+      (lesson.explanation || '').split('‖')[0].trim().slice(0, 155) ||
       `Learn ${lesson.title} for free with interactive explanations, quizzes and practice problems.`,
   }
 }

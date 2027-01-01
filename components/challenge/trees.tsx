@@ -1,4 +1,4 @@
-import { b, it, numbers, pick, type It, type Sim } from './engine'
+import { b, it, levels, numbers, pick, type It, type Sim } from './engine'
 import { Cube, T } from './parts'
 import css from './Challenge.module.css'
 
@@ -21,7 +21,8 @@ export const linked: Sim<List> = {
   goal: (s) => (s.job.kind === 'first' ? b(`Put ${s.fresh?.v} at the start of the list. Pull a line from the dot of a node to the node it should point to.`, `${s.fresh?.v}-কে তালিকার শুরুতে বসাও। একটা [node]-এর বিন্দু থেকে দাগ টেনে যাকে দেখাবে তার উপর ছাড়ো।`)
     : s.job.kind === 'after' ? b(`Put ${s.fresh?.v} right after ${val(s, s.job.node!)}. Pull a line from the dot of a node to the node it should point to.`, `${val(s, s.job.node!)}-এর ঠিক পরে ${s.fresh?.v} বসাও। একটা [node]-এর বিন্দু থেকে দাগ টেনে যাকে দেখাবে তার উপর ছাড়ো।`)
     : b(`Take ${val(s, s.job.node ?? 'end')} out of the list. One arrow is enough.`, `তালিকা থেকে ${val(s, s.job.node ?? 'end')} বাদ দাও। একটা তীরই যথেষ্ট।`)),
-  start: () => { const nodes = numbers(4).map(it), k = nodes.map((x) => `${x.id}`), next: Record<string, string> = { head: k[0] }; k.forEach((x, i) => { next[x] = k[i + 1] ?? 'end' }); return nextJob({ nodes, fresh: null, next, jobs: [pick(['after', 'first'] as const), 'remove'], round: 0 }) },
+  sizes: { label: b('Nodes', 'Node'), all: [3, 4, 5], def: 4 },
+  start: (n = 4) => { const nodes = numbers(n).map(it), k = nodes.map((x) => `${x.id}`), next: Record<string, string> = { head: k[0] }; k.forEach((x, i) => { next[x] = k[i + 1] ?? 'end' }); return nextJob({ nodes, fresh: null, next, jobs: [pick(['after', 'first'] as const), 'remove'], round: 0 }) },
   next: (s) => {
     if (!s.jobs[s.round]) return null
     const w = s.job.want, f = s.fresh && `${s.fresh.id}`
@@ -57,50 +58,11 @@ export const linked: Sim<List> = {
 }
 type Next2 = [string, string]
 
-/* ---------- N queens ---------- */
-type Board = { n: number; q: (number | null)[]; over: boolean }
-export const attacks = (q: (number | null)[], r: number, c: number) => q.findIndex((k, i) => k !== null && i !== r && (k === c || Math.abs(k - c) === Math.abs(i - r)))
-const solve = (q: (number | null)[]): (number | null)[] | null => {
-  const r = q.indexOf(null); if (r < 0) return q
-  for (let c = 0; c < q.length; c++) if (attacks(q, r, c) < 0) { const n = [...q]; n[r] = c; const s = solve(n); if (s) return s }
-  return null
-}
-const cell = (m: string) => m.split('>')[1].split(',').map(Number) as [number, number]
-const clash = (q: (number | null)[]) => q.findIndex((c, r) => c !== null && attacks(q, r, c) >= 0)
-export const queens: Sim<Board> = {
-  id: 'n-queens', name: b('N-Queens', 'N-Queens'),
-  goal: (s) => b(`Put ${s.n} queens on the board, one in each row, so that no queen can attack another: not in a column, not on a diagonal. Press a square, or drag the queen. Press a queen to take it back.`, `বোর্ডে ${s.n}টা রানি বসাও, প্রতি সারিতে একটা, যেন কেউ কাউকে মারতে না পারে: কলামেও না, কোনাকুনিও না। ঘরে চাপো বা রানি টেনে আনো। তুলে নিতে রানির উপর চাপো।`),
-  start: () => { const n = pick([4, 5, 5, 6]); return { n, q: Array(n).fill(null), over: false } },
-  next: (s) => {
-    if (s.over) return null
-    const bad = clash(s.q)
-    if (bad < 0 && !s.q.includes(null)) return { move: 'done', glow: ['done'], say: b('All queens are safe. Press "I am finished".', 'সব রানি নিরাপদ। "আমার শেষ" চাপো।'), why: b('Every row has a queen and nobody attacks anybody.', 'প্রতি সারিতে রানি আছে, কেউ কাউকে মারতে পারে না।') }
-    const full = bad < 0 ? solve(s.q) : null
-    if (full) { const r = s.q.indexOf(null), c = full[r]!; return { move: `q>${r},${c}`, glow: [`${r},${c}`], say: b(`Row ${r}: column ${c} is safe, and the rest can still work out.`, `${r} নম্বর সারি: ${c} নম্বর কলাম নিরাপদ, আর বাকিটাও মেলানো যাবে।`), why: b(`Row ${r}, column ${c} was a safe square.`, `${r} নম্বর সারির ${c} নম্বর কলাম নিরাপদ ঘর ছিল।`) } }
-    const last = bad >= 0 ? bad : s.q.reduce<number>((a, c, i) => (c !== null ? i : a), 0)
-    return { move: `${last}>bin`, glow: [`queen${last}`], say: bad >= 0 ? b(`The queen in row ${last} is under attack. Take it back.`, `${last} নম্বর সারির রানি আক্রমণে আছে। তুলে নাও।`) : b(`Nobody is attacked, but one row has no safe square left. Take back the queen in row ${last} and try another place. This is backtracking.`, `কেউ আক্রমণে নেই, কিন্তু একটা সারিতে আর নিরাপদ ঘর নেই। ${last} নম্বর সারির রানি তুলে অন্য জায়গায় চেষ্টা করো। এটাই [backtracking]।`), why: b('Going back one step is part of the method.', 'এক ধাপ ফিরে যাওয়া এই পদ্ধতিরই অংশ।') }
-  },
-  ok: (s, m) => (m.endsWith('bin') ? 'free' : m === 'done' ? !s.q.includes(null) && clash(s.q) < 0 : attacks(s.q, ...cell(m)) < 0),
-  apply: (s, m) => { if (m === 'done') return { ...s, over: true }; const q = [...s.q]; if (m.endsWith('bin')) { q[Number(m.split('>')[0])] = null; return { ...s, q } } const [r, c] = cell(m); if (!(r >= 0 && c >= 0)) return null; q[r] = c; return { ...s, q } },
-  tell: (s, m) => { if (m === 'done') return b('You said it was finished.', 'তুমি বলেছ শেষ।'); if (m.endsWith('bin')) return b('You took a queen back.', 'তুমি একটা রানি তুলে নিয়েছ।'); const [r, c] = cell(m); return b(`You put a queen on row ${r}, column ${c}.`, `তুমি ${r} নম্বর সারির ${c} নম্বর কলামে রানি বসিয়েছ।`) },
-  because: (s, m) => { if (m === 'done') return s.q.includes(null) ? b('Some rows had no queen yet.', 'কিছু সারিতে তখনো রানি ছিল না।') : b('Two queens could still attack each other.', 'দুটো রানি তখনো একে অন্যকে মারতে পারত।'); if (m.endsWith('bin')) return null; const [r, c] = cell(m), a = attacks(s.q, r, c); if (a < 0) return null; const same2 = s.q[a] === c; return b(`The queen in row ${a}, column ${s.q[a]} attacks that square ${same2 ? 'down the column' : 'on the diagonal'}.`, `${a} নম্বর সারির ${s.q[a]} নম্বর কলামের রানি ${same2 ? 'কলাম বরাবর' : 'কোনাকুনি'} ওই ঘরে মারতে পারে।`) },
-  result: (s) => { const k = s.q.filter((c, r) => c !== null && attacks(s.q, r, c) < 0).length; return b(`${k} of ${s.n} queens are safe.`, `${s.n}টার মধ্যে ${k}টা রানি নিরাপদ।`) },
-  buttons: () => [{ move: 'done', label: b('I am finished', 'আমার শেষ') }],
-  View: ({ s, guide, still }) => (
-    <div className={css.chess}>
-      <div className={css.grid} style={{ gridTemplateColumns: `repeat(${s.n}, 1fr)` }}>{s.q.map((qc, r) => Array.from({ length: s.n }, (_, c) => { const here = qc === c, a = attacks(s.q, r, c) >= 0, live = !still && !s.over
-        return <button key={`${r},${c}`} type="button" data-dark={(r + c) % 2 || undefined} data-hit={((guide || still || s.over) && a && (here || !still)) || undefined} data-to={live ? `${r},${c}` : undefined} data-press={live ? (here ? `${r}>bin` : `q>${r},${c}`) : undefined} data-name={here ? `queen${r}` : `${r},${c}`} aria-label={`${r}, ${c}`} disabled={still}>{here && <Queen />}</button> }))}</div>
-      {!still && !s.over && s.q.includes(null) && <div className={css.tray}><T en="Drag me" bn="আমাকে টানো" /><button type="button" className={css.queenBtn} data-from="q"><Queen /></button></div>}
-    </div>),
-}
-export const QueenShape = () => <><path d="M10 38h28l2-19-8 7-3-13-5 11-5-11-3 13-8-7z" fill="#ffcf57" stroke="#8a5200" strokeWidth="2" strokeLinejoin="round" /><path d="M10 38h28v4H10z" fill="#f09a12" stroke="#8a5200" strokeWidth="2" strokeLinejoin="round" /><g fill="#fff3c4" stroke="#8a5200" strokeWidth="1.8"><circle cx="8" cy="17" r="3" /><circle cx="19" cy="11" r="3" /><circle cx="29" cy="11" r="3" /><circle cx="40" cy="17" r="3" /></g></>
-export const Queen = () => <svg viewBox="0 0 48 48" aria-hidden="true"><QueenShape /></svg>
-
 /* ---------- Huffman tree ---------- */
 export type HNode = { id: number; w: number; ch?: string; l?: HNode; r?: HNode }
 type Huff = { word: string; roots: HNode[]; ask: { ch: string; options: string[] }[]; at: number }
 export const codesOf = (n: HNode, at = ''): [string, string][] => (n.ch ? [[n.ch, at || '0']] : [...codesOf(n.l!, `${at}0`), ...codesOf(n.r!, `${at}1`)])
-export const HUFF_WORDS = ['BANGLADESH', 'ABRACADABRA', 'BOOKKEEPER', 'MISSISSIPPI', 'BANANABREAD'] as const
+export const HUFF_WORDS = [['BANANA', 'COFFEE', 'LETTER', 'POPPY'], ['ABRACADABRA', 'MISSISSIPPI', 'BOOKKEEPER', 'TENNESSEE'], ['BANGLADESH', 'BANANABREAD', 'PROGRAMMING', 'ALGORITHMISTS']] as const
 let hid = 1
 export const leaves = (word: string): HNode[] => { const m = new Map<string, number>(); for (const c of word) m.set(c, (m.get(c) ?? 0) + 1); return [...m].map(([ch, w]) => ({ id: hid++, w, ch })).sort((a, c) => a.w - c.w || (a.ch! < c.ch! ? -1 : 1)) }
 const bits = (n: HNode, word: string) => { const c = new Map(codesOf(n)); return [...word].reduce((t, x) => t + c.get(x)!.length, 0) }
@@ -116,7 +78,8 @@ export const huffman: Sim<Huff> = {
   id: 'huffman', name: b('Huffman tree', 'Huffman tree'),
   goal: (s) => (s.roots.length > 1 ? b(`Make short codes for the letters of ${s.word}. Drag one of the two smallest trees onto the other one, again and again, until one tree is left.`, `${s.word}-এর অক্ষরগুলোর ছোট কোড বানাও। সবচেয়ে ছোট দুটো [tree]-এর একটাকে অন্যটার উপর টানো, বারবার, যতক্ষণ না একটা থাকে।`)
     : s.ask[s.at] ? b(`Walk from the top to ${s.ask[s.at].ch}. Left is 0, right is 1. What is its code?`, `উপর থেকে ${s.ask[s.at].ch} পর্যন্ত হাঁটো। বামে 0, ডানে 1। তার কোড কী?`) : b(`The codes for ${s.word} are ready.`, `${s.word}-এর কোড তৈরি।`)),
-  start: () => { const word = pick(HUFF_WORDS); return { word, roots: leaves(word), ask: [], at: 0 } },
+  sizes: levels,
+  start: (n = 1) => { const word = pick<string>(HUFF_WORDS[n - 1]); return { word, roots: leaves(word), ask: [], at: 0 } },
   next: (s) => {
     if (s.roots.length > 1) { const [x, y] = [...s.roots].sort((a, c) => a.w - c.w); return { move: `t${x.id}>t${y.id}`, glow: [`t${x.id}`, `t${y.id}`], say: b(`Join the two smallest: ${x.w} and ${y.w}.`, `সবচেয়ে ছোট দুটো জোড়া দাও: ${x.w} আর ${y.w}।`), why: b(`The two smallest numbers were ${x.w} and ${y.w}. Rare letters go deep, so frequent ones get short codes.`, `সবচেয়ে ছোট দুটো ছিল ${x.w} আর ${y.w}। কম আসা অক্ষর নিচে যায়, তাই বেশি আসা অক্ষর ছোট কোড পায়।`) } }
     const a = s.ask[s.at]; if (!a) return null
@@ -140,11 +103,12 @@ export const huffman: Sim<Huff> = {
 /* ---------- infix to postfix ---------- */
 type Post = { inn: string[]; all: string[]; st: string[]; out: string[] }
 const PRE: Record<string, number> = { '+': 1, '-': 1, '*': 2, '/': 2 }
-const EXPR = ['A+B*C', '(A+B)*C', 'A*(B+C)-D', 'A+B*C-D', '(A-B)*(C+D)', 'A*B+C/D', 'A-(B+C)*D']
+const EXPR = [['A+B*C', '(A+B)*C', 'A*B-C', 'A*(B-C)'], ['A*(B+C)-D', 'A+B*C-D', '(A-B)*(C+D)', 'A*B+C/D', 'A-(B+C)*D'], ['A*(B+C)-D/E', '(A+B)*(C-D)/E', 'A+B*(C-D)*E', '((A+B)*C-D)*E', 'A-(B+C*D)/E+F']]
 export const postfix: Sim<Post> = {
   id: 'infix-postfix', name: b('Infix to postfix', 'Infix থেকে postfix'),
   goal: (s) => b(`Turn ${s.all.join('')} into postfix. Letters go straight down. Signs wait on the stack. Drag the next piece, or the top of the stack.`, `${s.all.join('')}-কে postfix বানাও। অক্ষর সোজা নিচে যায়। চিহ্ন [stack]-এ অপেক্ষা করে। পরের টুকরোটা টানো, অথবা [stack]-এর উপরেরটা।`),
-  start: () => { const e = [...pick(EXPR)]; return { inn: e, all: e, st: [], out: [] } },
+  sizes: levels,
+  start: (n = 1) => { const e = [...pick(EXPR[n - 1])]; return { inn: e, all: e, st: [], out: [] } },
   next: (s) => {
     const x = s.inn[0], top = s.st[s.st.length - 1]
     const pop = (en: string, bn: string) => ({ move: 'top>out', glow: ['top', 'out'], say: b(`Take ${top} from the stack and write it down.`, `[stack] থেকে ${top} নিয়ে নিচে লেখো।`), why: b(en, bn) })

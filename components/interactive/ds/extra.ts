@@ -238,27 +238,34 @@ print_codes(trees[0], "")              #@walk`,
 /* ================================ STEPS ================================ */
 export type QueenFrame = Step & { n: number; q: (number | null)[]; look: [number, number] | null; hit: number | null; tries: number; backs: number }
 export function queenSteps(n: number): QueenFrame[] {
-  const q: (number | null)[] = Array(n).fill(null), out: QueenFrame[] = []
+  const q: (number | null)[] = Array(n).fill(null), out: QueenFrame[] = [], small = n < 7
   let tries = 0, backs = 0
   const step = (tags: string, say: string, bn: string, note = '', kind: Step['kind'] = 'info', look: [number, number] | null = null, hit: number | null = null) =>
     out.push({ tags: tags.split(' '), say, bn, note, kind, n, q: [...q], look, hit, tries, backs })
-  step('', `${n} queens, ${n} rows. Press Play and watch the computer search.`, `${n}টা রানি, ${n}টা সারি। Play চাপো, দেখো কম্পিউটার কীভাবে খোঁজে।`)
+  step('', `${n} queens, ${n} rows. The red lines show where a queen can move. No other queen may stand on them.`, `${n}টা রানি, ${n}টা সারি। লাল দাগ দেখায় রানি কোথায় যেতে পারে। সেখানে আর কোনো রানি থাকতে পারবে না।`)
   const solve = (row: number): boolean => {
-    if (row === n) { step('end', `Solved after trying ${tries} squares and going back ${backs} times.`, `সমাধান হয়েছে। ${tries}টা ঘর দেখা হয়েছে, ${backs} বার ফিরতে হয়েছে।`, `row == ${n}`, 'good'); return true }
+    if (row === n) { step('end', `Solved after trying ${tries} squares and going back ${backs} times. No queen stands on a red line.`, `সমাধান হয়েছে। ${tries}টা ঘর দেখা হয়েছে, ${backs} বার ফিরতে হয়েছে। কোনো রানি লাল দাগে নেই।`, `row == ${n}`, 'good'); return true }
+    let red = 0
     for (let c = 0; c < n; c++) {
       tries++
       const h = q.findIndex((k, r) => r < row && k !== null && (k === c || Math.abs(k - c) === row - r))
-      if (h >= 0) { step('look hit', `Row ${row}, column ${c}? No, the queen in row ${h} attacks it ${q[h] === c ? 'down the column' : 'on the diagonal'}.`, `${row} নম্বর সারি, ${c} নম্বর কলাম? না, ${h} নম্বর সারির রানি ${q[h] === c ? 'কলাম বরাবর' : 'কোনাকুনি'} মারতে পারে।`, `isSafe(${row}, ${c}) is false`, 'info', [row, c], h); continue }
+      // a big board has too many squares to show each look, so only the queens' moves are shown there
+      if (h >= 0) { red++; if (small) step('look hit', `Row ${row}, column ${c}? No. The queen in row ${h} can move there, ${q[h] === c ? 'down the column' : 'on the diagonal'}.`, `${row} নম্বর সারি, ${c} নম্বর কলাম? না। ${h} নম্বর সারির রানি ${q[h] === c ? 'কলাম বরাবর' : 'কোনাকুনি'} ওখানে যেতে পারে।`, `isSafe(${row}, ${c}) is false`, 'info', [row, c], h); continue }
       q[row] = c
-      step('safe put', `Row ${row}, column ${c} is safe. Put a queen there.`, `${row} নম্বর সারির ${c} নম্বর কলাম নিরাপদ। সেখানে রানি বসাও।`, `queen[${row}] = ${c}`, 'move', [row, c])
+      const skip = !small && red ? [`${red} ${red === 1 ? 'square was' : 'squares were'} red. `, `${red}টা ঘর লাল ছিল। `] : ['', '']
+      step('safe put', `Row ${row}: ${skip[0]}Column ${c} has no red line. Put a queen there.`, `${row} নম্বর সারি: ${skip[1]}${c} নম্বর কলামে লাল দাগ নেই। সেখানে রানি বসাও।`, `queen[${row}] = ${c}`, 'move', [row, c])
       if (solve(row + 1)) return true
       q[row] = null; backs++
-      step('back', `Row ${row + 1} has no safe square. Go back, take the queen of row ${row} away and try further right.`, `${row + 1} নম্বর সারিতে নিরাপদ ঘর নেই। ফিরে গিয়ে ${row} নম্বর সারির রানি তোলো, আরও ডানে চেষ্টা করো।`, `solve(${row + 1}) is false`, 'bad', [row, c])
+      step('back', `Every free square in row ${row + 1} is red. Go back, take the queen of row ${row} away and try further right.`, `${row + 1} নম্বর সারির বাকি সব ঘর লাল। ফিরে গিয়ে ${row} নম্বর সারির রানি তোলো, আরও ডানে চেষ্টা করো।`, `solve(${row + 1}) is false`, 'bad', [row, c])
     }
     return false
   }
   solve(0)
-  return out
+  if (out.length < 300) return out
+  // 16 queens need thousands of steps: show the beginning, then the last climb to the top
+  const from = out.findLastIndex((f) => f.kind === 'bad'), jump = out[from], left = from - 30
+  const bridge: QueenFrame = { ...jump, tags: [''], note: '', kind: 'info', look: null, say: `It goes on like this. We jump over ${left} steps: ${jump.tries} squares tried, ${jump.backs} times back.`, bn: `এভাবেই চলতে থাকে। আমরা ${left}টা ধাপ পার হয়ে যাচ্ছি: ${jump.tries}টা ঘর দেখা, ${jump.backs} বার ফেরা।` }
+  return [...out.slice(0, 30), bridge, ...out.slice(from + 1)]
 }
 
 export type HTree = { id: number; w: number; ch: string; zero: number | null; one: number | null }

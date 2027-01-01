@@ -210,6 +210,7 @@ export default function QueuePlayground({ defaultSize = 6, defaultMode = 'line',
         <button type="button" className={styles.quiet} style={ring ? { marginLeft: 0 } : undefined} disabled={busy} onClick={() => reset()}><Tx>Start over</Tx></button>
       </div>
 
+      <Message tone={msg.tone} waiting={waiting} onNext={next}>{msg.text}</Message>
       <div className={styles.split}>
         <div className={styles.stageCol}>
           <div className={`${styles.stage} ${flat ? styles.stageFlat : ''}`}>
@@ -226,7 +227,6 @@ export default function QueuePlayground({ defaultSize = 6, defaultMode = 'line',
         <CodePanel topic={ring ? 'circular' : 'queue'} size={size} active={active} note={note} />
       </div>
 
-      <Message tone={msg.tone} waiting={waiting} onNext={next}>{msg.text}</Message>
       <MemoryStrip name="queue" cells={cells} vars={<>front = <b>{front}</b>, rear = <b>{rear}</b>{count === 0 ? ' (empty)' : `, ${count} waiting`}</>} />
       <Missions items={MISSIONS[mode]} done={done} />
     </div>

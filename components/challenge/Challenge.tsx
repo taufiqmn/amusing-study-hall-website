@@ -14,6 +14,13 @@ import css from './Challenge.module.css'
 
 const b = (en: string, bn: string): L => ({ en, bn })
 const at = (el: Element | null, name: string) => el?.closest<HTMLElement>(`[data-${name}]`) ?? null
+/** 4  8  16: the size of the game */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- every world has its own kind of state
+export function Sizes({ sim, value, onChange }: { sim: Sim<any>; value: number; onChange: (n: number) => void }) {
+  const t = useT(), z = sim.sizes
+  if (!z) return null
+  return <div className={css.sizes} role="group" aria-label={t(z.label)}><span>{t(z.label)}</span><div>{z.all.map((n, i) => <button key={n} type="button" aria-pressed={n === value} onClick={() => onChange(n)}>{z.names ? t(z.names[i]) : t('{n}', { n })}</button>)}</div></div>
+}
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms))
 
 /** pieces glide to their new place when the board changes */
@@ -96,7 +103,8 @@ function Play<S>({ sim, guide, onGuide }: { sim: Sim<S>; guide: boolean; onGuide
   const t = useT()
   const steps = useSteps()
   const mine = steps[`tools/${sim.id}`]
-  const [first, setFirst] = useState<S>(() => sim.start())
+  const [size, setSize] = useState(sim.sizes?.def ?? 0)
+  const [first, setFirst] = useState<S>(() => sim.start(sim.sizes?.def))
   const [s, setS] = useState<S>(first)
   const [log, setLog] = useState<Entry<S>[]>([])
   const [note, setNote] = useState<{ ok: boolean; say: L } | null>(null)
@@ -106,12 +114,12 @@ function Play<S>({ sim, guide, onGuide }: { sim: Sim<S>; guide: boolean; onGuide
   const [show, setShow] = useState<{ s: S; say: L; n: number } | null>(null)
   const run = useRef(0)
   const report = useRef<HTMLDivElement>(null)
-  const now = sim.next(s), right = log.filter((e) => e.ok).length, wrong = log.length - right
+  const now = sim.next(s), right = log.filter((e) => e.ok && !e.skip).length, skipped = log.filter((e) => e.skip).length, wrong = log.length - right - skipped, limit = Math.max(80, missing(sim, first) * 3)
   useEffect(() => () => { run.current++ }, [])
 
-  const again = useCallback((same?: S) => { run.current++; const n = same ?? sim.start(); setFirst(n); setS(n); setLog([]); setNote(null); setOver(null); setShow(null) }, [sim])
+  const again = useCallback((same?: S, z = size) => { run.current++; const n = same ?? sim.start(z || undefined); setFirst(n); setS(n); setLog([]); setNote(null); setOver(null); setShow(null) }, [sim, size])
   const end = (last: S, all: Entry<S>[], stopped: boolean) => {
-    const r = all.filter((e) => e.ok).length, left = stopped ? missing(sim, last) : 0, pct = percent(r, all.length - r, left)
+    const r = all.filter((e) => e.ok && !e.skip).length, left = stopped ? missing(sim, last) : 0, pct = percent(r, all.length - r, left)
     setOver({ pct, left, record: !guide && pct > (mine?.score ?? -1) })
     finishStep('tools', guide ? `${sim.id}-guide` : sim.id, pct)
     if (pct >= 80) setParty((p) => p + 1)
@@ -126,19 +134,27 @@ function Play<S>({ sim, guide, onGuide }: { sim: Sim<S>; guide: boolean; onGuide
     if (!ok && (guide || !after)) {
       setShake((x) => x + 1)
       setNote({ ok: false, say: guide ? sim.because?.(s, m) ?? next?.why ?? b('Not that one.', 'ওটা নয়।') : b('That can’t be done here.', 'এটা এখানে করা যায় না।') })
-      if (all.length > 80) end(s, all, true)
+      if (all.length > limit) end(s, all, true)
       return
     }
     setNote(guide && next ? { ok: true, say: next.why } : null)
     setS(after!)
-    if (!sim.next(after!) || all.length > 80) end(after!, all, m === 'done' || all.length > 80 ? !ok : false)
+    if (!sim.next(after!) || all.length > limit) end(after!, all, m === 'done' || all.length > limit ? !ok : false)
+  }
+  /** the computer makes this one move for you; it gives no points */
+  const skip = () => {
+    if (over || show || !now) return
+    const after = sim.apply(s, now.move); if (!after) return
+    const all = [...log, { s, move: now.move, ok: true, next: now, skip: true }]
+    setLog(all); setNote({ ok: true, say: now.why }); setS(after)
+    if (!sim.next(after)) end(after, all, false)
   }
   const watch = async () => {
     const me = ++run.current
     let x = first
     setShow({ s: x, say: b('From the beginning.', 'একদম শুরু থেকে।'), n: 0 })
-    for (let i = 1; i < 90; i++) {
-      await wait(i === 1 ? 900 : 1500)
+    for (let i = 1; i < 700; i++) {
+      await wait(i === 1 ? 900 : i > 40 ? 500 : 1500)
       const n = sim.next(x)
       if (me !== run.current) return
       if (!n) { setShow({ s: x, say: sim.result?.(x) ?? b('Done.', 'শেষ।'), n: i - 1 }); return }
@@ -156,6 +172,7 @@ function Play<S>({ sim, guide, onGuide }: { sim: Sim<S>; guide: boolean; onGuide
           <button type="button" data-tab aria-pressed={guide} onClick={() => { onGuide(true); again() }}>{t(b('Guide on', 'গাইড চালু'))}</button>
           <button type="button" data-tab aria-pressed={!guide} onClick={() => { onGuide(false); again() }}>{t(b('On my own', 'আমি নিজে'))}</button>
         </LiquidTabs>
+        <Sizes sim={sim} value={size} onChange={(n) => { setSize(n); again(undefined, n) }} />
         <p>{mine ? t(b('Best {p}%. Rounds finished: {n}', 'সেরা {p}%। শেষ করেছ {n} বার'), { p: mine.score, n: mine.rounds }) : t(b('Not finished on your own yet', 'নিজে নিজে এখনো শেষ করোনি'))}</p>
       </div>
       <p className={css.goal}>{t(sim.goal(show?.s ?? s))}</p>
@@ -168,6 +185,7 @@ function Play<S>({ sim, guide, onGuide }: { sim: Sim<S>; guide: boolean; onGuide
           {note && <p>{t(note.say)}</p>}
           {guide ? now && <p><strong>{t(b('Now:', 'এবার:'))}</strong> {t(now.say)}</p> : !note && <p>{t(b('The guide is off. Make every move yourself; the report comes at the end.', 'গাইড বন্ধ। প্রতিটা চাল নিজে দাও, শেষে জানবে কোথায় কী হলো।'))}</p>}
         </>}
+        {!over && !show && now && <button type="button" className={css.skip} onClick={skip}>{t(b('Skip this move', 'এই চালটা বাদ দাও'))}</button>}
         <span className={css.count}>{t(b('Moves: {n}', 'চাল: {n}'), { n: show ? show.n : log.length })}</span>
       </div>
       {over && (
@@ -175,7 +193,7 @@ function Play<S>({ sim, guide, onGuide }: { sim: Sim<S>; guide: boolean; onGuide
           <div className={css.top}>
             <div className={css.ring} style={{ '--p': `${over.pct}%` } as React.CSSProperties}><b>{t('{n}', { n: over.pct })}%</b></div>
             <div><h3>{t(over.pct === 100 ? b('Perfect!', 'নিখুঁত!') : over.pct >= 80 ? b('Very good', 'খুব ভালো') : over.pct >= 50 ? b('Getting there', 'হচ্ছে, আরেকটু') : b('Now you know what to look at', 'এখন জানো কোথায় খেয়াল রাখতে হবে'))}</h3>
-              <p>{t(b('{r} right moves, {w} wrong.', '{r}টা ঠিক চাল, {w}টা ভুল।'), { r: right, w: wrong })}{over.left > 0 && ` ${t(b('{n} moves were still missing.', 'আরও {n}টা চাল বাকি ছিল।'), { n: over.left })}`}{over.record && over.pct > 0 && ` ${t(b('That is your best result.', 'এটাই তোমার সেরা ফল।'))}`}</p>
+              <p>{t(b('{r} right moves, {w} wrong.', '{r}টা ঠিক চাল, {w}টা ভুল।'), { r: right, w: wrong })}{skipped > 0 && ` ${t(b('You skipped {n}; they give no points.', '{n}টা বাদ দিয়েছ; ওগুলোতে পয়েন্ট নেই।'), { n: skipped })}`}{over.left > 0 && ` ${t(b('{n} moves were still missing.', 'আরও {n}টা চাল বাকি ছিল।'), { n: over.left })}`}{over.record && over.pct > 0 && ` ${t(b('That is your best result.', 'এটাই তোমার সেরা ফল।'))}`}</p>
               <div className={css.acts}>
                 {guide ? <button type="button" className={css.go} onClick={() => { onGuide(false); again() }}>{t(b('Now without the guide', 'এবার গাইড ছাড়া'))}</button> : <button type="button" className={css.go} onClick={() => again()}>{t(b('New task', 'নতুন কাজ'))}</button>}
                 {!guide && over.pct < 100 && <button type="button" onClick={() => again(first)}>{t(b('Same task again', 'একই কাজ আবার'))}</button>}
@@ -183,7 +201,7 @@ function Play<S>({ sim, guide, onGuide }: { sim: Sim<S>; guide: boolean; onGuide
               </div></div>
           </div>
           {bad.length > 0 && !show && <><h4>{t(b('What went wrong', 'কোথায় ভুল হলো'))}</h4>
-            <ol className={css.review}>{bad.slice(0, 12).map((e, i) => <li key={i}><div className={css.mini} aria-hidden="true"><View s={e.s} guide={false} still /></div><div><strong>{t(b('Move {n}', 'চাল {n}'), { n: log.indexOf(e) + 1 })}</strong><p>{t(sim.tell(e.s, e.move))} {sim.because?.(e.s, e.move) && t(sim.because(e.s, e.move)!)}</p>{e.next && <p className={css.better}>{t(b('Better:', 'ঠিক হতো:'))} {t(e.next.say)} {t(e.next.why)}</p>}</div></li>)}</ol></>}
+            <ol className={css.review}>{bad.slice(0, 12).map((e, i) => <li key={i}><div className={css.mini} aria-hidden="true"><View s={(sim.showAfter && sim.apply(e.s, e.move)) || e.s} guide={false} still /></div><div><strong>{t(b('Move {n}', 'চাল {n}'), { n: log.indexOf(e) + 1 })}</strong><p>{t(sim.tell(e.s, e.move))} {sim.because?.(e.s, e.move) && t(sim.because(e.s, e.move)!)}</p>{e.next && <p className={css.better}>{t(b('Better:', 'ঠিক হতো:'))} {t(e.next.say)} {t(e.next.why)}</p>}</div></li>)}</ol></>}
         </div>
       )}
     </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import Tx from '@/components/ui/Tx'
 import { paint } from '@/components/interactive/ds/highlight'
 import styles from './RunBlock.module.css'
 
@@ -33,14 +34,14 @@ export default function RunBlock({ code, lang = 'c', out, stdin }: { code: strin
     <div className={styles.box}>
       <div className={styles.bar}>
         <span>{NAMES[lang] ?? lang}</span>
-        <button type="button" onClick={copy}>{copied ? 'Copied' : 'Copy'}</button>
-        <button type="button" onClick={change}>Change it</button>
-        {out !== undefined && <button type="button" className={styles.run} onClick={run}>{shown < 0 ? 'Run' : 'Run again'}</button>}
+        <button type="button" onClick={copy}><Tx>{copied ? 'Copied' : 'Copy'}</Tx></button>
+        <button type="button" onClick={change}><Tx>Change it</Tx></button>
+        {out !== undefined && <button type="button" className={styles.run} onClick={run}><Tx>{shown < 0 ? 'Run' : 'Run again'}</Tx></button>}
       </div>
       <pre className={styles.code}>{code.split('\n').map((l, i) => <div key={i}><i>{i + 1}</i>{paint(l) || ' '}</div>)}</pre>
       {shown >= 0 && (
         <div className={styles.out}>
-          {stdin && <p className={styles.typed}>You type: {stdin.trim().split('\n').map((x, i) => <b key={i}>{x}</b>)}</p>}
+          {stdin && <p className={styles.typed}><Tx>You type:</Tx> {stdin.trim().split('\n').map((x, i) => <b key={i}>{x}</b>)}</p>}
           <pre role="status">{lines.slice(0, shown).map((l, i) => <div key={i}>{l || ' '}</div>)}{shown < lines.length && <span className={styles.cursor} />}</pre>
         </div>
       )}

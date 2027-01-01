@@ -1,5 +1,6 @@
 'use client'
 
+import Name from '@/components/ui/Name'
 import { Tl } from '@/components/ui/Tl'
 import Tx from '@/components/ui/Tx'
 import { useEffect, useState } from 'react'
@@ -268,7 +269,7 @@ export default function DashboardClient() {
           {d.cont ? (
             <>
               <div>
-                <h2>{d.cont.title}</h2>
+                <h2><Name>{d.cont.title}</Name></h2>
                 <p>{d.cont.course}{d.cont.total ? <>, <Tl en={`lesson ${d.cont.idx} of ${d.cont.total}`} bn={`${d.cont.total}টার মধ্যে লেসন ${d.cont.idx}`} /></> : ''}</p>
                 <div className={styles.bar} role="img" aria-label={`${d.cont.pct} percent of the course finished`}><i style={{ width: `${d.cont.pct}%` }} /></div>
                 <Link href={`/lessons/${d.cont.lessonId}`} className={styles.button}><Tx>Continue this lesson</Tx></Link>

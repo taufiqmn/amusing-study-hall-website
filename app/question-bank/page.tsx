@@ -1,5 +1,6 @@
 'use client'
 
+import Name from '@/components/ui/Name'
 import { Tl } from '@/components/ui/Tl'
 import Tx from '@/components/ui/Tx'
 import { useEffect, useState } from 'react'
@@ -22,6 +23,7 @@ const THEMES: [RegExp, { emoji: string; from: string; to: string }][] = [
   [/python/i, { emoji: '🐍', from: '#5b21d6', to: '#9a7bff' }],
   [/java/i, { emoji: '☕', from: '#ea580c', to: '#f59e0b' }],
   [/\bc\b|programming/i, { emoji: '💻', from: '#0284c7', to: '#22d3ee' }],
+  [/^algorithm/i, { emoji: '🧭', from: '#b45309', to: '#fbbf24' }],
   [/database|sql/i, { emoji: '🗄️', from: '#0d9488', to: '#4FC3A1' }],
   [/data ?structure|dsa|algorithm/i, { emoji: '🧠', from: '#db2777', to: '#f472b6' }],
 ]
@@ -116,7 +118,7 @@ export default function QuestionBankPage() {
       <GlassPage>
         <div style={{ maxWidth: 760, margin: '0 auto', padding: '28px 20px' }}>
           <button onClick={() => setCourse(null)} style={{ fontSize: 15.5, background: 'none', border: 'none', color: 'var(--lg-ink)', fontWeight: 650, cursor: 'pointer', marginBottom: 16 }}><Tx>← All courses</Tx></button>
-          <h1 style={{ fontSize: 24, fontWeight: 800, margin: '0 0 4px' }}>{t.emoji} {course.title}</h1>
+          <h1 style={{ fontSize: 24, fontWeight: 800, margin: '0 0 4px' }}>{t.emoji} <Name>{course.title}</Name></h1>
           <p style={{ fontSize: 16, opacity: 0.6, margin: '0 0 20px' }}><Tl en={`${total} questions`} bn={`${total}টা প্রশ্ন`} /></p>
 
           <button onClick={() => setDiffPick({ mode: 'course' })}
@@ -132,7 +134,7 @@ export default function QuestionBankPage() {
               <button key={l.id} onClick={() => setDiffPick({ mode: 'lesson', lesson: l })}
                 style={{ position: 'relative', overflow: 'hidden', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, textAlign: 'left', background: 'var(--card-bg)', border: '1px solid var(--card-border)', borderRadius: 12, padding: '13px 16px', cursor: 'pointer', color: 'var(--foreground)' }}>
                 <span className="shine-overlay" aria-hidden="true" />
-                <span style={{ fontSize: 17, fontWeight: 700 }}>{l.title}</span>
+                <span style={{ fontSize: 17, fontWeight: 700 }}><Name>{l.title}</Name></span>
                 <span style={{ fontSize: 15, fontWeight: 800, color: 'var(--lg-ink)', whiteSpace: 'nowrap' }}><Tl en={`${counts[l.id]} questions`} bn={`${counts[l.id]}টা প্রশ্ন`} /></span>
               </button>
             ))}
@@ -162,7 +164,7 @@ export default function QuestionBankPage() {
                 data-glass className={ui.glass} style={{ display: 'flex', alignItems: 'flex-start', textAlign: 'left', cursor: 'pointer', color: 'var(--foreground)' }}>
                 <div style={{ padding: '18px 18px 16px' }}>
                   <div style={{ width: 44, height: 44, borderRadius: 12, background: `linear-gradient(135deg, ${t.from}, ${t.to})`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 22, marginBottom: 12 }}>{t.emoji}</div>
-                  <p style={{ fontSize: 17, fontWeight: 700, margin: '0 0 4px', lineHeight: 1.3 }}>{c.title}</p>
+                  <p style={{ fontSize: 17, fontWeight: 700, margin: '0 0 4px', lineHeight: 1.3 }}><Name>{c.title}</Name></p>
                   <p style={{ fontSize: 14, color: 'var(--foreground-muted)', margin: 0 }}><Tl en={`${n} questions`} bn={`${n}টা প্রশ্ন`} /></p>
                 </div>
               </button>

@@ -1,6 +1,8 @@
 'use client'
 
 import Tx from '@/components/ui/Tx'
+import Rich from '@/components/ui/Rich'
+import { both, useLang } from '@/lib/lang'
 import { useState } from 'react'
 import { supabase } from '@/lib/supabase'
 
@@ -10,6 +12,7 @@ import { supabase } from '@/lib/supabase'
 type Q = { id: string; lesson_id: string; topic_tag: string; difficulty: string; question: string; options: string[] }
 
 export default function ReviewQuiz({ tags, onClose }: { tags: string[]; onClose: () => void }) {
+  const lang = useLang()
   const [questions, setQuestions] = useState<Q[] | null>(null)
   const [idx, setIdx] = useState(0)
   const [picked, setPicked] = useState<number | null>(null)
@@ -75,7 +78,7 @@ export default function ReviewQuiz({ tags, onClose }: { tags: string[]; onClose:
   return (
     <div style={box}>
       <p style={{ fontSize: 14.5, margin: '0 0 6px' }}>Review {idx + 1}/{questions!.length}, {q.topic_tag}, {q.difficulty}</p>
-      <p style={{ fontSize: 19, fontWeight: 700, margin: '0 0 12px' }}>{q.question}</p>
+      <p style={{ fontSize: 19, fontWeight: 700, margin: '0 0 12px' }}><Rich>{both(q.question, lang)}</Rich></p>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {q.options.map((o, i) => {
           let border = 'var(--card-border)', bg = 'transparent'
@@ -86,7 +89,7 @@ export default function ReviewQuiz({ tags, onClose }: { tags: string[]; onClose:
           return (
             <button key={i} onClick={() => choose(i)} disabled={picked !== null}
               style={{ textAlign: 'left', fontSize: 16, padding: '14px 18px', borderRadius: 16, border: `1.5px solid ${border}`, background: bg, color: 'var(--foreground)', cursor: picked === null ? 'pointer' : 'default' }}>
-              {o}
+              <Rich>{both(o, lang)}</Rich>
             </button>
           )
         })}
@@ -94,7 +97,7 @@ export default function ReviewQuiz({ tags, onClose }: { tags: string[]; onClose:
       {feedback && (
         <>
           <p style={{ fontSize: 16, margin: '12px 0 12px', opacity: 0.85 }}>
-            <b><Tx>{feedback.correct ? 'Correct. ' : 'Not quite. '}</Tx></b>{feedback.explanation}
+            <b><Tx>{feedback.correct ? 'Correct. ' : 'Not quite. '}</Tx></b><Rich>{both(feedback.explanation ?? '', lang)}</Rich>
           </p>
           <button onClick={next} style={{ fontSize: 16, fontWeight: 800, padding: '13px 22px', borderRadius: 99, border: 'none', background: 'var(--accent)', color: 'white', cursor: 'pointer' }}>
             {idx < questions!.length - 1 ? 'Next question' : 'See breakdown'}

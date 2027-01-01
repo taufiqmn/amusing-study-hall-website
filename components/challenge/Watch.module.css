@@ -1,0 +1,10 @@
+.split { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 18px; align-items: start; } .split > * { min-width: 0; }
+.side { padding: 20px 20px 16px; border-radius: 26px; background: var(--read, var(--card-bg)); border: 1px solid var(--card-border); box-shadow: var(--glass-rim); }
+.side h3, .code h3 { margin: 0 0 10px; font-size: 20px; font-weight: 700; }
+.side ol { margin: 0; padding: 0; list-style: none; counter-reset: a; display: grid; gap: 5px; }
+.side li { counter-increment: a; position: relative; padding: 9px 10px 9px 40px; border-radius: 13px; font-size: 16px; line-height: 1.45; transition: background 0.3s; } .side li::before { content: counter(a); position: absolute; left: 14px; font-weight: 750; opacity: 0.7; }
+.side li[data-now] { background: #ffc53d; color: #2b1a00; font-weight: 650; }
+.side p { margin: 14px 0 0; font-size: 15.5px; line-height: 1.55; }
+.dock { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.code { margin-top: 14px; }
+@media (max-width: 1000px) { .split { grid-template-columns: minmax(0, 1fr); } }

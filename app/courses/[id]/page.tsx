@@ -1,5 +1,6 @@
 'use client'
 
+import Name from '@/components/ui/Name'
 import { Tl } from '@/components/ui/Tl'
 import CourseTabs from '@/components/journey/CourseTabs'
 import Tx from '@/components/ui/Tx'
@@ -52,7 +53,7 @@ export default function CoursePage() {
   const totalLessons = lessons.length
   const progressPct = totalLessons > 0 ? Math.round((completedLessonIds.length / totalLessons) * 100) : 0
 
-  const python = /python/i.test(course?.title ?? '')
+  const track = /python/i.test(course?.title ?? '') ? 'python' : /^c programming/i.test(course?.title ?? '') ? 'c' : null
   const next = lessons.find((l) => !completedLessonIds.includes(l.id))
 
   return (
@@ -64,11 +65,11 @@ export default function CoursePage() {
           <div className={styles.empty}><h1><Tx>This course was not found</Tx></h1><p><Tx>It may have moved. All courses are on one page.</Tx></p><Link href="/courses" className={styles.start}><Tx>See all courses</Tx></Link></div>
         ) : (
           <>
-            {python ? <CourseTabs here="notes" course={courseId} /> : totalLessons > 0 && <CourseTabs here="notes" course={courseId} plain />}
+            {track ? <CourseTabs here="notes" course={courseId} lang={track} /> : totalLessons > 0 && <CourseTabs here="notes" course={courseId} plain />}
             <div className={styles.head}>
               <LiquidLayer kind="card" />
               <div className={styles.words}>
-                <h1>{course.title}</h1>
+                <h1><Name>{course.title}</Name></h1>
                 <p>{totalLessons ? <Tl en={`${totalLessons} lessons with animations, quizzes and practice. Go in order, or jump to what you need.`} bn={`${totalLessons}টা লেসন, সাথে অ্যানিমেশন, কুইজ আর অনুশীলন। একটার পর একটা যাও, বা যেটা লাগে সেটায় যাও।`} /> : <Tx>Lessons for this course are being written.</Tx>}</p>
                 {totalLessons > 0 && (
                   <>

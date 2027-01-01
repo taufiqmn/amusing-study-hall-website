@@ -36,6 +36,32 @@ const EDITOR: Record<'vscode' | 'idle', (os: 'win' | 'mac') => Task[]> = {
   ],
 }
 
+// Checked with codeblocks.org and code.visualstudio.com in December 2026.
+const C_STEPS: Record<'cb' | 'vscode' | 'mac', Task[]> = {
+  cb: [
+    { text: b('Open the Code::Blocks page and look for the Microsoft Windows list', 'Code::Blocks-এর পাতা খুলে Microsoft Windows-এর তালিকাটা খোঁজো'), link: ['https://www.codeblocks.org/downloads/binaries/', 'codeblocks.org'] },
+    { text: b('Download the file with `mingw-setup.exe` in its name. mingw is the compiler; without it nothing runs', 'নামে `mingw-setup.exe` আছে এমন ফাইলটা নামাও। mingw হলো compiler, ওটা ছাড়া কিছু চলবে না') },
+    { text: b('Open the file and press Next until it is finished', 'ফাইলটা খুলে শেষ না হওয়া পর্যন্ত Next চাপো') },
+    { text: b('Open Code::Blocks. If it asks about a compiler, choose GNU GCC Compiler', 'Code::Blocks খোলো। compiler জিজ্ঞেস করলে GNU GCC Compiler বেছে নাও') },
+    { text: b('Choose File, New, Empty file. Save it as `test.c`', 'File, New, Empty file বেছে নাও। `test.c` নামে সেভ করো') },
+    { text: b('Write the Hello program and press `F9`. A black window with your text means everything works', 'Hello প্রোগ্রামটা লিখে `F9` চাপো। কালো জানালায় তোমার লেখা দেখলে সব ঠিক আছে') },
+  ],
+  vscode: [
+    { text: b('Install VS Code, then add the extension named `C/C++` from Microsoft', 'VS Code বসাও, তারপর Microsoft-এর `C/C++` extension যোগ করো'), link: ['https://code.visualstudio.com/docs/cpp/config-mingw', 'code.visualstudio.com'] },
+    { text: b('Download MSYS2 and install it. At the end keep "Run MSYS2 now" ticked', 'MSYS2 নামিয়ে বসাও। শেষে "Run MSYS2 now"-এ টিক রেখে দাও'), link: ['https://www.msys2.org/', 'msys2.org'] },
+    { text: b('In its window type `pacman -S --needed base-devel mingw-w64-ucrt-x86_64-toolchain`, press Enter twice, then Y', 'ওই জানালায় `pacman -S --needed base-devel mingw-w64-ucrt-x86_64-toolchain` লিখে দুবার Enter চাপো, তারপর Y') },
+    { text: b('In the Start menu search "Edit environment variables for your account". Open Path, press New, add `C:\\msys64\\ucrt64\\bin`', 'Start মেনুতে "Edit environment variables for your account" খোঁজো। Path খুলে New চেপে `C:\\msys64\\ucrt64\\bin` যোগ করো') },
+    { text: b('Open a new Command Prompt and type `gcc --version`. A version number means it works', 'নতুন Command Prompt খুলে `gcc --version` লেখো। নম্বর দেখলে কাজ হয়েছে') },
+    { text: b('In VS Code save a file as `test.c` and press the ▷ button at the top right', 'VS Code-এ `test.c` নামে ফাইল সেভ করে উপরে ডান দিকের ▷ বোতাম চাপো') },
+  ],
+  mac: [
+    { text: b('Open the app called Terminal', 'Terminal অ্যাপটা খোলো') },
+    { text: b('Type `xcode-select --install`, press Enter, then press Install in the window', '`xcode-select --install` লিখে Enter চাপো, তারপর জানালায় Install চাপো') },
+    { text: b('When it is finished, type `gcc --version`. You see a version', 'শেষ হলে `gcc --version` লেখো। একটা নম্বর দেখা যাবে') },
+    { text: b('Save your code as `test.c`. In the Terminal type `gcc test.c -o test` and then `./test`', 'কোড `test.c` নামে সেভ করো। Terminal-এ `gcc test.c -o test`, তারপর `./test` লেখো') },
+  ],
+}
+
 function Choice<T extends string>({ ask, value, options, onPick }: { ask: string; value: T | null; options: { id: T; label: string; more?: string }[]; onPick: (v: T) => void }) {
   return (
     <fieldset className={styles.choice}><legend>{ask}</legend>
@@ -63,22 +89,23 @@ export function Ticks({ tasks, onAll }: { tasks: Task[]; onAll: (all: boolean) =
   )
 }
 
-export default function Install({ onReady }: { onReady: (ok: boolean) => void }) {
+export default function Install({ lang = 'python', onReady }: { lang?: 'python' | 'c'; onReady: (ok: boolean) => void }) {
   const t = useT()
   const [have, setHave] = useState<'yes' | 'no' | 'phone' | null>(null)
   const [os, setOs] = useState<'win' | 'mac' | null>(null)
   const [ed, setEd] = useState<'vscode' | 'idle' | null>(null)
-  const tasks = os && ed ? [...PYTHON[os], ...EDITOR[ed](os)] : null
+  const c = lang === 'c'
+  const tasks = c ? (os === 'mac' ? C_STEPS.mac : os && ed ? C_STEPS[ed === 'idle' ? 'cb' : 'vscode'] : null) : os && ed ? [...PYTHON[os], ...EDITOR[ed](os)] : null
   return (
     <div className={styles.install}>
-      <Choice ask={t(b('Do you already have Python?', 'তোমার কি আগে থেকেই Python আছে?'))} value={have} onPick={(v) => { setHave(v); onReady(v !== 'no') }}
+      <Choice ask={t(c ? b('Can you already run C programs?', 'তোমার কম্পিউটারে কি C চলে?') : b('Do you already have Python?', 'তোমার কি আগে থেকেই Python আছে?'))} value={have} onPick={(v) => { setHave(v); onReady(v !== 'no') }}
         options={[{ id: 'no', label: t(b('No, show me how', 'না, দেখিয়ে দাও')) }, { id: 'yes', label: t(b('Yes, skip this', 'আছে, বাদ দাও')) }, { id: 'phone', label: t(b('I only have a phone', 'আমার শুধু ফোন আছে')) }]} />
       {have === 'yes' && <p className={styles.fine}>{t(b('Good. Go on to the next step.', 'ভালো। পরের ধাপে যাও।'))}</p>}
-      {have === 'phone' && <p className={styles.fine}>{t(b('No problem. The editor on this website runs real Python code, so you can finish the whole journey here.', 'কোনো সমস্যা নেই। এই ওয়েবসাইটের [editor] সত্যিই Python কোড চালায়, তাই পুরো যাত্রা এখানেই শেষ করা যায়।'))}</p>}
+      {have === 'phone' && <p className={styles.fine}>{t(b(`No problem. The editor on this website runs ${c ? 'C' : 'real Python'} code, so you can finish the whole journey here.`, `কোনো সমস্যা নেই। এই ওয়েবসাইটের [editor] ${c ? 'C' : 'সত্যিই Python'} কোড চালায়, তাই পুরো যাত্রা এখানেই শেষ করা যায়।`))}</p>}
       {have === 'no' && <>
         <Choice ask={t(b('Which computer?', 'কোন কম্পিউটার?'))} value={os} onPick={(v) => { setOs(v); onReady(false) }} options={[{ id: 'win', label: 'Windows' }, { id: 'mac', label: 'Mac' }]} />
-        <Choice ask={t(b('Where do you want to write code?', 'কোথায় কোড লিখতে চাও?'))} value={ed} onPick={(v) => { setEd(v); onReady(false) }}
-          options={[{ id: 'vscode', label: 'VS Code', more: t(b('Used by professionals', 'পেশাদাররা ব্যবহার করে')) }, { id: 'idle', label: 'IDLE', more: t(b('Small and simple, no extra download', 'ছোট ও সহজ, আলাদা ডাউনলোড লাগে না')) }]} />
+        {!(c && os === 'mac') && <Choice ask={t(b('Where do you want to write code?', 'কোথায় কোড লিখতে চাও?'))} value={ed} onPick={(v) => { setEd(v); onReady(false) }}
+          options={[{ id: 'vscode', label: 'VS Code', more: t(b('Used by professionals', 'পেশাদাররা ব্যবহার করে')) }, c ? { id: 'idle', label: 'Code::Blocks', more: t(b('Easiest for beginners, one download', 'নতুনদের জন্য সবচেয়ে সহজ, একটাই ডাউনলোড')) } : { id: 'idle', label: 'IDLE', more: t(b('Small and simple, no extra download', 'ছোট ও সহজ, আলাদা ডাউনলোড লাগে না')) }]} />}
         {tasks && <Ticks key={`${os}-${ed}`} tasks={tasks} onAll={onReady} />}
       </>}
     </div>

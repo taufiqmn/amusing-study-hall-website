@@ -1,6 +1,8 @@
 'use client'
 
 import Tx from '@/components/ui/Tx'
+import Rich from '@/components/ui/Rich'
+import { both, useLang } from '@/lib/lang'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 
@@ -34,6 +36,7 @@ export default function ExamQuiz({
   title: string
   onExit: () => void
 }) {
+  const lang = useLang()
   const [questions, setQuestions] = useState<Q[] | null>(null)
   const [answers, setAnswers] = useState<Record<string, number>>({})
   const [stage, setStage] = useState<'loading' | 'taking' | 'grading' | 'done' | 'empty'>('loading')
@@ -132,14 +135,14 @@ export default function ExamQuiz({
         <p style={{ fontSize: 12, fontWeight: 800, opacity: 0.6, textTransform: 'uppercase', letterSpacing: '0.08em', margin: '0 0 10px' }}><Tx>Review answers</Tx></p>
         {result.perQ.map((r: any, i: number) => (
           <div key={r.q.id} style={{ ...box, marginBottom: 10 }}>
-            <p style={{ fontSize: 13.5, fontWeight: 700, margin: '0 0 8px' }}>{i + 1}. {r.q.question}</p>
+            <p style={{ fontSize: 16, fontWeight: 700, margin: '0 0 8px' }}>{i + 1}. <Rich>{both(r.q.question, lang)}</Rich></p>
             {r.q.options.map((o: string, oi: number) => {
               let c = 'var(--card-border)', bg = 'transparent'
               if (oi === r.correctIndex) { c = '#4FC3A1'; bg = 'rgba(79,195,161,0.14)' }
               else if (oi === r.picked) { c = '#e25c5c'; bg = 'rgba(226,92,92,0.12)' }
-              return <div key={oi} style={{ fontSize: 12.5, padding: '7px 12px', borderRadius: 8, border: `1.5px solid ${c}`, background: bg, marginBottom: 6 }}>{o}</div>
+              return <div key={oi} style={{ fontSize: 15, padding: '7px 12px', borderRadius: 8, border: `1.5px solid ${c}`, background: bg, marginBottom: 6 }}><Rich>{both(o, lang)}</Rich></div>
             })}
-            {r.explanation && <p style={{ fontSize: 12, opacity: 0.8, margin: '6px 0 0' }}>{r.ok ? '✅ ' : '❌ '}{r.explanation}</p>}
+            {r.explanation && <p style={{ fontSize: 15, opacity: 0.85, margin: '6px 0 0' }}>{r.ok ? '✅ ' : '❌ '}<Rich>{both(r.explanation, lang)}</Rich></p>}
           </div>
         ))}
       </div>
@@ -159,14 +162,14 @@ export default function ExamQuiz({
       {questions!.map((q, i) => (
         <div key={q.id} style={{ ...box, marginBottom: 10 }}>
           <p style={{ fontSize: 11, opacity: 0.55, margin: '0 0 4px' }}>Q{i + 1} · {q.difficulty}</p>
-          <p style={{ fontSize: 14, fontWeight: 700, margin: '0 0 10px' }}>{q.question}</p>
+          <p style={{ fontSize: 17, lineHeight: 1.5, fontWeight: 700, margin: '0 0 10px' }}><Rich>{both(q.question, lang)}</Rich></p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
             {q.options.map((o, oi) => (
               <button key={oi} onClick={() => pick(q.id, oi)}
-                style={{ textAlign: 'left', fontSize: 13, padding: '9px 13px', borderRadius: 9, cursor: 'pointer', color: 'var(--foreground)',
+                style={{ textAlign: 'left', fontSize: 15.5, padding: '9px 13px', borderRadius: 9, cursor: 'pointer', color: 'var(--foreground)',
                   border: `1.5px solid ${answers[q.id] === oi ? 'var(--accent)' : 'var(--card-border)'}`,
                   background: answers[q.id] === oi ? 'var(--pill-bg)' : 'transparent' }}>
-                {o}
+                <Rich>{both(o, lang)}</Rich>
               </button>
             ))}
           </div>

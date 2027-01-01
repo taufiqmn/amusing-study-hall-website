@@ -10,6 +10,7 @@ import { LiquidLayer, LiquidTabs } from '@/components/ui/Liquid'
 import { useLang, useT } from '@/lib/lang'
 import { useSteps } from '@/lib/progress'
 import { GROUPS, TOOLS, TRY, findTool, type Group, type Tool } from './registry'
+import RulesCard from './RulesCard'
 import { ART } from './ToolArt'
 import styles from './Tools.module.css'
 
@@ -37,6 +38,7 @@ function Workspace({ tool, first }: { tool: Tool; first: boolean }) {
         <button type="button" data-tab aria-pressed={!mine} onClick={() => setMine(false)}>{t('Watch and learn')}</button>
         <button type="button" data-tab aria-pressed={mine} onClick={() => setMine(true)}>{t('Try it yourself')}</button>
       </LiquidTabs></div>}
+      <RulesCard slug={tool.slug} folded={mine} />
       {mine ? <Challenge slug={tool.slug} /> : <C key={tool.slug} />}
       {more.length > 0 && (
         <nav className={styles.more} aria-label={t('More tools')}>

@@ -9,6 +9,9 @@
 .tabs [data-tab] { font-size: 15.5px !important; }
 
 /* ---- road map ---- */
+.langs { display: flex; justify-content: center; gap: 22px; margin: -14px 0 22px; }
+.langs a { font-size: 17px; font-weight: 600; opacity: .62; padding: 6px 4px; border-bottom: 3px solid transparent; }
+.langs a[aria-current] { opacity: 1; border-color: var(--accent); }
 .mapTop { display: flex; justify-content: space-between; align-items: center; gap: 28px; }
 .go { display: grid; justify-items: center; gap: 8px; flex: none; max-width: 300px; } .go > span { font-size: 15px; font-variant-numeric: tabular-nums; }
 .map { position: relative; max-width: 860px; margin: 8px auto 0; }

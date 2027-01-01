@@ -27,3 +27,5 @@
 .race { display: flex; flex-wrap: wrap; gap: 6px 26px; margin: 0; font-size: 16px; line-height: 1.55; }
 @container (max-width: 819px) { .calls { order: -1; } }
 @media (prefers-reduced-motion: reduce) { .calls li { animation: none; } }
+.tile { display: grid; place-items: center; min-width: 0; min-height: 0; padding: 8%; background: #fbf9ff; } .tile[data-dark] { background: #b9a5f7; } .tile[data-red] { background: #ffe3e8; } .tile[data-red][data-dark] { background: #d79bcb; } .tile svg { width: 100%; }
+.tile[data-look='yes'] { box-shadow: inset 0 0 0 clamp(2px, 0.4vw, 5px) #12a36c; } .tile[data-look='no'] { box-shadow: inset 0 0 0 clamp(2px, 0.4vw, 5px) #e5264f; }

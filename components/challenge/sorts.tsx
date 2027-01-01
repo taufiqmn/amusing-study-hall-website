@@ -1,4 +1,4 @@
-import { b, it, numbers, type It, type Next, type Sim, type ViewProps } from './engine'
+import { b, howMany, it, numbers, type It, type Next, type Sim, type ViewProps } from './engine'
 import { Cube, T } from './parts'
 import css from './Challenge.module.css'
 
@@ -6,7 +6,7 @@ const list = (a: It[]) => a.map((x) => x.v).join(', ')
 const sorted = (a: It[]) => a.every((x, i) => !i || a[i - 1].v <= x.v)
 const mess = (a: number[]) => a.reduce((n, x, i) => n + a.slice(i + 1).filter((y) => y < x).length, 0)
 /** mixed enough to be interesting, short enough to finish */
-const fresh = (n: number) => { let a = numbers(n); while (mess(a) < 5 || mess(a) > 10 || a.filter((y, i) => a.slice(0, i).some((x) => x > y)).length < 3) a = numbers(n); return a.map(it) }
+const fresh = (n: number) => { let a = numbers(n); while (mess(a) < n - 1 || mess(a) > 2 * n - 2 || a.filter((y, i) => a.slice(0, i).some((x) => x > y)).length < Math.min(3, n - 2)) a = numbers(n); return a.map(it) }
 const verdict = (a: It[]) => {
   const i = a.findIndex((x, k) => k && a[k - 1].v > x.v)
   return i < 0 ? b(`The numbers are in order: ${list(a)}.`, `সংখ্যাগুলো ঠিক ক্রমে: ${list(a)}।`) : b(`Not in order yet: ${a[i - 1].v} stands before ${a[i].v}. You ended with ${list(a)}.`, `এখনো ক্রমে নেই: ${a[i].v}-এর আগে ${a[i - 1].v} দাঁড়িয়ে। শেষে ছিল ${list(a)}।`)
@@ -21,11 +21,12 @@ type Row = { a: It[]; pass: number; j: number; n: number; over: boolean }
 function RowView({ s, still }: ViewProps<Row>) {
   return <div className={css.bars}>{s.a.map((x, i) => <div key={i} className={css.barSlot} data-to={still ? undefined : i}><Cube item={x} from={still || s.over ? undefined : `${i}`} h={52 + x.v * 1.55} /><small>{i}</small></div>)}</div>
 }
-const row = () => ({ a: fresh(6), pass: 0, j: 0, n: 0, over: false })
+const SORT = { label: howMany, all: [4, 6, 8, 10], def: 6 }
+const row = (n = 6) => ({ a: fresh(n), pass: 0, j: 0, n: 0, over: false })
 const swapped = (a: It[], i: number, j: number) => { const c = [...a]; [c[i], c[j]] = [c[j], c[i]]; return c }
 const norm = (m: string) => { if (m === 'done') return m; const [i, j] = two(m); return i < j ? m : `${j}>${i}` }
 const swapSim = (o: Pick<Sim<Row>, 'id' | 'name' | 'goal' | 'next' | 'because'> & { after?: (s: Row, m: string) => Partial<Row> }): Sim<Row> => ({
-  ...o, start: row, View: RowView, buttons: () => FINISH,
+  ...o, sizes: SORT, start: row, View: RowView, buttons: () => FINISH,
   ok: (s, m) => o.next(s)?.move === norm(m),
   apply: (s, m) => { if (m === 'done') return { ...s, over: true }; const [i, j] = two(m); return i === j ? null : { ...s, ...(o.after?.(s, norm(m)) ?? {}), a: swapped(s.a, i, j), n: s.n + 1 } },
   tell: (s, m) => { if (m === 'done') return b('You said it was finished.', 'তুমি বলেছ শেষ।'); const [i, j] = two(m); return b(`You swapped ${s.a[i].v} and ${s.a[j].v}.`, `তুমি ${s.a[i].v} আর ${s.a[j].v} অদলবদল করেছ।`) },
@@ -63,7 +64,7 @@ export const selection = swapSim({
   because: (s, m) => { if (m === 'done') return null; const x = selection.next(s)!; if (x.move === 'done') return x.why; const [i, k] = two(x.move), [p, q] = two(norm(m)); return p < i ? b('You touched the part that was already finished.', 'তুমি শেষ হওয়া অংশে হাত দিয়েছ।') : p === i ? b(`${s.a[q].v} is not the smallest one left. ${s.a[k].v} is.`, `বাকিগুলোর মধ্যে সবচেয়ে ছোট ${s.a[q].v} নয়, ${s.a[k].v}।`) : null },
 })
 export const insertion: Sim<Row> = {
-  id: 'insertion', name: b('Insertion sort', 'Insertion sort'), start: row, View: RowView, buttons: () => FINISH,
+  id: 'insertion', name: b('Insertion sort', 'Insertion sort'), sizes: SORT, start: row, View: RowView, buttons: () => FINISH,
   goal: () => b('Like cards in your hand: go from the left, take the first number that is too small for its place, and drop it where it fits. The others slide to the right.', 'হাতের তাসের মতো: বাম থেকে যাও, প্রথম যে সংখ্যাটা তার জায়গার জন্য ছোট, সেটা নিয়ে ঠিক জায়গায় ফেলো। বাকিরা ডানে সরে যাবে।'),
   next: (s) => { if (s.over) return null; const k = s.a.findIndex((x, i) => i && x.v < s.a[i - 1].v); if (k < 0) return DONE; const p = s.a.findIndex((x) => x.v > s.a[k].v), v = s.a[k].v
     return { move: `${k}>${p}`, glow: [`${k}`, `${p}`], say: b(`Take ${v} and drop it on ${s.a[p].v}, at index ${p}.`, `${v} নিয়ে ${p} নম্বর ঘরে, ${s.a[p].v}-এর উপর ফেলো।`), why: b(`${v} is the first number smaller than its left neighbour. Its place is just before ${s.a[p].v}${p ? `, after ${s.a[p - 1].v}` : ', at the very front'}.`, `${v} হলো প্রথম সংখ্যা যেটা তার বামেরটার চেয়ে ছোট। তার জায়গা ${s.a[p].v}-এর ঠিক আগে${p ? `, ${s.a[p - 1].v}-এর পরে` : ', একদম সামনে'}।`) } },
@@ -84,7 +85,7 @@ const open = (segs: Quick['segs']): Quick => {
 export const quick: Sim<Quick> = {
   id: 'quick', name: b('Quick sort', 'Quick sort'),
   goal: () => b('The last number of the group is the pivot. Drag every other number to the smaller side or the bigger side. Then each side becomes a new group.', 'দলের শেষ সংখ্যাটা [pivot]। বাকি প্রতিটা সংখ্যা ছোটদের দিকে বা বড়দের দিকে টেনে নাও। তারপর দুই পাশ আবার নতুন দল।'),
-  start: () => open([{ items: fresh(7), fixed: false }]),
+  sizes: { ...SORT, all: [5, 7, 9, 11], def: 7 }, start: (n = 7) => open([{ items: fresh(n), fixed: false }]),
   next: (s) => { const x = s.rest[0], p = s.piv; if (!x || !p) return null; const lo = x.v < p.v
     return { move: `r:${x.id}>${lo ? 'small' : 'big'}`, glow: [`r:${x.id}`, lo ? 'small' : 'big'], say: b(`${x.v} goes to the ${lo ? 'smaller' : 'bigger'} side.`, `${x.v} যাবে ${lo ? 'ছোটদের' : 'বড়দের'} দিকে।`), why: b(`${x.v} is ${lo ? 'smaller' : 'bigger'} than the pivot ${p.v}.`, `[pivot] ${p.v}-এর চেয়ে ${x.v} ${lo ? 'ছোট' : 'বড়'}।`) } },
   ok: (s, m) => { const [f, to] = m.split('>'), x = s.rest.find((r) => `r:${r.id}` === f); return !!x && !!s.piv && to === (x.v < s.piv.v ? 'small' : 'big') },
@@ -118,7 +119,7 @@ const load = (a: It[], p: Merge['plan'], at: number): Merge => { const j = p[at]
 export const merge: Sim<Merge> = {
   id: 'merge', name: b('Merge sort', 'Merge sort'),
   goal: () => b('Two sorted rows become one. Look only at the two front numbers and drag the smaller one down. When one row is empty, the rest follows by itself.', 'দুটো সাজানো সারি মিলে একটা হবে। শুধু সামনের দুটো সংখ্যা দেখো, ছোটটা নিচে টেনে আনো। এক সারি খালি হলে বাকিটা নিজেই নেমে আসবে।'),
-  start: () => load(fresh(6), plan(0, 5), 0),
+  sizes: SORT, start: (n = 6) => load(fresh(n), plan(0, n - 1), 0),
   next: (s) => { const x = s.L[0], y = s.R[0]; if (!x || !y) return null; const left = x.v <= y.v, w = left ? x : y, o = left ? y : x
     return { move: `${left ? 'L' : 'R'}>out`, glow: [left ? 'L' : 'R', 'out'], say: b(`Take ${w.v}.`, `${w.v} নাও।`), why: b(`The front numbers are ${x.v} and ${y.v}. ${w.v} is smaller than ${o.v}.`, `সামনের দুটো হলো ${x.v} আর ${y.v}। ${o.v}-এর চেয়ে ${w.v} ছোট।`) } },
   apply: (s, m) => {
