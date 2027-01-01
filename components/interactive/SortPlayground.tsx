@@ -1,5 +1,6 @@
 'use client'
 
+import { sfx } from '@/lib/sfx'
 import Say from '@/components/interactive/ds/Say'
 import Tx from '@/components/ui/Tx'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -63,8 +64,9 @@ export default function SortPlayground({ algo: given, nums: start = DEFAULT_NUMS
   useEffect(() => { if (ready) scene.current?.load(nums, algo, frames[0]) }, [ready, nums, algo, frames])
 
   const stop = () => { live.current.playing = false; live.current.run++; setPlaying(false) }
-  const goTo = useCallback((i: number, ms: number) => {
-    const k = Math.max(0, Math.min(frames.length - 1, i))
+  const goTo = useCallback((i: number, ms: number, loud = false) => {
+    const k = Math.max(0, Math.min(frames.length - 1, i)), f = frames[k]
+    if (loud) sfx(k === frames.length - 1 ? 'end' : f.kind === 'move' ? 'drop' : f.kind === 'good' ? 'good' : 'tick', 3)
     live.current.at = k; setAt(k)
     return scene.current ? scene.current.show(frames[k], ms) : wait(ms)
   }, [frames])
@@ -77,7 +79,7 @@ export default function SortPlayground({ algo: given, nums: start = DEFAULT_NUMS
     if (me.at >= last) await goTo(0, 500)
     while (me.playing && run === me.run && me.at < last) {
       const f = frames[me.at + 1]
-      await Promise.all([goTo(me.at + 1, (f.kind === 'move' ? 640 : 380) / me.rate), wait((f.kind === 'move' ? 900 : f.kind === 'good' ? 1050 : 820) / me.rate)])
+      await Promise.all([goTo(me.at + 1, (f.kind === 'move' ? 640 : 380) / me.rate, true), wait((f.kind === 'move' ? 900 : f.kind === 'good' ? 1050 : 820) / me.rate)])
     }
     if (run === me.run) { me.playing = false; setPlaying(false) }
   }
@@ -129,9 +131,9 @@ export default function SortPlayground({ algo: given, nums: start = DEFAULT_NUMS
             <p className={styles.count}><b>{frame.cmp}</b> <Say bn="তুলনা">compared</Say> <b>{frame.mov}</b> {algo === 'insertion' || algo === 'merge' ? <Say bn="সরানো">moved</Say> : <Say bn="বদল">swapped</Say>}</p>
           </div>
           <div className={`${lab.dock} ${styles.dock}`}>
-            <button type="button" className={lab.glassBtn} disabled={at === 0} onClick={() => { stop(); void goTo(live.current.at - 1, 380) }}><Tx>Back</Tx></button>
+            <button type="button" className={lab.glassBtn} disabled={at === 0} onClick={() => { stop(); void goTo(live.current.at - 1, 380, true) }}><Tx>Back</Tx></button>
             <button type="button" className={lab.primary} onClick={() => void play()}><Tx>{playing ? 'Pause' : at >= last ? 'Play again' : 'Play'}</Tx></button>
-            <button type="button" className={lab.glassBtn} disabled={at >= last} onClick={() => { stop(); void goTo(live.current.at + 1, 460) }}><Tx>Next</Tx></button>
+            <button type="button" className={lab.glassBtn} disabled={at >= last} onClick={() => { stop(); void goTo(live.current.at + 1, 460, true) }}><Tx>Next</Tx></button>
           </div>
         </div>
         <CodePanel topic={algo} size={nums.length} nums={nums} active={frame.tags} note={frame.note} />

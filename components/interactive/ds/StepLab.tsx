@@ -1,5 +1,6 @@
 'use client'
 
+import { sfx } from '@/lib/sfx'
 import Say from '@/components/interactive/ds/Say'
 import Tx from '@/components/ui/Tx'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
@@ -63,8 +64,9 @@ export default function StepLab<F extends Step>({ frames, start = 'wait', make, 
     return () => { gone = true; me.run++; scene.current?.dispose(); scene.current = null }
   }, [])
 
-  const goTo = useCallback((i: number, ms: number) => {
+  const goTo = useCallback((i: number, ms: number, loud = false) => {
     const me = live.current, k = Math.max(0, Math.min(me.frames.length - 1, i))
+    if (loud && k !== me.at) { const f = me.frames[k]; sfx(f.kind === 'move' ? 'drop' : f.kind === 'bad' ? 'wrong' : f.kind === 'good' ? (k === me.frames.length - 1 ? 'end' : 'good') : 'tick', 3) }
     me.at = k; setAt(k)
     return scene.current ? scene.current.show(me.frames[k], ms) : wait(ms)
   }, [])
@@ -75,7 +77,7 @@ export default function StepLab<F extends Step>({ frames, start = 'wait', make, 
     if (me.at >= me.frames.length - 1) await goTo(0, 500)
     while (run === me.run && me.at < me.frames.length - 1) {
       const f = me.frames[me.at + 1], move = f.kind === 'move'
-      await Promise.all([goTo(me.at + 1, (move ? 720 : 420) / me.rate), wait((move ? 1050 : f.kind === 'info' ? 1000 : 1200) / me.rate)])
+      await Promise.all([goTo(me.at + 1, (move ? 720 : 420) / me.rate, true), wait((move ? 1050 : f.kind === 'info' ? 1000 : 1200) / me.rate)])
     }
     if (run === me.run) setPlaying(false)
   }, [goTo])
@@ -105,9 +107,9 @@ export default function StepLab<F extends Step>({ frames, start = 'wait', make, 
           </div>
           <div className={`${lab.dock} ${look.dock}`}>
             {dock ?? (<>
-              <button type="button" className={lab.glassBtn} disabled={at === 0} onClick={() => { stop(); void goTo(live.current.at - 1, 380) }}><Tx>Back</Tx></button>
+              <button type="button" className={lab.glassBtn} disabled={at === 0} onClick={() => { stop(); void goTo(live.current.at - 1, 380, true) }}><Tx>Back</Tx></button>
               <button type="button" className={lab.primary} disabled={last === 0} onClick={() => (playing ? stop() : void play())}><Tx>{playing ? 'Pause' : at >= last && last > 0 ? 'Play again' : 'Play'}</Tx></button>
-              <button type="button" className={lab.glassBtn} disabled={at >= last} onClick={() => { stop(); void goTo(live.current.at + 1, 460) }}><Tx>Next</Tx></button>
+              <button type="button" className={lab.glassBtn} disabled={at >= last} onClick={() => { stop(); void goTo(live.current.at + 1, 460, true) }}><Tx>Next</Tx></button>
             </>)}
           </div>
         </div>

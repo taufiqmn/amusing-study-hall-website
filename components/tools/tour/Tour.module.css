@@ -1,0 +1,35 @@
+.tour { --ink: #1a1238; color: var(--ink); max-width: 880px; margin: 0 auto 26px; padding: 22px clamp(16px, 3vw, 30px) 24px; border-radius: 32px; background: var(--card-bg); border: 1px solid var(--card-border); box-shadow: var(--glass-rim), 0 26px 50px -34px rgba(40, 10, 110, 0.6); }
+:global([data-theme='dark']) .tour { --ink: #f4f0ff; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 14px; }
+.head p { margin: 0; font-size: 16px; font-weight: 650; }
+.pic { display: block; width: 100%; height: auto; border-radius: 24px; background: linear-gradient(150deg, rgba(150, 120, 255, 0.2), rgba(90, 205, 240, 0.2)); }
+.pic svg { display: block; width: 100%; height: auto; }
+.pic text { font-family: inherit; user-select: none; }
+.pic .code { font-family: ui-monospace, 'SF Mono', Menlo, monospace; }
+.words { min-height: 104px; margin: 18px 0 16px; }
+.words h2 { margin: 0 0 6px; font-size: clamp(21px, 3.4vw, 26px); font-weight: 750; letter-spacing: -0.015em; }
+.words p { margin: 0; max-width: 62ch; font-size: 18px; line-height: 1.6; }
+.foot { display: flex; align-items: center; gap: 12px; }
+.dots { display: flex; flex: 1; justify-content: center; flex-wrap: wrap; gap: 7px; }
+.dots button { width: 12px; height: 12px; padding: 0; border: 0; border-radius: 99px; background: color-mix(in srgb, var(--ink) 24%, transparent); cursor: pointer; transition: width 0.3s; position: relative; }
+.dots button::after { content: ''; position: absolute; inset: -9px -3px; }
+.dots [aria-current] { width: 30px; background: #7a49e8; }
+.btn { flex: none; min-height: 48px; padding: 0 24px; border-radius: 99px; border: 1px solid var(--card-border); background: var(--read); color: var(--ink); font: inherit; font-size: 17px; font-weight: 700; cursor: pointer; box-shadow: var(--glass-rim); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+.next { border: 0; color: #fff; background: linear-gradient(180deg, #8a5cff, #6528d8); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 14px 24px -14px #6528d8; }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.slot { fill: color-mix(in srgb, #8a6bff 13%, transparent); stroke: color-mix(in srgb, #8a6bff 62%, transparent); stroke-width: 2.5; }
+.jar { fill: rgba(255, 255, 255, 0.28); stroke: #8b6be8; stroke-width: 5; stroke-linecap: round; }
+.node { fill: color-mix(in srgb, #8a6bff 20%, transparent); stroke: color-mix(in srgb, #8a6bff 55%, transparent); stroke-width: 2.5; }
+.go { animation: go 4.4s cubic-bezier(0.3, 1.1, 0.4, 1) infinite backwards; }
+.away { animation: away 4.4s cubic-bezier(0.4, 0, 0.3, 1) infinite backwards; }
+.pop { animation: pop 4.4s ease-out infinite backwards; transform-box: fill-box; transform-origin: center; }
+.draw { animation: draw 4.4s ease-in-out infinite backwards; }
+.tip { animation: tip 4.4s linear infinite backwards; }
+@keyframes go { 0% { transform: translate(var(--x), var(--y)); opacity: 0; } 8%, 18% { transform: translate(var(--x), var(--y)); opacity: 1; } 42%, 95% { transform: none; opacity: 1; } 100% { transform: none; opacity: 0; } }
+@keyframes away { 0%, 20% { transform: none; opacity: 1; } 46%, 92% { transform: translate(var(--x), var(--y)); opacity: 1; } 98% { transform: translate(var(--x), var(--y)); opacity: 0; } 99% { transform: none; opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes pop { 0%, 40% { transform: scale(0.3); opacity: 0; } 50% { transform: scale(1.15); opacity: 1; } 56%, 95% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+@keyframes draw { 0%, 14% { stroke-dashoffset: 1; opacity: 0; } 15% { stroke-dashoffset: 1; opacity: 1; } 42%, 95% { stroke-dashoffset: 0; opacity: 1; } 100% { stroke-dashoffset: 0; opacity: 0; } }
+@keyframes tip { 0%, 37% { opacity: 0; } 42%, 95% { opacity: 1; } 100% { opacity: 0; } }
+@media (max-width: 620px) { .tour { padding: 16px 14px 18px; border-radius: 26px; } .words { min-height: 150px; } .words p { font-size: 17px; } .btn { padding: 0 18px; } .foot { flex-wrap: wrap; } .dots { order: -1; flex: 1 0 100%; margin-bottom: 6px; } .foot .next { margin-left: auto; } }
+@media (prefers-reduced-motion: reduce) { .go, .away, .pop, .draw, .tip { animation: none; } }

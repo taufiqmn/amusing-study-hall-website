@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import type { L } from '@/lib/lang'
 import { b, howMany, int, places, it, numbers, pick, type It, type Sim, type ViewProps } from './engine'
 import { Cube, T } from './parts'
@@ -46,7 +47,7 @@ export const stack: Sim<Stack> = {
       <Program ops={s.ops} at={s.at} />
       <div className={css.scene}>
         <div className={css.tray}><T en="New block" bn="নতুন ব্লক" />{o?.t === 'push' && <Cube item={o.v!} from={still ? undefined : 'new'} />}</div>
-        <div className={css.jar} style={{ height: s.size * (s.size > 4 ? 52 : 74) + 22 }} data-to={still ? undefined : 'stack'}>{[...s.items].reverse().map((x, i) => <Cube key={x.id} item={x} small={s.size > 4} from={still ? undefined : `${x.id}`} tag={guide && !i ? 'top' : undefined} />)}</div>
+        <div className={css.jar} data-tall={s.size > 4 || undefined} style={{ height: s.size * (s.size > 4 ? 52 : 74) + 22, '--n': s.size } as CSSProperties} data-to={still ? undefined : 'stack'}>{[...s.items].reverse().map((x, i) => <Cube key={x.id} item={x} small={s.size > 4} from={still ? undefined : `${x.id}`} tag={guide && !i ? 'top' : undefined} />)}</div>
         <div className={css.outs}><div className={css.zone} data-to={still ? undefined : 'out'}><T en="pop: take it out" bn="pop: বের করো" /></div><div className={css.zone} data-to={still ? undefined : 'eye'}><T en="peek: only look" bn="peek: শুধু দেখো" /></div></div>
       </div>
     </div>) },
@@ -106,7 +107,7 @@ const arrStart = (round: number, slots?: (It | null)[], n = 5, size = 8): Arr =>
   return { slots: s, n, job, at, fresh: f, dead: f ? null : s[at], round, want: f ? [...now.slice(0, at), f.v, ...now.slice(at)] : now.filter((_, i) => i !== at) }
 }
 export const array: Sim<Arr> = {
-  id: 'array', name: b('Array', 'Array'),
+  id: 'array', name: b('Insert and delete', 'বসাও আর মুছো'),
   goal: (s) => s.job === 'insert' ? b(`Put ${s.fresh?.v ?? ''} at index ${s.at}. Nothing may be lost, so make room first: move the blocks one place to the right, one by one.`, `${s.fresh?.v ?? ''}-কে ${s.at} নম্বর [index]-এ বসাও। কিছু হারানো যাবে না, তাই আগে জায়গা করো: ব্লকগুলো একটা একটা করে ডানে সরাও।`)
     : b(`Delete the block at index ${s.at}. Then close the gap: move the others to the left, one by one.`, `${s.at} নম্বর [index]-এর ব্লকটা মুছো। তারপর ফাঁকা ঘর বন্ধ করো: বাকিগুলো একটা একটা করে বামে সরাও।`),
   sizes: { label: places, all: [5, 6, 7, 8, 9, 10], def: 8 },

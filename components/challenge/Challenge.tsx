@@ -1,5 +1,6 @@
 'use client'
 
+import { sfx } from '@/lib/sfx'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { LiquidTabs } from '@/components/ui/Liquid'
 import Party from '@/components/ui/Party'
@@ -63,7 +64,7 @@ function Board({ children, onMove, glow, live, shake }: { children: ReactNode; o
     const d = drag.current; if (!d) return
     const dx = e.clientX - d.x, dy = e.clientY - d.y
     if (!d.moved && Math.hypot(dx, dy) < 6) return
-    d.moved = true; setHeld(null)
+    d.moved = true; setHeld(null); sfx('pick')
     if (d.line) { const r = box.current!.getBoundingClientRect(), p = d.el.getBoundingClientRect(); setLine([p.left + p.width / 2 - r.left, p.top + p.height / 2 - r.top, e.clientX - r.left, e.clientY - r.top]) }
     else { d.el.style.transform = `translate(${dx}px, ${dy}px) scale(1.08) rotate(${Math.max(-8, Math.min(8, dx / 14))}deg)`; d.el.style.zIndex = '20'; d.el.style.transition = 'none' }
     box.current!.querySelectorAll('[data-over]').forEach((n) => n.removeAttribute('data-over'))
@@ -88,6 +89,7 @@ function Board({ children, onMove, glow, live, shake }: { children: ReactNode; o
     const p = at(t, 'press'), f = at(t, 'from'), to = at(t, 'to')
     if (held !== null && to && to.dataset.to !== held && !(f && f.dataset.from === held)) { setHeld(null); onMove(`${held}>${to.dataset.to}`); return }
     if (p) { onMove(p.dataset.press!); return }
+    if (f && f.dataset.from !== held) sfx('pick')
     setHeld(f && f.dataset.from !== held ? f.dataset.from! : null)
   }
   return (
@@ -122,21 +124,25 @@ function Play<S>({ sim, guide, onGuide }: { sim: Sim<S>; guide: boolean; onGuide
     const r = all.filter((e) => e.ok && !e.skip).length, left = stopped ? missing(sim, last) : 0, pct = percent(r, all.length - r, left)
     setOver({ pct, left, record: !guide && pct > (mine?.score ?? -1) })
     finishStep('tools', guide ? `${sim.id}-guide` : sim.id, pct)
+    setTimeout(() => sfx(pct >= 80 ? 'win' : 'end'), 260)
     if (pct >= 80) setParty((p) => p + 1)
     setTimeout(() => report.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 80)
   }
   const play = (m: Move) => {
     if (over || show) return
     const ok = isOk(sim, s, m), next = sim.next(s)
-    if (ok === 'free') { const n = sim.apply(s, m); if (n) { setS(n); setNote(null) } return }
+    if (ok === 'free') { const n = sim.apply(s, m); if (n) { setS(n); setNote(null); sfx('skip') } return }
     const after = sim.apply(s, m), all = [...log, { s, move: m, ok, next }]
     setLog(all)
     if (!ok && (guide || !after)) {
-      setShake((x) => x + 1)
+      setShake((x) => x + 1); sfx('wrong')
       setNote({ ok: false, say: guide ? sim.because?.(s, m) ?? next?.why ?? b('Not that one.', 'ওটা নয়।') : b('That can’t be done here.', 'এটা এখানে করা যায় না।') })
       if (all.length > limit) end(s, all, true)
       return
     }
+    // without the guide a wrong move sounds like any other: the report tells, not the sound
+    let streak = 0; while (all[all.length - 1 - streak]?.ok || (!guide && all[all.length - 1 - streak])) streak++
+    sfx(/>n/.test(m) ? 'link' : m.includes('>') || m.startsWith('p') || m.startsWith('open') || m.startsWith('go') ? 'drop' : 'good', (streak - 1) % 10)
     setNote(guide && next ? { ok: true, say: next.why } : null)
     setS(after!)
     if (!sim.next(after!) || all.length > limit) end(after!, all, m === 'done' || all.length > limit ? !ok : false)
@@ -146,7 +152,7 @@ function Play<S>({ sim, guide, onGuide }: { sim: Sim<S>; guide: boolean; onGuide
     if (over || show || !now) return
     const after = sim.apply(s, now.move); if (!after) return
     const all = [...log, { s, move: now.move, ok: true, next: now, skip: true }]
-    setLog(all); setNote({ ok: true, say: now.why }); setS(after)
+    setLog(all); setNote({ ok: true, say: now.why }); setS(after); sfx('skip')
     if (!sim.next(after)) end(after, all, false)
   }
   const watch = async () => {
@@ -158,7 +164,7 @@ function Play<S>({ sim, guide, onGuide }: { sim: Sim<S>; guide: boolean; onGuide
       const n = sim.next(x)
       if (me !== run.current) return
       if (!n) { setShow({ s: x, say: sim.result?.(x) ?? b('Done.', 'শেষ।'), n: i - 1 }); return }
-      x = sim.apply(x, n.move) ?? x
+      x = sim.apply(x, n.move) ?? x; sfx('drop', (i - 1) % 10)
       setShow({ s: x, say: n.why, n: i })
     }
   }

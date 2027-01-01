@@ -3,26 +3,27 @@ import { Cube, T } from './parts'
 import css from './Challenge.module.css'
 
 /* ---------- linked list: only the arrows move ---------- */
-type Job = { kind: 'after' | 'first' | 'remove'; node?: string; want: Record<string, string> }
+type Job = { kind: 'after' | 'first' | 'last' | 'remove'; node?: string; want: Record<string, string> }
 type List = { nodes: It[]; fresh: It | null; next: Record<string, string>; jobs: Job['kind'][]; job: Job; round: number }
-const val = (s: List, k: string) => (k === 'end' ? 'end' : k === 'head' ? 'head' : String(s.nodes.find((x) => `${x.id}` === k)?.v ?? '?'))
+const val = (s: List, k: string) => (k === 'end' ? 'NULL' : k === 'head' ? 'head' : String(s.nodes.find((x) => `${x.id}` === k)?.v ?? '?'))
 const chain = (n: Record<string, string>) => { const out: string[] = []; let k = n.head; while (k && k !== 'end' && out.length < 9) { if (out.includes(k)) return { out, loop: true }; out.push(k); k = n[k] } return { out, loop: false } }
 const nextJob = (s: Omit<List, 'job'>): List => {
   const ids = chain(s.next).out, kind = s.jobs[s.round]
   if (!kind) return { ...s, job: { kind: 'remove', want: s.next } }
-  if (kind === 'remove') { const i = pick([1, 2]), x = ids[i]; return { ...s, fresh: null, job: { kind, node: x, want: { ...s.next, [ids[i - 1]]: s.next[x] } } } }
-  const f = it(numbers(1, 10, 95)[0]), k = `${f.id}`, p = kind === 'first' ? 'head' : pick(ids.slice(0, 2))
+  if (kind === 'remove') { const i = pick([0, 1, 2]), x = ids[i]; return { ...s, fresh: null, job: { kind, node: x, want: { ...s.next, [ids[i - 1] ?? 'head']: s.next[x] } } } }
+  const f = it(numbers(1, 10, 95)[0]), k = `${f.id}`, p = kind === 'first' ? 'head' : kind === 'last' ? ids[ids.length - 1] : pick(ids.slice(0, 2))
   const now = { ...s.next, [k]: '' }
   return { ...s, fresh: f, nodes: [...s.nodes, f], next: now, job: { kind, node: p, want: { ...s.next, [k]: s.next[p], [p]: k } } }
 }
 const same = (a: Record<string, string>, c: Record<string, string>) => Object.keys(c).every((k) => a[k] === c[k])
 export const linked: Sim<List> = {
-  id: 'linked-list', name: b('Linked list', 'Linked list'),
+  id: 'linked-list', name: b('Add and remove', 'যোগ আর বাদ'),
   goal: (s) => (s.job.kind === 'first' ? b(`Put ${s.fresh?.v} at the start of the list. Pull a line from the dot of a node to the node it should point to.`, `${s.fresh?.v}-কে তালিকার শুরুতে বসাও। একটা [node]-এর বিন্দু থেকে দাগ টেনে যাকে দেখাবে তার উপর ছাড়ো।`)
+    : s.job.kind === 'last' ? b(`Put ${s.fresh?.v} at the end of the list. Pull a line from the dot of a node to the node it should point to.`, `${s.fresh?.v}-কে তালিকার শেষে বসাও। একটা [node]-এর বিন্দু থেকে দাগ টেনে যাকে দেখাবে তার উপর ছাড়ো।`)
     : s.job.kind === 'after' ? b(`Put ${s.fresh?.v} right after ${val(s, s.job.node!)}. Pull a line from the dot of a node to the node it should point to.`, `${val(s, s.job.node!)}-এর ঠিক পরে ${s.fresh?.v} বসাও। একটা [node]-এর বিন্দু থেকে দাগ টেনে যাকে দেখাবে তার উপর ছাড়ো।`)
     : b(`Take ${val(s, s.job.node ?? 'end')} out of the list. One arrow is enough.`, `তালিকা থেকে ${val(s, s.job.node ?? 'end')} বাদ দাও। একটা তীরই যথেষ্ট।`)),
   sizes: { label: b('Nodes', 'Node'), all: [3, 4, 5], def: 4 },
-  start: (n = 4) => { const nodes = numbers(n).map(it), k = nodes.map((x) => `${x.id}`), next: Record<string, string> = { head: k[0] }; k.forEach((x, i) => { next[x] = k[i + 1] ?? 'end' }); return nextJob({ nodes, fresh: null, next, jobs: [pick(['after', 'first'] as const), 'remove'], round: 0 }) },
+  start: (n = 4) => { const nodes = numbers(n).map(it), k = nodes.map((x) => `${x.id}`), next: Record<string, string> = { head: k[0] }; k.forEach((x, i) => { next[x] = k[i + 1] ?? 'end' }); return nextJob({ nodes, fresh: null, next, jobs: pick([['after', 'remove', 'last'], ['first', 'remove', 'after'], ['last', 'remove', 'first']] as Job['kind'][][]), round: 0 }) },
   next: (s) => {
     if (!s.jobs[s.round]) return null
     const w = s.job.want, f = s.fresh && `${s.fresh.id}`
@@ -50,7 +51,7 @@ export const linked: Sim<List> = {
           return <g key={k}><path d={`M${x1} ${y1}Q${(x1 + x2) / 2} ${jump ? -14 : (y1 + y2) / 2} ${x2} ${y2 - (jump ? 11 : 0)}`} /><circle cx={x2} cy={y2 - (jump ? 11 : 0)} r="0.1" /></g> })}</svg>
         {Object.entries(xs).map(([k, [x, y]]) => { const node = s.nodes.find((n) => `${n.id}` === k); return (
           <div key={k} className={css.node} style={{ left: `${x}%`, top: `${y}%` }} data-to={still || k === 'head' ? undefined : `n${k}`} data-kind={node ? (node === s.fresh ? 'fresh' : undefined) : k}>
-            {node ? <Cube item={node} gold={node === s.fresh} /> : <span>{k}</span>}
+            {node ? <Cube item={node} gold={node === s.fresh} /> : <span>{k === 'end' ? 'NULL' : k}</span>}
             {k !== 'end' && <button type="button" className={css.port} data-from={still ? undefined : k} data-line aria-label={`${val(s, k)}: next`} />}
           </div>) })}
       </div>)

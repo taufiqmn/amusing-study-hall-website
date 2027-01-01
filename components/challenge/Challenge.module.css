@@ -46,7 +46,7 @@
 .tube { display: flex; gap: 6px; padding: 12px; border-radius: 26px; border: 2px solid color-mix(in srgb, #8a6bff 60%, white); background: rgba(255, 255, 255, 0.34); max-width: 100%; } :global([data-theme='dark']) .tube { background: rgba(255, 255, 255, 0.07); }
 .slot { position: relative; width: 78px; height: 96px; display: grid; justify-items: center; align-content: end; gap: 5px; border-radius: 20px; background: color-mix(in srgb, var(--accent) 9%, transparent); padding-bottom: 5px; } .slot[data-aim]::before { content: ''; position: absolute; inset: -5px; border-radius: 24px; border: 2.5px dashed #e08a00; pointer-events: none; }
 .slot b { position: absolute; top: -30px; font-size: 13.5px; padding: 3px 9px; border-radius: 99px; background: #0d8a5d; color: #fff; } .slot b[data-t='rear'] { top: auto; bottom: -31px; background: #b3305f; }
-.tube[data-many] .slot { width: 60px; min-width: 0; flex: 0 1 60px; height: 78px; } .ring[data-many] .slot { width: 60px; height: 76px; } .tube .slot .cube { max-width: 100%; }
+.tube[data-many] .slot { width: 60px; min-width: 0; flex: 0 1 60px; height: 78px; } .ring[data-many] .slot { width: 60px; height: 76px; } .tube .slot .cube { max-width: 100%; } .tube[data-many] .cube { height: 48px; font-size: 20px; border-radius: 14px; }
 .ring { position: relative; width: min(360px, 60vw); aspect-ratio: 1; border-radius: 50%; border: 3px solid color-mix(in srgb, #8a6bff 60%, white); background: radial-gradient(circle, transparent 26%, rgba(255, 255, 255, 0.4) 27%); margin: 16px 0; } :global([data-theme='dark']) .ring { background: radial-gradient(circle, transparent 26%, rgba(255, 255, 255, 0.08) 27%); } .ring .slot { position: absolute; transform: translate(-50%, -50%); }
 
 .doors { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; } .doors > div { display: grid; justify-items: center; gap: 6px; }
@@ -98,3 +98,4 @@
 .rays { z-index: 1; } .grid svg { position: relative; z-index: 2; }
 .mini .square { width: 360px; }
 @media (max-width: 760px) { .mini .square { width: 290px; } }
+@media (max-width: 760px) { .jar[data-tall] { height: calc(var(--n) * 42px + 20px) !important; } }

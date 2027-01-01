@@ -47,7 +47,7 @@ export const TOOLS: Tool[] = [
 
 /** tools with a "Try it yourself", and the names of their games (see components/challenge) */
 export const TRY: Record<string, string[] | undefined> = {
-  stack: ['stack'], queue: ['queue'], 'circular-queue': ['circular-queue'], array: ['array'], 'linked-list': ['linked-list'], sorting: ['bubble', 'selection', 'insertion', 'quick', 'merge'],
+  stack: ['stack', 'brackets', 'reverse-word'], queue: ['queue', 'pass-ball'], 'circular-queue': ['circular-queue'], array: ['array', 'array-index', 'array-search', 'array-max', 'array-reverse'], 'linked-list': ['list-build', 'linked-list', 'list-search', 'list-reverse', 'list-free'], sorting: ['bubble', 'selection', 'insertion', 'quick', 'merge'],
   search: ['search'], hanoi: ['hanoi'], 'n-queens': ['n-queens'], huffman: ['huffman'], 'infix-postfix': ['infix-postfix'],
   'doubly-linked-list': ['doubly'], bst: ['bst-insert', 'bst-delete', 'tree-walk'], heap: ['heap-insert', 'heap-remove'], 'hash-table': ['hash-chain', 'hash-probe'],
   graph: ['bfs', 'dfs', 'topo', 'dijkstra', 'prim', 'kruskal'], greedy: ['activity', 'greedy-coins'], dp: ['coin-dp', 'knapsack', 'lcs'],

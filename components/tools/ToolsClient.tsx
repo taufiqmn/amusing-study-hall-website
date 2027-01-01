@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MouseEvent } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
@@ -10,7 +10,9 @@ import { LiquidLayer, LiquidTabs } from '@/components/ui/Liquid'
 import { useLang, useT } from '@/lib/lang'
 import { useSteps } from '@/lib/progress'
 import { GROUPS, TOOLS, TRY, findTool, type Group, type Tool } from './registry'
+import { onSounds, setSounds, sfx, soundsOn } from '@/lib/sfx'
 import RulesCard from './RulesCard'
+import Tour, { isNew } from './tour/Tour'
 import { ART } from './ToolArt'
 import styles from './Tools.module.css'
 
@@ -25,21 +27,32 @@ function Workspace({ tool, first }: { tool: Tool; first: boolean }) {
   const can = TRY[tool.slug]
   const [mine, setMine] = useState(first && !!can)
   useEffect(() => { window.scrollTo(0, 0); heading.current?.focus({ preventScroll: true }) }, [tool.slug])
+  const [tour, setTour] = useState(() => isNew(tool.slug))
+  const sounds = useSyncExternalStore(onSounds, soundsOn, () => true)
   const more = TOOLS.filter((x) => x.group === tool.group && x !== tool)
   const { C } = tool
   return (
-    <div className={`${ui.wrap} ${styles.wide}`}>
+    // every ordinary button makes a small click; the boards and the picture guide have their own sounds
+    <div className={`${ui.wrap} ${styles.wide}`} onClickCapture={(e: MouseEvent) => { const x = e.target as Element; if (x.closest('button, summary') && !x.closest('[data-own-sound], [data-live]')) sfx('tap') }}>
       <Link href="/tools" className={styles.back}>
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 4l-6 6 6 6" /></svg>{t('All tools')}
       </Link>
       <h1 ref={heading} tabIndex={-1} className={`${ui.title} ${styles.toolTitle}`}>{tool.title}</h1>
       <p className={ui.lead}>{bn ? tool.bn : tool.line}</p>
-      {can && <div className={styles.mode}><LiquidTabs label={t('What do you want to do?')} active={mine ? 1 : 0}>
+      <div className={styles.mode}>
+        {can && <LiquidTabs label={t('What do you want to do?')} active={mine ? 1 : 0}>
         <button type="button" data-tab aria-pressed={!mine} onClick={() => setMine(false)}>{t('Watch and learn')}</button>
         <button type="button" data-tab aria-pressed={mine} onClick={() => setMine(true)}>{t('Try it yourself')}</button>
-      </LiquidTabs></div>}
-      <RulesCard slug={tool.slug} folded={mine} />
-      {mine ? <Challenge slug={tool.slug} /> : <C key={tool.slug} />}
+        </LiquidTabs>}
+        <span>
+          {!tour && <button type="button" className={ui.pill} onClick={() => setTour(true)}>{t({ en: 'Rules in pictures', bn: 'ছবিতে নিয়ম' })}</button>}
+          <button type="button" className={ui.pill} data-own-sound aria-pressed={sounds} onClick={() => setSounds(!sounds)}>{t(sounds ? { en: 'Sounds on', bn: 'শব্দ চালু' } : { en: 'Sounds off', bn: 'শব্দ বন্ধ' })}</button>
+        </span>
+      </div>
+      {tour ? <Tour slug={tool.slug} onDone={() => setTour(false)} /> : <>
+        <RulesCard slug={tool.slug} folded={mine} />
+        {mine ? <Challenge slug={tool.slug} /> : <C key={tool.slug} />}
+      </>}
       {more.length > 0 && (
         <nav className={styles.more} aria-label={t('More tools')}>
           <h2>{t('More tools')}</h2>

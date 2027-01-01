@@ -1,5 +1,6 @@
 'use client'
 
+import { sfx } from '@/lib/sfx'
 import Tx from '@/components/ui/Tx'
 import { useEffect, useRef, useState } from 'react'
 import { useTheme } from '@/lib/theme-context'
@@ -75,7 +76,7 @@ export default function QueuePlayground({ defaultSize = 6, defaultMode = 'line',
   useEffect(() => { scene.current?.setTheme(theme) }, [theme])
   useEffect(() => { scene.current?.setSpeed(paceSpeed(pace)) }, [pace])
 
-  const say = (text: string, tone: Tone = 'info', tags: string[] = [], value = '') => { setMsg({ text, tone }); setActive(tags); setNote(value) }
+  const say = (text: string, tone: Tone = 'info', tags: string[] = [], value = '') => { setMsg({ text, tone }); setActive(tags); setNote(value); sfx(tone === 'bad' ? 'wrong' : tags.some((x) => /store|pop.move|deq.(move|reset)/.test(x)) ? 'drop' : 'tick', 3) }
   const finish = (id: string) => setDone((d) => (d.includes(id) ? d : [...d, id]))
 
   const clear = (n: number, m: Mode) => {

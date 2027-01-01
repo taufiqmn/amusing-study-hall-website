@@ -1,5 +1,6 @@
 'use client'
 
+import { sfx } from '@/lib/sfx'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import CodePair from '@/components/CodePair'
 import { LiquidTabs } from '@/components/ui/Liquid'
@@ -40,13 +41,14 @@ function Film({ sim, bare }: { sim: Sim<any>; bare: boolean }) {
   const fresh = (n = size) => { setFrames(film(sim, n)); setAt(0); setPlay(false) }
   const [at, setAt] = useState(0)
   const [play, setPlay] = useState(false)
+  const to = (k: number) => { setAt(k); sfx(k >= last ? 'end' : 'drop', k % 10) }
   const [code, setCode] = useState<Programs | null>(null)
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => { if (!bare) void import('./programs.json').then((m) => setCode(m.default as Programs)) }, [bare])
   const last = frames.length - 1, f = frames[at]
   useEffect(() => {
     if (!play) return
-    const id = setTimeout(() => { if (at >= last) setPlay(false); else setAt(at + 1) }, at >= last ? 0 : 2300)
+    const id = setTimeout(() => { if (at >= last) setPlay(false); else { setAt(at + 1); sfx(at + 1 >= last ? 'end' : 'drop', (at + 1) % 10) } }, at >= last ? 0 : 2300)
     return () => clearTimeout(id)
   }, [play, at, last])
   useEffect(() => {
@@ -69,9 +71,9 @@ function Film({ sim, bare }: { sim: Sim<any>; bare: boolean }) {
         </div>
       </div>
       <div className={w.dock}>
-        <button type="button" className={lab.glassBtn} disabled={at === 0} onClick={() => { setPlay(false); setAt(at - 1) }}>{t(b('Back', 'পেছনে'))}</button>
+        <button type="button" className={lab.glassBtn} disabled={at === 0} onClick={() => { setPlay(false); to(at - 1) }}>{t(b('Back', 'পেছনে'))}</button>
         <button type="button" className={lab.primary} onClick={() => { if (at >= last) setAt(0); setPlay(!play) }}>{t(play ? b('Pause', 'থামো') : at >= last ? b('Play again', 'আবার চালাও') : b('Play', 'চালাও'))}</button>
-        <button type="button" className={lab.glassBtn} disabled={at >= last} onClick={() => { setPlay(false); setAt(at + 1) }}>{t(b('Next', 'সামনে'))}</button>
+        <button type="button" className={lab.glassBtn} disabled={at >= last} onClick={() => { setPlay(false); to(at + 1) }}>{t(b('Next', 'সামনে'))}</button>
         <button type="button" className={lab.glassBtn} onClick={() => fresh()}>{t(b('New example', 'নতুন উদাহরণ'))}</button>
       </div>
       {!bare && code?.[sim.id] && <section className={w.code}><h3>{t(b('The program', 'প্রোগ্রাম'))}</h3><CodePair key={sim.id} {...code[sim.id]} /></section>}
